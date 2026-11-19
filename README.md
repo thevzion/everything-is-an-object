@@ -48,11 +48,9 @@ date: 2026-11-18
 The landing page, in `index.html` beside this file. Done when a visitor can say in one sentence what we do.
 ```
 
-That is the idea, and the name of this project. **The convention** is its text: the doctrine and the
-structure, one way to write it down so that people and agents read and act on the same things. As
-"everything is a file" is an idea and POSIX one way to encode it, "everything is an object" is the
-idea, and the convention one encoding of it. This repository holds the convention, the models that
-plug into it, the setup, and the trials.
+That is the idea. This repository is **the Convention**: one way to write it down, so that people
+and agents read and act on the same things. As "everything is a file" is an idea and POSIX one way
+to encode it, "everything is an object" is the idea, and the convention one encoding of it.
 
 It is meant to look obvious. Files, a header, links and git are all old. What is new is that every
 object says which question it answers, so every space has the same shape: you can read anyone's
@@ -231,7 +229,7 @@ them: [`tests/runner`](tests/runner/), in Rust.
 - a person, rather than an agent, setting up a space;
 - what this version proposes: line 9 of the doctrine, what an agent makes kept as an object, the
   units of section 5 of `AGENTS.md`, and what is built on the objects;
-- another AI model, or another tool, than the one that ran;
+- another model or another tool than the one that ran;
 - the Notion adapter beyond [one partial run](tests/trials/04-notion-adapter.md), and the other
   trials of [`tests/`](tests/README.md).
 
