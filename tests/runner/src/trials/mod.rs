@@ -577,7 +577,9 @@ pub struct CheckTrial {
 }
 
 pub fn check_trials() -> Vec<CheckTrial> {
-    core04::check_trials()
+    let mut v = core04::check_trials();
+    v.extend(proposed::check_trials());
+    v
 }
 
 /// A judged check made of several closed questions (one per object or file): its verdict is the
