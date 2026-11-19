@@ -132,6 +132,10 @@ time: a new session picks up from what is written there. **Delegate** is continu
 agents: a brief is an object meant to carry the context into another agent's window, with the
 result coming back as objects. **Trace** is the history of both. Each face says where it stands.
 
+Every claim here has its trial, and says where it stands. [The matrix](tests/runs/MATRIX.md) shows
+every trial on every rung, with the convention and without it; it is generated from the runs and
+never edited by hand.
+
 | | What you can do | Where it stands |
 |---|---|---|
 | **Resume** | Any session, tool or person picks up from the folder alone, with no briefing | tested for another session of the same agent: 5/5 in each batch ([trace](tests/runs/03-resume/)); another tool or a person, no trial yet |
@@ -254,6 +258,9 @@ A model is a set of types, each a question ([models](models/README.md)).
 <p align="center"><img src="images/models.svg" width="100%" alt="In the middle, the core, core@0.1, which every space starts with: eleven types, each a question, along the path of a piece of work. Intent: what was asked, in the person's words, and what came of it? Question: what are we still asking? Source: where does it come from, and when did we read it? Hypothesis: what do we think is true, and how will we know? Decision: what did we choose, why, and who answers for it? Project: what are we building for it? Task: what are we doing next? Mandate: who, person or intelligence, is asked to do what, within which principles, and where must they stop? Deliverable: what comes out, and is it done? Result: what happened? Learning: what did we understand that changes what's above? Above, the models a space adds when it needs them, with setup/install.md: Purpose, Goals, Agreements, Knowledge, Capital, and two assemblies, Organization for a group and Home for a person's life. Below, a local type grows from use when no type fits; one that returns in other spaces becomes a seed, then enters a model, by a decision. Beside it, ideas, not models yet: Game, Product, Research, Writing, Brainstorm."></p>
 
 ### Proof
+
+The full view, every trial per rung with both arms and the effect, per area and per persona, is
+[`tests/runs/MATRIX.md`](tests/runs/MATRIX.md), generated from the run objects.
 
 Each question is put to a real agent five times, in a fictional space built the same way every
 time. The criteria are fixed before the first run, and the checks are computed on files, headers
