@@ -78,15 +78,15 @@ From the models:
 
 | Measure | What it says | Model |
 |---|---|---|
-| **fit** | the share of intents served: Match, Partial, Miss, Unknown; silence is not a Match | Loop |
-| **signals** | where it sticks: Corrected, Rephrased, Reverted, Reworked, Wrong place | Loop |
-| **cycle time** | time from intent to first change, then to result | Loop, `git log` |
-| **closed lessons** | the share of learnings that became a change to the system (a rule, a skill, the doctrine) | Loop, Agreements |
-| **evidence** | goals with "how we'll know", hypotheses with a result | Goals, Loop |
-| **alignment** | the share of work whose `serves` chain goes up to a goal | Work, Goals |
-| **concreteness** (proposed) | the share of an abstract object's chain (a why, a vision, a goal) that rests on done work with an observed result; alignment, read in the other direction | Work, Goals, Loop |
-| **drift** | the gap, over time, between what a goal says and what recent work serves; it is returned as a question to the person, not as a score | Work, Goals, Loop |
-| **autonomy** | the share of work done by routines, without a request, and the accuracy of what they inferred | Loop, `git log`, the trace |
+| **fit** | the share of intents served: Match, Partial, Miss, Unknown; silence is not a Match | Core |
+| **signals** | where it sticks: Corrected, Rephrased, Reverted, Reworked, Wrong place | Core |
+| **cycle time** | time from intent to first change, then to result | Core, `git log` |
+| **closed lessons** | the share of learnings that became a change to the system (a rule, a skill, the doctrine) | Core, Agreements |
+| **evidence** | goals with "how we'll know", hypotheses with a result | Goals, Core |
+| **alignment** | the share of work whose `serves` chain goes up to a goal | Core, Goals |
+| **concreteness** (proposed) | the share of an abstract object's chain (a why, a vision, a goal) that rests on done work with an observed result; alignment, read in the other direction | Core, Goals |
+| **drift** | the gap, over time, between what a goal says and what recent work serves; it is returned as a question to the person, not as a score | Core, Goals |
+| **autonomy** | the share of work done by routines, without a request, and the accuracy of what they inferred | Agreements, `git log`, the trace |
 | **gates** | approval requests per session, and gaps between the written agreement and actual access | Agreements (to instrument) |
 | **capital** | how a person's signals evolve, branch by branch | Capital, private |
 

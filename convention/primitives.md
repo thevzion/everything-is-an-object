@@ -16,7 +16,7 @@ words. Everything else is a link, a view or a change.
 ```markdown
 ---
 type: goal
-model: goals@0.1
+model: goals@0.2
 question: What do we want now, and how will we know?
 serves: objects/vision.md
 source: from-me
@@ -56,7 +56,7 @@ draft; since every request, and what is done for it, is an object, each is made 
 | **binding** | a role linked to objects under a mandate, which is an object: who writes them, who checks them, who is told | a mandate; the access table; "notify me" on an object ([spaces](spaces.md)) |
 | **trigger** | a change or a date that wakes a role; a routine is an object that says when | a routine's "when"; a hook; a schedule's rituals ([questions](questions.md#routines-the-loop-that-runs-alone-candidate)) |
 | **history** | every change, in order | `git log`; a view of the changes; a replay to a date |
-| **model** | a versioned set of types, each a question | `models/<id>/model.md`; `goals@0.1` in a header |
+| **model** | a versioned set of types, each a question | `models/<id>/model.md`; `goals@0.2` in a header |
 | **app** | views, plus signals sent, changes made and yeses given: what a person uses to read and act. Any write through an app is a change at the source, with its author and its why | a notes app whose notes wait as signals; a board where a yes is one click |
 | **inbox** | a view of the signals not processed yet, and of proposals from others | the Inbox place of [truth](truth.md); issues; a "Proposed" view |
 | **decisions** | a view of what waits for a yes (formerly the view called Inbox) | the Decisions page of a space |

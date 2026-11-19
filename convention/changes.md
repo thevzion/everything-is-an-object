@@ -97,7 +97,7 @@ A holder that delivers work MUST list the decisions it inferred while doing it, 
 
 ## Result is not Change
 
-A **result** is a fact of the world ("What happened?"), an object of the [Loop model](../models/loop/model.md). A **change** is a fact about the organization's file.
+A **result** is a fact of the world ("What happened?"), an object of the [Core model](../models/core/model.md). A **change** is a fact about the organization's file.
 
 ## Double entry
 

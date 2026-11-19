@@ -59,8 +59,8 @@ Everything else is an instance of one of them: Organization and Game are models,
 **Organization and Game are models, not levels.** The Organization model includes others; the Game model describes the thing made. Neither owns the other: a game can be designed without an organization, and an organization can run without a game.
 
 - **Compose rather than own.** A model includes others, as a package depends on packages, and a space declares the ones it takes. If a domain always wants the pair, a Studio model can include Organization and Game.
-- **Links are the glue.** In a game's space, a mechanic (Game) serves a goal (Goals), a playtest (Game) produces a result (Loop), and a decision (Loop) revises the mechanic.
-- **Game includes Loop** (candidate): a playtest is an experiment, and its results are Loop results. A model included twice, by Organization and by Game, is installed once ([question](https://github.com/thevzion/source/blob/main/objects/questions/model-included-twice.md)).
+- **Links are the glue.** In a game's space, a mechanic (Game) serves a goal (Goals), a playtest (Game) produces a result (Core), and a decision (Core) revises the mechanic.
+- **Game includes the core** (candidate): a playtest is an experiment, and its results are the core's results. A model included twice, here the core by Organization and by Game, is installed once ([question](https://github.com/thevzion/source/blob/main/objects/questions/model-included-twice.md)).
 - **No inheritance between types**, to start. A type does not extend another; models include each other, and objects link to each other. A measure may later show it is needed ([question](https://github.com/thevzion/source/blob/main/objects/questions/type-inheritance.md)).
 
 ## Local types and local links
@@ -77,7 +77,7 @@ Placement order:
 - **A local type is an object**: `objects/types/supplier.md` carries its question, horizon and fields, versioned like the rest.
 - **Restraint**: a local type MUST ask a question no installed type asks. Otherwise it is a field, a link or a view. The aim is reuse and clarity, not the number of objects.
 - **Desire paths**: let people walk, then pave the paths they made. Local types emerge within a space; the same local type often returns across spaces: it becomes a seed, then a model. Only type definitions are shared, on agreement, never objects.
-- **Migrations**: a large change (`migrate`), proposed by intelligence and accepted by the person, for example from `local:supplier` to `work@0.2:vendor`, twelve objects, and the why. History stays whole. Upgrading an installed model follows the same path. A migration can split or merge, and rewrites internal links in the same change. The old URI must stay resolvable ([question](https://github.com/thevzion/source/blob/main/objects/questions/uri-on-type-change.md)).
+- **Migrations**: a large change (`migrate`), proposed by intelligence and accepted by the person, for example from `local:supplier` to `agreements@0.3:vendor`, twelve objects, and the why. History stays whole. Upgrading an installed model follows the same path. A migration can split or merge, and rewrites internal links in the same change. The old URI must stay resolvable ([question](https://github.com/thevzion/source/blob/main/objects/questions/uri-on-type-change.md)).
 
 Detail on models, seeds and local types: [models](../models/README.md), [seeds](../models/seeds.md), [where local types live](https://github.com/thevzion/source/blob/main/objects/questions/where-local-types-live.md).
 
@@ -129,7 +129,7 @@ Every object file MUST start with a header that carries `type`, `model`, `questi
 ```yaml
 ---
 type: hypothesis                 # singular type id, lowercase
-model: loop@0.1                  # the model and version that define the type, or `local`
+model: core@0.1                  # the model and version that define the type, or `local`
 question: What do we think is true, and how will we know?   # the type's question, verbatim
 serves: objects/goals/1.md       # what justifies it; a list if several
 draws-on: [convention/views.md] # optional (candidate): what it rests on
@@ -179,7 +179,7 @@ Each axis is a finite state machine: its states are the values above; a transiti
 | From | To | Guard | Who may perform it |
 |---|---|---|---|
 | `open` | `hypothesis` | the claim states how we will know | anyone who may propose |
-| `hypothesis` | `observed` | a dated observation is recorded, as a result ([Loop model](../models/loop/model.md)) | anyone who may propose |
+| `hypothesis` | `observed` | a dated observation is recorded, as a result ([Core model](../models/core/model.md)) | anyone who may propose |
 | `hypothesis` | `sourced` | an external source is cited, as a Pointer ([truth](truth.md)) | anyone who may propose |
 | `hypothesis` | `contested` (proposed) | an observation or a source contradicts it, recorded as a result or cited as a Pointer | anyone who may propose |
 

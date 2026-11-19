@@ -47,18 +47,18 @@ Why now: each time the executor grew more capable, the source moved closer to pe
 |---|---|---|
 | **0. Doctrine** (convention) | how intelligence behaves | make explicit, discern, link, commit rather than wait, mark the inferred, correct precisely |
 | **1. Structure** (convention) | independent of any domain | objects, links, changes; URI, truth, access; adapters |
-| **2. Models** | a pluggable, versioned library of types, each with its question | the library; Organization and Home, which include others; Game and seeds ([models](../models/README.md)) |
+| **2. Models** | a pluggable, versioned library of types, each with its question | the core, in every space; the models added when a space needs them, Organization and Home among them; ideas and seeds ([models](../models/README.md)) |
 | **3. Spaces** | real spaces, each its own authority, each with its models | TheVZion, a home, a company |
 
 - Content depends on the convention and the models, never the reverse.
-- Organization is the first model and the default door, not the foundation. The center stays the person.
+- The core is the default: every space starts with its ten types. Organization is an assembly a group adds, not the foundation. The center stays the person.
 - A space is an instance of the convention and of the models it declares, as a database is an instance of a schema.
 
 ## The frontier
 
 | | What | Why |
 |---|---|---|
-| **Required** | text any agent can follow: the convention, one model (Organization by default), the setup [prompt](../setup/prompt.md) and `llms.txt`, a folder or a Notion page | nothing else is needed to start |
+| **Required** | text any agent can follow: the convention, the Core model, the setup [prompt](../setup/prompt.md) and `llms.txt`, a folder or a Notion page | nothing else is needed to start |
 | **Default** | git | it meets three conditions: the agent carries it fully, it is open and universal, it works without an account or a network. Installed once, with the person's consent. Where it cannot be installed, an append-only `changes.md` keeps the journal, without a seal |
 | **Optional** | the toolchain (CLI, MCP server, sync, checks), a client's plugins | comfort. The MCP server comes before the plugin |
 

@@ -12,7 +12,7 @@ The structure makes explicit what is written: the object, its type, its links, t
 
 | In the context | What the trace keeps | Already in the structure |
 |---|---|---|
-| the person's words | an intent object, `from-me`, served by the change | the intent type (Loop model), the `Intent:` trailer |
+| the person's words | an intent object, `from-me`, served by the change | the intent type (Core model), the `Intent:` trailer |
 | the space objects it read | their URI, and the version read (the commit) | URIs, history |
 | the model and type it used | `model@version`, in the header | the [object header](structure.md#the-object-header) |
 | the doctrine it followed | the version of the projection read (`AGENTS.md`) | the [doctrine](doctrine.md) and its projections |

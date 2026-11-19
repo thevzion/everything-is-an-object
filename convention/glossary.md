@@ -34,7 +34,7 @@ The established term nearest to it: a record, or a row, whose schema is a questi
 | a role that emerges, promotion | desire paths, paved; a local type promoted to a model | [roles](roles.md#roles-that-emerge), [models](../models/README.md#local-types-and-links) |
 | a convention | a convention, as in "convention over configuration": an agreed way of doing, adopted by use rather than imposed | [README](README.md) |
 | a want, with how we'll know | a desired state, with acceptance criteria | [structure](structure.md), the Goals model |
-| a result | an observed state | the [Loop model](../models/loop/model.md) |
+| a result | an observed state | the [Core model](../models/core/model.md) |
 | the loop | a reconciliation loop: desired state, observed state, and the work that closes the gap | [questions](questions.md) |
 | lifecycle, evidence | finite state machines: states, transitions, guards | [structure](structure.md#the-axes-as-state-machines-proposed) |
 | a change, the history | a commit, an event; the history is an event log, append-only (event sourcing) | [primitives](primitives.md), [changes](changes.md) |
