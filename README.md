@@ -163,7 +163,7 @@ A trial shows what a few agents did in a fictional space.
   same tool ([the ladder](tests/README.md#the-ladder-from-batch-4)). Another provider, or another
   tool, no trial yet.
 - **Not tested yet**: a person, rather than an agent, setting up a space; setup 4.0 and install
-  1.0, which have no run; handing work to other units (section 5 of `AGENTS.md`); what is built
+  1.0, which have no run; handing work to other units (section 6 of `AGENTS.md`); what is built
   on the objects; the [Notion adapter](convention/adapters.md), which is meant to show the same
   objects as pages, beyond [one partial run](tests/trials/04-notion-adapter.md); and the other
   trials of [`tests/`](tests/README.md).
@@ -219,15 +219,17 @@ Every other role emerges when the work needs it ([roles](convention/roles.md)).
 ### AGENTS.md
 
 Every unit of a space, a person or an intelligence in its own session holding one role, reads one
-file first: `AGENTS.md`, in ten sections. Five are capabilities, the same word for word in every
-space: discern the objects, answer and propose, delegate, build on the objects, keep every change.
-The other five come from the space's own objects ([the ten sections](convention/roles.md#agentsmd-the-file-every-unit-reads-first)).
-Section 3, "Discern the objects", ends with the table of the types installed here, each with its
-question, its folder, its identity and its model, so that an agent knows them from this file alone;
+file first: `AGENTS.md`, in ten sections. Its text was derived from the trials, not written from
+the earlier version: an agent wrote it from two thirds of the trials, and the third held out judges
+it. Five sections are the same word for word in every space: answer and propose, discern the
+objects, write an object, make and delegate, keep every change. The other five come from the
+space's own objects ([the ten sections](convention/roles.md#agentsmd-the-file-every-unit-reads-first)).
+Section 2 is the table of the types installed here, each with its question, its folder, its
+identity and its model, so that an agent knows them from this file alone;
 [trial 34](tests/trials/34-types-at-first-read.md) asks whether it does: batch 4, running. <!-- (batch 4: fill in) -->
 Each capability is written in the eight words, so it can be drawn, followed and tested (proposed)
-([writing](convention/writing.md#a-rule-can-be-drawn-proposed)). Section 3, drawn from its own
-lines, below. The whole file, as every space starts from it: [`setup/AGENTS.template.md`](setup/AGENTS.template.md).
+([writing](convention/writing.md#a-rule-can-be-drawn-proposed)). Section 4, discern the objects,
+drawn from its own lines, below. The whole file, as every space starts from it: [`setup/AGENTS.template.md`](setup/AGENTS.template.md).
 
 <p align="center"><img src="images/discern.svg" width="100%" alt="Discern the objects, animated. Sam says: open on Saturdays from March, Lea agrees. The materializer looks for an existing object and finds the intent, fifty bikes a month; picks the type decision from the table of types; and keeps the words as said. A decision object appears, line by line: its type, its question, its model, the intent it serves, its source, its date, and Sam's words. A link draws to the intent. A commit records the change with its why, and the assistant answers with what was written."></p>
 
