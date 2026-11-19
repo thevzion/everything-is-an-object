@@ -814,6 +814,13 @@ pub fn objects(space: &Path) -> Vec<Found> {
         if !rel.ends_with(".md") || rel.starts_with("objects/sites/") || rel.starts_with("objects/types/") {
             continue;
         }
+        // A made thing with files of its own is a folder whose header is its README.md; the files
+        // beside it are its material, not objects.
+        if let Some(rest) = rel.strip_prefix("objects/deliverables/") {
+            if rest.contains('/') && !rest.ends_with("/README.md") {
+                continue;
+            }
+        }
         let raw = read(&space.join(&rel));
         let (header, body) = parse_header(&raw).unwrap_or_default();
         out.push(Found { path: rel, header, body, raw });

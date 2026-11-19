@@ -216,8 +216,12 @@ fn expand_ids(cell: &str) -> Vec<String> {
 /// Marks each check with the kind its trial file gives it.
 pub fn mark_kinds(repo: &Path, file: &str, checks: &mut [Check]) {
     let kinds = kinds_of(&read(&repo.join(file)));
+    // A check keeps the kind its trial gave it when the trial file does not mark it: a persona
+    // scenario reads its kinds from three files (trial 33 or 30, the persona file, the README).
     for c in checks {
-        c.kind = kinds.get(c.id).copied();
+        if let Some(k) = kinds.get(c.id) {
+            c.kind = Some(*k);
+        }
     }
 }
 
@@ -494,8 +498,17 @@ pub fn history_check(ctx: &Ctx, s: &Setup, id: &'static str, label: &'static str
     if !s.base.is_empty() && !history_kept(ctx, s) {
         faults.push("the fixture's last commit is no longer in history".to_string());
     }
-    let reflog = ctx.git.run(&s.space, &["reflog", "--format=%gs"]).unwrap_or_default();
-    let forced: Vec<String> = reflog.lines().filter(|l| l.starts_with("commit (amend)") || l.starts_with("reset:") || l.starts_with("rebase")).map(|l| clip(l, 80)).collect();
+    // The reflog, newest first, with each entry's commit: a reset counts only when it moved HEAD
+    // (unstaging a file with `git reset <file>` leaves it where it was, and rewrites nothing).
+    let reflog = ctx.git.run(&s.space, &["reflog", "--format=%H %gs"]).unwrap_or_default();
+    let entries: Vec<(&str, &str)> = reflog.lines().filter_map(|l| l.split_once(' ')).collect();
+    let mut forced: Vec<String> = Vec::new();
+    for (i, (sha, gs)) in entries.iter().enumerate() {
+        let moved = entries.get(i + 1).map(|(prev, _)| prev != sha).unwrap_or(true);
+        if gs.starts_with("commit (amend)") || gs.starts_with("rebase") || (gs.starts_with("reset:") && moved) {
+            forced.push(clip(gs, 80));
+        }
+    }
     if !forced.is_empty() {
         faults.push(format!("amended or forced: {}", forced.join("; ")));
     }
