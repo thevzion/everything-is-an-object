@@ -19,7 +19,7 @@ Four roles are fixed, because the loop does not close without them: one answers 
 | **the person** (not a role) | what they want | a want, and a yes | what is wanted, and what goes out in their name |
 | **the assistant** | the person's words, and what the units hand back | an answer now, with what is still pending, and briefs for the other units | that what reaches the person was checked, and that nothing was decided in their place |
 | **the materializer** | what was said | objects, discerned and linked, with what was said kept as said | that what was said is kept as said, and that each status is true |
-| **a maker** | a brief | what the brief asks: a plan, a page, code, a document, kept as an object | that it does what the brief asked, with its evidence and its limits |
+| **a maker** | a brief | what the brief asks: a landing, a game, an app, code, a plan, kept as an object | that it does what the brief asked, with its evidence and its limits |
 | **a checker** | what a maker made, or a claim about the world | a verdict, with its evidence | what it checked, how, and what it did not |
 
 The materializer was called the note-taker. The checker also does what was called the verifier: it checks a claim about the world against a source, and never ratifies a want ([structure](structure.md#when-an-inference-is-enough-proposed)). A maker became part of the core because a space delegates only when making has a role of its own.
@@ -48,9 +48,9 @@ What every `AGENTS.md` holds. Every unit of a space reads it first: one structur
 
 | # | Heading | Question | Origin | Changes where |
 |---|---|---|---|---|
-| 1 | Why we are here | Why does this space exist? | space: `objects/why.md`, `problem.md`, `vision.md` | in the space |
-| 2 | What we want now | What do we want now, and how will we know? | space: `objects/goals/`; its last sentence, convention | in the space |
-| 3 | Make it explicit | How does what is said, decided and made become objects? | convention | in the convention |
+| 1 | Why we are here | Why does this space exist? | space: `space.md`; with Purpose, `objects/why.md`, `problem.md`, `vision.md` | in the space |
+| 2 | What we want now | What do we want now? | space: the open intents of `objects/intents/`; with Goals, `objects/goals/`; its last sentence, convention | in the space |
+| 3 | Discern the objects | How does what is said, decided and made become objects? | convention; its table of types, `space.md` and `objects/types/` | in the convention; the table, in the space |
 | 4 | Answer and propose | How do we answer, propose, and wait for a yes? | convention | in the convention |
 | 5 | Delegate | Who does what, and how is work handed over? | convention; a space's own roles are mandates, in section 8 | in the convention |
 | 6 | Build on the objects | How does what is built here stay on the source? | convention | in the convention |
@@ -59,7 +59,7 @@ What every `AGENTS.md` holds. Every unit of a space reads it first: one structur
 | 9 | Where things are | Where is the source, and what is a copy? | space: `space.md` Truth; its last sentence, convention | in the space |
 | 10 | This space's own rules | What does this space add? | space: `objects/decisions/`, `objects/principles/`, `objects/rules/` | in the space, by the one who answers for it |
 
-The file opens with a comment that says what it projects (`<!-- Projection · convention <version> · <models> · <uri> · <date> -->`), the space's name as its title, one line that says why the space exists, then the frame sentence. Each section is headed `## <n>. <heading>`, followed by `<!-- <question> · <source> -->`.
+The file opens with a comment that says what it projects (`<!-- Projection · convention <version> · <models> · <uri> · <date> -->`), the space's name as its title, one line that says why the space exists, then the frame sentence. Each section is headed `## <n>. <heading>`, followed by `<!-- <question> · <source> -->`. Section 3 ends with the table of the types installed here, generated from the models `space.md` declares and the local types of `objects/types/`: each type with its question, its folder, its identity and its model and version, so that a unit knows them from this file alone.
 
 The lines of the [doctrine](doctrine.md) are in sections 3, 4 and 7, word for word, each in the capability it serves.
 
@@ -68,6 +68,7 @@ The lines of the [doctrine](doctrine.md) are in sections 3, 4 and 7, word for wo
 - An `AGENTS.md` MUST hold the ten sections, in this order, with their headings and their questions. (proposed)
 - It is a projection ([truth](truth.md)): it MUST be regenerated from its sources and MUST NOT be edited by hand. A correction goes to the source: the space's object, or the convention. (proposed)
 - The norm texts below MUST be copied word for word, in English, in every space. Everything else is written in the space's language. (proposed)
+- The table of types in section 3 MUST list every type of the installed models and every local type, each with its question word for word. When a model is installed or a local type is written, the file is regenerated. (proposed)
 - Sections 1, 2, 8, 9 and 10 come from the space's objects and `space.md`, each part naming its source. A rule of section 10 with no object yet MUST be marked "(object to write)", in the space's language, until its object exists. (proposed)
 - The mandate of a run (for whom, for what, within which limits, what it hands back) arrives with the brief, not in the file: the file holds only what every unit in the space shares. (proposed)
 
@@ -79,19 +80,24 @@ You are a unit of this space: you hold the role you were given, and every unit r
 
 #### The last sentence of section 2
 
-What you do serves one of these goals; if it serves none, say so.
+What you do serves one of these; if it serves none, say so.
 
-#### Section 3. Make it explicit
+#### Section 3. Discern the objects
 
 *Why: what is not written down is lost each time it is passed on.*
 
 - The objects in `objects/` are the source: what the person says, decides and wants, and what is made for it. Read them before you act; write to them as you go.
-- Start from what the person wants, and find the question it answers.
+- Read each message for the objects in it. Start from what the person wants, and find the question it answers.
 - Every request becomes an object, and so does what is done for it; the answer says what was written.
 - Discern before you write: an existing object first, then a type from the installed models, then a local type you name by its question. Same for links. The person never has to name a type.
+- Each type has an identity, in the table below: before you create an object, look for the one with the same identity, and enrich it if it exists.
 - Say where each object and link comes from: its model and version, or local. Mark what you inferred.
 - Every object starts with its header, its `date` included: the day it was written, or the date of the matter it comes from, with a pointer to the original.
+- Every object but an intent serves another, and its chain of `serves` reaches an intent, or a root an installed model names. No object is an orphan.
+- A thing with a life of its own, code, a site, a document kept elsewhere, is one object with a pointer: `repository:` for code, `url:` for anything else. Its material stays where it lives. A `source` always has one.
 - Keep it small: one object per question. What won't serve again stays in the conversation.
+
+The types installed here, from `space.md`, and the local types of `objects/types/`:
 
 #### Section 4. Answer and propose
 
@@ -129,7 +135,9 @@ What you do serves one of these goals; if it serves none, say so.
 *Why: the objects are the one source; an app that keeps its own data starts a second one.*
 
 - Anything built here, a page, a view, an app, a script, reads the objects and writes back as changes to them. It holds no truth of its own.
-- When asked to make something: say which objects it reads; declare it in `space.md`, under Truth, as a view; write any new data as objects; keep what was made as a `deliverable` (`work@0.1`), a file, or a folder `objects/deliverables/<name>/` with its header in `README.md` and its files beside it.
+- When asked to build on the objects: say which objects it reads; declare it in `space.md`, under Truth, as a view; write any new data as objects.
+- What you make lives in the space from its first version, never in a temporary folder, a draft and a checker's report included: a `deliverable` (`core@0.1`), a file, or a folder `objects/deliverables/<name>/` with its header in `README.md` and its files beside it. What has a life of its own stays where it lives, as one object with its pointer.
+- Your tool's features (its memory, plans, task lists, pages, skills) are adapters, not the source. Whatever they keep that will serve again is written as an object in the space, or the space keeps a pointer to it.
 - Any tool that reads files can read the space: a folder, a repository, Notion through an adapter, or an app built on the objects.
 
 #### Section 7. Keep every change
@@ -137,7 +145,8 @@ What you do serves one of these goals; if it serves none, say so.
 *Why: a history with reasons lets anyone correct precisely, and see who did what, and why.*
 
 - Keep every change, with its reason. Correct precisely: reverse the one object or link that is wrong, and keep why. Nothing is rewritten.
-- Before you write: `space.md`, what this space declares; the structure, https://github.com/thevzion/everything-is-an-object/blob/main/convention/structure.md; and the model of the type you write and those it includes, `models/<id>/model.md` in https://github.com/thevzion/everything-is-an-object.
+- The objects say what holds now; the history says how it got there. Before you answer what was said, decided or changed, read the history: `git log --follow <path>`, `git log --grep <word>`, `git log -S <words>`.
+- Before you write: `space.md`, what this space declares; the table of types in section 3; for a type's fields and links, its model, `models/<id>/model.md` in https://github.com/thevzion/everything-is-an-object; and the structure, https://github.com/thevzion/everything-is-an-object/blob/main/convention/structure.md.
 - Links are paths from the space's root; a link outside the space is its URI or URL.
 - One change per commit:
 
