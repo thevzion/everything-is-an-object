@@ -90,8 +90,9 @@ A small web game to learn the road signs for the cycling test.
 ### No orphan
 
 Every object but an intent serves another, and its chain of `serves` reaches an intent. When a
-space installs a model with roots of its own, a chain may end at one of them instead: the `why`,
-with Purpose. An object whose chain reaches nothing is an orphan; a check finds it.
+space installs a model with roots of its own, a chain may end at one of them instead: a type
+whose Serves says nothing, such as the problem, the why and the philosophy with Purpose. An object
+whose chain reaches nothing is an orphan; a check finds it.
 
 ### The loop
 
