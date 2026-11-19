@@ -1,10 +1,10 @@
 # Game and seeds
 
-Status: candidate, untested. Outside the [library](README.md).
+Status: candidate, untested. Ideas, not models ([models](README.md#ideas-not-models)).
 
 ## Game
 
-Game describes the thing made, when it is a game. It is not part of the library: not
+Game describes the thing made, when it is a game. It is an idea, not one of TheVZion's models: not
 every space makes a game. A space that makes one takes the Organization model to make it, and the
 Game model for the thing made. Neither owns the other: a game can be designed without an
 organization, and an organization can exist without a game.
@@ -16,26 +16,27 @@ organization, and an organization can exist without a game.
 | `mechanic` | Which rule turns a player's choice into a consequence? |
 | `playtest` | What did we try with players, and what happened? |
 
-"Core loop", so as not to clash with the [Loop](loop/model.md) model. The questions above are
-proposed, not settled.
+"Core loop", so as not to clash with the loop of the [Core](core/model.md) model. The questions
+above are proposed, not settled; the MDA frame (mechanics, dynamics, aesthetics) gives others
+([models](README.md#ideas-not-models)).
 
-- **Game includes Loop** (candidate): a playtest is an experiment; its results are `result` objects of the Loop model. A model included twice, by Organization and by Game, is installed once ([model-included-twice](https://github.com/thevzion/source/blob/main/objects/questions/model-included-twice.md)).
-- **Links are the glue**: in a game's space, a mechanic serves a goal (Goals), a playtest produces a result (Loop), and a decision (Loop) revises the mechanic.
+- **Game includes the core** (candidate): a playtest is an experiment; its results are `result` objects of the core. A model included twice, here the core by Organization and by Game, is installed once ([model-included-twice](https://github.com/thevzion/source/blob/main/objects/questions/model-included-twice.md)).
+- **Links are the glue**: in a game's space, a mechanic serves a goal (Goals), a playtest produces a result (Core), and a decision (Core) revises the mechanic.
 - **No inheritance**: a playtest does not extend a result; they link ([type-inheritance](https://github.com/thevzion/source/blob/main/objects/questions/type-inheritance.md)).
 - **A Studio model** could include Organization and Game, if a domain always wants the pair.
 
 ## Seeds
 
 A seed is a model we won't write ourselves, published as an idea and open to contribution. Make it
-explicit once, and everyone benefits. The library is a means; the goal is that the approach spreads
+explicit once, and everyone benefits. The models are a means; the goal is that the approach spreads
 beyond us.
 
-Seed ideas, nothing written yet:
+Seed ideas, nothing written yet: the ideas of the [models](README.md#ideas-not-models), each with
+its questions (Game, Product, Research, Writing, Brainstorm), and these:
 
 - Recipe
 - Trip
 - Course
-- Research
 - Album
 - Club
 - Household

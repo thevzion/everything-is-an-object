@@ -1,6 +1,6 @@
 ---
 model: purpose
-version: 0.1
+version: 0.2
 status: candidate
 question: Why, and toward what?
 includes: []
@@ -11,17 +11,17 @@ includes: []
 
 ## Types
 
-| Type | Question | Horizon | Fields | Serves |
-|---|---|---|---|---|
-| `philosophy` (optional) | How do we see things, beyond us? | not set | | nothing; it sits above the why |
-| `problem` | What is wrong today, and for whom? | until solved | | nothing |
-| `why` | Why do we exist? | years | | nothing, or the philosophy if there is one |
-| `mission` | What do we do, and for whom? | years | | the why |
-| `principle` | How do we act, whatever happens? | years | | the why |
-| `vision` | What does the world look like if we succeed? | years (floor 8) | | the why |
+| Type | Question | Folder | Identity | Horizon | Fields | Serves |
+|---|---|---|---|---|---|---|
+| `philosophy` (optional) | How do we see things, beyond us? | `objects/philosophy.md` | singleton | not set | | nothing; it sits above the why |
+| `problem` | What is wrong today, and for whom? | `objects/problem.md` | singleton | until solved | | nothing |
+| `why` | Why do we exist? | `objects/why.md` | singleton | years | | nothing, or the philosophy if there is one |
+| `mission` | What do we do, and for whom? | `objects/mission.md` | singleton | years | | the why |
+| `principle` | How do we act, whatever happens? | `objects/principles/` | slug | years | | the why |
+| `vision` | What does the world look like if we succeed? | `objects/vision.md` | singleton | years (floor 8) | | the why |
 
-The problem, the why and the vision are three of the seven types an organization needs to start
-([Organization](../organization/model.md)).
+The problem and the why serve nothing: they are this model's roots. With Purpose installed, a
+chain of `serves` may end at one of them instead of at an intent ([Core](../core/model.md)).
 
 ## Links
 

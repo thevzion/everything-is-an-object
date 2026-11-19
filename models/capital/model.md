@@ -1,6 +1,6 @@
 ---
 model: capital
-version: 0.1
+version: 0.2
 status: candidate
 question: What can the person do now that they couldn't before?
 includes: []
@@ -14,9 +14,9 @@ fed by every space the person acts in, plus a few dated capabilities with their 
 
 ## Types
 
-| Type | Question | Horizon | Fields | Serves |
-|---|---|---|---|---|
-| `capability` | What can I do now that I couldn't before? | dated | date, proof | nothing; private |
+| Type | Question | Folder | Identity | Horizon | Fields | Serves |
+|---|---|---|---|---|---|---|
+| `capability` | What can I do now that I couldn't before? | `objects/capabilities/` | slug | dated | date, proof | nothing; private |
 
 ### Five branches, one per human verb of the loop
 
@@ -38,7 +38,7 @@ and answer for it.
 
 ### Signals to branches (candidate, to verify)
 
-The signals of the [Loop](../loop/model.md) intents already read the branches.
+The signals of the intents, in the [Core](../core/model.md), already read the branches.
 
 | Signal | Branch |
 |---|---|

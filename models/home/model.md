@@ -1,9 +1,9 @@
 ---
 model: home
-version: 0.1
+version: 0.2
 status: candidate
 question: What do I want, what do I keep, and what can I now do?
-includes: [organization@0.1, knowledge@0.1, capital@0.1]
+includes: [organization@0.2, knowledge@0.2, capital@0.2]
 ---
 # The Home model
 
@@ -19,8 +19,8 @@ No types of its own. It takes those of the models it includes.
 
 | Model | Types | Here |
 |---|---|---|
-| [Organization](../organization/model.md) | Purpose, Goals, Work, Loop, Agreements | what the person wants, and the work toward it |
-| [Knowledge](../knowledge/model.md) | `document`, `material`, `source`, `person`, `journal`, `term` | what the person keeps |
+| [Organization](../organization/model.md) | the core, Purpose, Goals, Agreements | what the person wants, and the work toward it |
+| [Knowledge](../knowledge/model.md) | `document`, `material`, `person`, `journal`, `term` | what the person keeps, with the core's `source` |
 | [Capital](../capital/model.md) | `capability` | what the person can now do; private |
 
 ### Children and sites

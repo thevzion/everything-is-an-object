@@ -1,6 +1,6 @@
 ---
 model: agreements
-version: 0.1
+version: 0.2
 status: candidate
 question: Who may do what, and what have we promised?
 includes: []
@@ -11,13 +11,13 @@ includes: []
 
 ## Types
 
-| Type | Question | Horizon | Fields | Serves |
-|---|---|---|---|---|
-| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? | months (floor 6) | who, what, principles, where to stop | the principles or goal it acts for |
-| `rule` | How is it done here? | months (floor 5) | | a mandate, or a principle |
-| `commitment` | What have we promised, and to whom? | not set | to whom | the goal it serves |
-| `skill` | How is this done, step by step, by whoever does it? | not set | steps | a rule, or a project |
-| `agent` | Which intelligences act here, and under which mandate? | not set | mandate | its mandate |
+| Type | Question | Folder | Identity | Horizon | Fields | Serves |
+|---|---|---|---|---|---|---|
+| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? | `objects/mandates/` | date-slug | months (floor 6) | who, what, principles, where to stop | the principles, goal or intent it acts for |
+| `rule` | How is it done here? | `objects/rules/` | slug | months (floor 5) | | a mandate, or a principle |
+| `commitment` | What have we promised, and to whom? | `objects/commitments/` | slug | not set | to whom | the goal or intent it serves |
+| `skill` | How is this done, step by step, by whoever does it? | `objects/skills/` | slug | not set | steps | a rule, or a project |
+| `agent` | Which intelligences act here, and under which mandate? | `objects/agents/` | slug | not set | mandate | its mandate |
 
 - Each `AGENTS.md` is a projection of the doctrine and of the space's mandates: the same ground everywhere, and what is specific to each space on top ([doctrine](../../convention/doctrine.md)).
 - A commitment is needed between organizations: it is what one space promises another.
@@ -60,8 +60,9 @@ A routine acts under a mandate that says three things (where it lives is open:
 
 | Measure | What it says | With |
 |---|---|---|
-| closed lessons | the share of lessons that became a change to the system (a rule, a skill, the doctrine) | Loop |
+| closed lessons | the share of lessons that became a change to the system (a rule, a skill, the doctrine) | Core |
 | gates | requests for agreement per session, and the gaps between written agreement and real access; to instrument | |
+| autonomy | the share of work done by routines, unasked, and the accuracy of what they inferred | `git log`, the trace |
 
 Definitions: [measures](../../convention/views.md).
 

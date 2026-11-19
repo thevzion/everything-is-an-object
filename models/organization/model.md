@@ -1,18 +1,20 @@
 ---
 model: organization
-version: 0.1
+version: 0.2
 status: candidate
 question: What do we want, explicitly enough that others can act on it?
-includes: [purpose@0.1, goals@0.1, work@0.1, loop@0.1, agreements@0.1]   # knowledge@0.1 when the space needs it
+includes: [core@0.1, purpose@0.2, goals@0.2, agreements@0.2]   # knowledge@0.2 when the space needs it
 ---
 # The Organization model
 
 > What do we want, explicitly enough that others can act on it?
 
 An organization is an intent made explicit enough that others, people or intelligences, act on
-it. The Organization model is not the foundation: it is the first model, and the default door. The
-center stays the person. An organization is a space that follows this model; the structure's rules,
-written for organizations, hold for any space.
+it. The Organization model is not the foundation, and not the default: every space starts with the
+core, and Organization adds what a group needs to act on what it wants, its purpose, its goals and
+its agreements. With Home, it is TheVZion's distribution. The center stays the person. An
+organization is a space that follows this model; the structure's rules, written for organizations,
+hold for any space.
 
 ## Types
 
@@ -21,29 +23,21 @@ horizon, and points to what justifies it (`serves`).
 
 | Model | Types |
 |---|---|
+| [Core](../core/model.md) | `intent`, `question`, `decision`, `hypothesis`, `project`, `task`, `deliverable`, `result`, `learning`, `source` |
 | [Purpose](../purpose/model.md) | `problem`, `why`, `mission`, `principle`, `vision`, `philosophy` (optional) |
-| [Goals](../goals/model.md) | `goal`, `strategy` |
-| [Work](../work/model.md) | `project`, `schedule`, `task`, `deliverable` |
-| [Loop](../loop/model.md) | `intent`, `question`, `hypothesis`, `decision`, `result`, `learning` |
+| [Goals](../goals/model.md) | `goal`, `strategy`, `schedule` |
 | [Agreements](../agreements/model.md) | `mandate`, `rule`, `commitment`, `skill`, `agent` |
-| [Knowledge](../knowledge/model.md), if needed | `document`, `material`, `source`, `person`, `journal`, `term` |
+| [Knowledge](../knowledge/model.md), if needed | `document`, `material`, `person`, `journal`, `term` |
 
-### The minimum: seven
+### The minimum: the core
 
-Seven questions, from four models, are enough to start.
+The ten types of the [Core](../core/model.md), each with its question, are enough to start: the
+path of any piece of work, from what someone wants to what was learned. Purpose, Goals and
+Agreements add what a group needs on top.
 
-| Type | Question | Model |
-|---|---|---|
-| `problem` | What is wrong today, and for whom? | Purpose |
-| `why` | Why do we exist? | Purpose |
-| `vision` | What does the world look like if we succeed? | Purpose |
-| `goal` | What do we want now, and how will we know? | Goals |
-| `project` | What are we building for it? | Work |
-| `task` | What are we doing next? | Work |
-| `decision` | What did we choose, why, and who answers for it? | Loop |
-
-"Seven questions. One folder. Then it compounds." Candidate, tested by
-[trial 9](../../tests/trials/09-placement.md).
+Candidate. The trials of Convention 0.4 start from the core alone
+([trial 33](../../tests/trials/33-vertical-slice.md)); [trial 9](../../tests/trials/09-placement.md)
+tested the seven types `organization@0.1` started with.
 
 ### What is not a type
 
@@ -70,10 +64,10 @@ Those of the included models: `serves`, answers, replaces, `delivers`, contradic
 | 6 | `mandate` | months | Agreements |
 | 5 | `rule` | months | Agreements |
 | 4 | `strategy` | quarters | Goals |
-| 3 | `project` | weeks | Work |
-| 2 | `schedule` | a week | Work |
-| 1 | `task` | days | Work |
-| 0 | `deliverable` | hours | Work |
+| 3 | `project` | weeks | Core |
+| 2 | `schedule` | a week | Goals |
+| 1 | `task` | days | Core |
+| 0 | `deliverable` | hours | Core |
 
 Also, from the included models:
 
@@ -84,9 +78,9 @@ Also, from the included models:
 
 ## Checks
 
-- Does the space have the seven minimum types? Expected: yes.
-- Does every object except the problem and the why serve something? Expected: yes.
-- Does every chain of `serves` reach the vision? Expected: yes.
+- Does the space install the core, with its ten types? Expected: yes.
+- Does every object except an intent, the problem and the why serve something? Expected: yes.
+- Does every chain of `serves` reach an intent, or the why? Expected: yes.
 - Plus the checks of each included model.
 
 ## Measures
@@ -95,12 +89,12 @@ Every measure the included models enable, on top of the structure measures:
 
 | Measure | From |
 |---|---|
-| fit, signals, cycle time, autonomy | Loop |
-| evidence | Goals, Loop |
-| alignment | Work, Goals |
-| drift | Work, Goals, Loop |
-| closed lessons | Loop, Agreements |
-| gates | Agreements |
+| fit, signals, cycle time, orphans | Core |
+| evidence | Goals, Core |
+| alignment | Goals, Core |
+| drift | Goals, Core |
+| closed lessons | Agreements, Core |
+| gates, autonomy | Agreements |
 
 The thesis reads in five curves: reuse, fit and anchoring rise; corrections and human time per
 intent fall ([measures](../../convention/views.md)).

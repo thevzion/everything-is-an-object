@@ -1,6 +1,6 @@
 ---
 model: knowledge
-version: 0.1
+version: 0.2
 status: candidate
 question: What do we know, and what do we keep?
 includes: []
@@ -11,14 +11,15 @@ includes: []
 
 ## Types
 
-| Type | Question | Horizon | Fields | Serves |
-|---|---|---|---|---|
-| `document` | What have we written down to keep? | not set | | optional: what it was written for |
-| `material` | What did we collect that might serve later? | not set | kind: idea, observation | optional |
-| `source` | Where does it come from, and when did we read it? | not set | where, when read | optional |
-| `person` | Who do we know, and in what role? | not set | role | optional |
-| `journal` | What happened, day by day? | not set | date | optional |
-| `term` | What do we mean by our words? | not set | | optional |
+| Type | Question | Folder | Identity | Horizon | Fields | Serves |
+|---|---|---|---|---|---|---|
+| `document` | What have we written down to keep? | `objects/documents/` | slug | not set | | what it was written for, or the intent |
+| `material` | What did we collect that might serve later? | `objects/materials/` | slug | not set | kind: idea, observation | what it might serve, or the intent |
+| `person` | Who do we know, and in what role? | `objects/people/` | slug | not set | role | what they take part in, or the intent |
+| `journal` | What happened, day by day? | `objects/journal/` | date | not set | date | nothing: each day is a root |
+| `term` | What do we mean by our words? | `objects/terms/` | slug | not set | | what it is used in, or the intent |
+
+`source` moved to the [Core](../core/model.md) in `core@0.1`, with its question unchanged: every space has it.
 
 Horizons are not set yet for these types, though the entry rule asks for one
 ([models](../README.md#when-a-type-enters-a-model)).
@@ -31,9 +32,9 @@ Horizons are not set yet for these types, though the entry rule asks for one
 
 | Kind | Use here |
 |---|---|
-| `draws on` | an object or a projection points to the document or source it rests on (candidate) |
+| `draws on` | an object or a projection points to the document it rests on, or to a `source` of the core (candidate) |
 | `serves` | optional: a document points to what it was written for |
-| contradicts | two sources, or a source and a claim, that disagree |
+| contradicts | two documents, or a document and a claim, that disagree |
 
 ## Views
 
@@ -43,7 +44,6 @@ Horizons are not set yet for these types, though the entry rule asks for one
 
 ## Checks
 
-- Does every source say where it comes from and when it was read? Expected: yes.
 - Is any `person` a member of the space? Expected: no.
 - Does any document answer more than one question? Expected: no; a growing object often hides several.
 
