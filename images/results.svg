@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 284" width="720" height="284" role="img" aria-labelledby="t d">
+  <title id="t">Results</title>
+  <desc id="d">Batch 3. The share of runs that pass every check, with the convention, per area: not set: 52 of 70 runs pass. Every count is in tests/runs/MATRIX.md.</desc>
+  <defs>
+    <style>
+      .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
+      .mono{font-family:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace}
+    </style>
+  </defs>
+  <rect width="720" height="284" rx="24" fill="#f6f3ec" stroke="#d8d2c4" stroke-width="1"/>
+  <text x="40" y="55" class="sans" font-size="30" font-weight="700" fill="#1a1814">Results</text>
+  <text x="40" y="82" class="sans" font-size="16" font-style="italic" fill="#4a453c">batch 3: the runs that pass every check, with the convention, per area</text>
+  <text x="40" y="138" class="sans" font-size="17" fill="#1a1814">not set</text>
+  <rect x="250" y="126" width="300" height="14" rx="7" fill="#fbfaf6" stroke="#d8d2c4"/>
+  <rect x="250" y="126" width="223" height="14" rx="7" fill="#1a1814"/>
+  <text x="566" y="138" class="mono" font-size="14" fill="#4a453c">52/70 (63-83%)</text>
+  <text x="40" y="184" class="mono" font-size="13" letter-spacing="1.6" fill="#1a1814">TRIALS: 9 PASSED · 5 FAILED</text>
+  <a href="../tests/runs/MATRIX.md"><text x="40" y="224" class="sans" font-size="16" font-style="italic" fill="#4a453c">every count, its interval and its runs: tests/runs/MATRIX.md</text></a>
+</svg>
