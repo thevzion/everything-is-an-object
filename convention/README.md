@@ -4,7 +4,7 @@ Convention 0.4 · draft
 
 Everything is an object. The convention is one way to write that down: the doctrine and the structure, the same for everything. Models plug into it. Spaces are its instances. Its words are in [primitives](primitives.md): eight, from which everything else is made.
 
-`0.1` and `0.2` were drafts, kept in the history before this public one; `0.2` put the rules in normative form ([writing](writing.md)), the status axes as state machines, a [glossary](glossary.md) and a first [conformance](../tests/README.md#conformance) section. `0.3` added the [primitives](primitives.md), the fixed core of [roles](roles.md), the default [views](views.md), and what the first runs showed; the [doctrine](doctrine.md) gained a ninth line, proposed. `0.4`, this draft, proposes ten default types, the [Core model](../models/core/model.md), with every other model added when a space needs it; it names section 3 of `AGENTS.md` after its mechanism, discerning the objects, and gives every `AGENTS.md` the table of its types. The [trials](../tests/README.md) decide what holds; their runs are counted in the [README](../README.md#proof).
+`0.1` and `0.2` were drafts, kept in the history before this public one; `0.2` put the rules in normative form ([writing](writing.md)), the status axes as state machines, a [glossary](glossary.md) and a first [conformance](../tests/README.md#conformance) section. `0.3` added the [primitives](primitives.md), the fixed core of [roles](roles.md), the default [views](views.md), and what the first runs showed; the [doctrine](doctrine.md) gained a ninth line, proposed. `0.4`, this draft, proposes eleven default types, the [Core model](../models/core/model.md), with every other model added when a space needs it; it names section 3 of `AGENTS.md` after its mechanism, discerning the objects, and gives every `AGENTS.md` the table of its types. The [trials](../tests/README.md) decide what holds; their runs are counted in the [README](../README.md#proof).
 
 ## An organization, in one sentence
 
@@ -51,7 +51,7 @@ Why now: each time the executor grew more capable, the source moved closer to pe
 | **3. Spaces** | real spaces, each its own authority, each with its models | TheVZion, a home, a company |
 
 - Content depends on the convention and the models, never the reverse.
-- The core is the default: every space starts with its ten types. Organization is an assembly a group adds, not the foundation. The center stays the person.
+- The core is the default: every space starts with its eleven types. Organization is an assembly a group adds, not the foundation. The center stays the person.
 - A space is an instance of the convention and of the models it declares, as a database is an instance of a schema.
 
 ## The frontier

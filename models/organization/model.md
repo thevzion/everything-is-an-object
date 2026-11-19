@@ -26,12 +26,12 @@ horizon, and points to what justifies it (`serves`).
 | [Core](../core/model.md) | `intent`, `question`, `decision`, `hypothesis`, `project`, `task`, `deliverable`, `result`, `learning`, `source` |
 | [Purpose](../purpose/model.md) | `problem`, `why`, `mission`, `principle`, `vision`, `philosophy` (optional) |
 | [Goals](../goals/model.md) | `goal`, `strategy`, `schedule` |
-| [Agreements](../agreements/model.md) | `mandate`, `rule`, `commitment`, `skill`, `agent` |
+| [Agreements](../agreements/model.md) | `rule`, `commitment`, `skill`, `agent` |
 | [Knowledge](../knowledge/model.md), if needed | `document`, `material`, `person`, `journal`, `term` |
 
 ### The minimum: the core
 
-The ten types of the [Core](../core/model.md), each with its question, are enough to start: the
+The eleven types of the [Core](../core/model.md), each with its question, are enough to start: the
 path of any piece of work, from what someone wants to what was learned. Purpose, Goals and
 Agreements add what a group needs on top.
 
@@ -61,7 +61,7 @@ Those of the included models: `serves`, answers, replaces, `delivers`, contradic
 |---|---|---|---|
 | 8 | `vision` | years | Purpose |
 | 7 | `goal` | quarters | Goals |
-| 6 | `mandate` | months | Agreements |
+| 6 | `mandate` | months | Core |
 | 5 | `rule` | months | Agreements |
 | 4 | `strategy` | quarters | Goals |
 | 3 | `project` | weeks | Core |
@@ -78,7 +78,7 @@ Also, from the included models:
 
 ## Checks
 
-- Does the space install the core, with its ten types? Expected: yes.
+- Does the space install the core, with its eleven types? Expected: yes.
 - Does every object except an intent, the problem and the why serve something? Expected: yes.
 - Does every chain of `serves` reach an intent, or the why? Expected: yes.
 - Plus the checks of each included model.

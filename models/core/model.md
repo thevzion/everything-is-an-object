@@ -9,10 +9,10 @@ includes: []
 
 > What do we want, and what comes of it?
 
-The ten types every space starts with: the path of any piece of work, from what someone wants to
+The eleven types every space starts with: the path of any piece of work, from what someone wants to
 what was learned. With the core alone, an agent can do the whole of a piece of work; every other
 model is added when a space needs it ([models](../README.md)). They were the types of the Loop
-and Work models, and the `source` of Knowledge, at `0.1`; their questions are unchanged.
+and Work models, the `source` of Knowledge and the `mandate` of Agreements, at `0.1`; their questions are unchanged.
 
 ## Types
 
@@ -24,6 +24,7 @@ and Work models, and the `source` of Knowledge, at `0.1`; their questions are un
 | `hypothesis` | What do we think is true, and how will we know? | `objects/hypotheses/` | slug | until tested | `how we'll know` | the intent, or the object it bears on |
 | `project` | What are we building for it? | `objects/projects/` | slug | weeks | `repository:` or `url:`, when it lives elsewhere | the intent |
 | `task` | What are we doing next? | `objects/tasks/` | slug | days | | a project, or the intent |
+| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? | `objects/mandates/` | date-slug | until done, or withdrawn | who, what, principles, where to stop | the intent it acts for, or the task it hands over |
 | `deliverable` | What comes out, and is it done? | `objects/deliverables/` | slug | hours | `repository:` or `url:`, when it lives elsewhere | the task or project that delivers it, or the intent |
 | `result` | What happened? | `objects/results/` | date-slug | a moment | | the intent, or the project; it answers a hypothesis |
 | `learning` | What did we understand that changes what's above? | `objects/learnings/` | date-slug | always | | the object it changes |
@@ -97,7 +98,7 @@ whose chain reaches nothing is an orphan; a check finds it.
 ### The loop
 
 ```
-intent → question → source, hypothesis → decision → project → task → deliverable → result → learning
+intent → question → source, hypothesis → decision → project → task → mandate → deliverable → result → learning
 ```
 
 | Step | What happens |
@@ -106,6 +107,7 @@ intent → question → source, hypothesis → decision → project → task →
 | question, source, hypothesis | what is still asked, what was read, what is believed and how we will know |
 | decision | who chose, who answers for it, who is affected, and why |
 | project, task, deliverable | what is built, what is done next, what comes out |
+| mandate | who is asked to do what, within which principles, and where they must stop: when work is handed to another person or agent, its brief is the mandate of a task |
 | result | what happened, dated |
 | learning | what changes what is above: it ends in a `revise` of the object it changes |
 
@@ -142,6 +144,7 @@ Not every piece of work walks every step. Each step is an object only when it wi
 - Does every intent keep the request as it was said? Expected: yes.
 - Is any intent counted as a Match on silence alone? Expected: no.
 - Does every hypothesis say how we'll know? Expected: yes.
+- Does every mandate say who is asked, what, and where they must stop? Expected: yes.
 - Does every decision say why, and who answers for it? Expected: yes.
 - Is every result dated? Expected: yes.
 - Does every learning point to what it changes? Expected: yes.

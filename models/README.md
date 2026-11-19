@@ -36,7 +36,7 @@ model, then the person. Checks signal; they never block ([tests](../tests/README
 
 ## The core
 
-Every space has the [Core model](core/model.md), installed by default: ten types, the path of any
+Every space has the [Core model](core/model.md), installed by default: eleven types, the path of any
 piece of work, from what someone wants to what was learned. With the core alone, an agent can do
 the whole of a piece of work.
 
@@ -48,12 +48,13 @@ the whole of a piece of work.
 | `hypothesis` | What do we think is true, and how will we know? |
 | `project` | What are we building for it? |
 | `task` | What are we doing next? |
+| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? |
 | `deliverable` | What comes out, and is it done? |
 | `result` | What happened? |
 | `learning` | What did we understand that changes what's above? |
 | `source` | Where does it come from, and when did we read it? |
 
-**From 0.3.** `loop@0.1`, `work@0.1` and the `source` of `knowledge@0.1` became `core@0.1`, with the
+**From 0.3.** `loop@0.1`, `work@0.1`, the `source` of `knowledge@0.1` and the `mandate` of `agreements@0.1` became `core@0.1`, with the
 same type names and questions. A space migrates by one `migrate` change that rewrites `model:` in
 each header, and moves `schedule` to `goals@0.2`.
 
@@ -67,7 +68,7 @@ first found in a real workspace built by intuition, before any of this was writt
 |---|---|---|---|
 | [Purpose](purpose/model.md) | Why, and toward what? | `problem`, `why`, `mission`, `principle`, `vision`, `philosophy` (optional) | the space wants to say why it exists, and toward what |
 | [Goals](goals/model.md) | What do we want to make true, and how will we know? | `goal`, `strategy`, `schedule` | a want lasts beyond one piece of work, or the work needs a schedule |
-| [Agreements](agreements/model.md) | Who may do what, and what have we promised? | `mandate`, `rule`, `commitment`, `skill`, `agent` | other people, agents or routines act in the space, or promises are made |
+| [Agreements](agreements/model.md) | Who may do what, and what have we promised? | `rule`, `commitment`, `skill`, `agent` | other people, agents or routines act in the space, or promises are made |
 | [Knowledge](knowledge/model.md) | What do we know, and what do we keep? | `document`, `material`, `person`, `journal`, `term` | the space keeps writings, things collected, contacts, a journal or its own words |
 | [Capital](capital/model.md) | What can the person do now that they couldn't before? | `capability` (private) | a person wants to see what they can now do; in a home only |
 

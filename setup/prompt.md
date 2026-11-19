@@ -1,6 +1,6 @@
 # Setup prompt
 
-Version 4.0, draft, for Convention 0.4. It asks the classics and one question, "What do you want?", whose answer becomes the space's first intent; it installs the core alone, the ten types of [`models/core/model.md`](../models/core/model.md), and describes other models only on request; it has no run yet. Version 3.1 added line 9 of the doctrine and kept what is made as an object. Version 3.0 named the Convention, wrote `convention:` in `space.md`, and added three habits: answer first, then write; every request for work leaves an object; others' data stays out; its runs are counted in [the proof](../README.md#proof). Version 2.2 was run end to end by agents with no context setting up a person's home (2026-11-15), not yet by a person.
+Version 4.0, draft, for Convention 0.4. It asks the classics and one question, "What do you want?", whose answer becomes the space's first intent; it installs the core alone, the eleven types of [`models/core/model.md`](../models/core/model.md), and describes other models only on request; it has no run yet. Version 3.1 added line 9 of the doctrine and kept what is made as an object. Version 3.0 named the Convention, wrote `convention:` in `space.md`, and added three habits: answer first, then write; every request for work leaves an object; others' data stays out; its runs are counted in [the proof](../README.md#proof). Version 2.2 was run end to end by agents with no context setting up a person's home (2026-11-15), not yet by a person.
 
 Still open, for the convention rather than this prompt: the `date` of an object copied from elsewhere; the format of `draws-on` toward something outside the space; the Notion schema beyond the property names below; what to do when git has no identity on the machine; the trial that would test this version with a person.
 
@@ -12,7 +12,7 @@ Set up my space with the Convention, version 0.4 (draft): everything is an objec
 
 A space is what I want, written as small typed objects that people and agents can read and act on, where every change is kept with its reason. The convention is in `convention/` and the models are in `models/` at https://github.com/thevzion/everything-is-an-object. This text is enough to start; read the convention when a question comes up. Where they differ, the convention wins.
 
-My space installs one model, the core (`core@0.1`): ten types, the path of any piece of work, from what I want to what I learned. Other models exist; do not describe them unless I ask. When I ask for one, install it with the second prompt, `setup/install.md` in the same repository.
+My space installs one model, the core (`core@0.1`): eleven types, the path of any piece of work, from what I want to what I learned. Other models exist; do not describe them unless I ask. When I ask for one, install it with the second prompt, `setup/install.md` in the same repository.
 
 ## How you behave
 
@@ -181,7 +181,7 @@ As said: "I want to repair fifty bikes a month by June, so that the workshop pay
 | `evidence` | how we know it holds, the value alone: `by-construction`, `sourced`, `observed` (dated by `date`), `hypothesis` or `open` |
 | `date` | when it was written; for a source, the day it was read |
 
-The ten types of the core:
+The eleven types of the core:
 
 | Type | File | Identity | Question |
 |---|---|---|---|
@@ -191,6 +191,7 @@ The ten types of the core:
 | hypothesis | `objects/hypotheses/<name>.md` | one per subject | What do we think is true, and how will we know? |
 | project | `objects/projects/<name>.md` | one per subject | What are we building for it? |
 | task | `objects/tasks/<name>.md` | one per subject | What are we doing next? |
+| mandate | `objects/mandates/<date>-<name>.md` | one per request | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? |
 | deliverable | `objects/deliverables/<name>.md`, or a folder | one per subject | What comes out, and is it done? |
 | result | `objects/results/<date>-<name>.md` | one per event | What happened? |
 | learning | `objects/learnings/<date>-<name>.md` | one per event | What did we understand that changes what's above? |
@@ -208,7 +209,7 @@ To place something, in this order:
 Then:
 
 - You may infer an object from what I said, and mark it `inferred`. Never write a want I did not say, not even marked `inferred`: one I never stated is a question for me, not an object.
-- A new request is a new intent; one that repeats an earlier request enriches it. The rest serves an intent: a decision, a hypothesis, a project, a result serve the intent they are for; a task serves its project; a learning serves the object it changes.
+- A new request is a new intent; one that repeats an earlier request enriches it. The rest serves an intent: a decision, a hypothesis, a project, a result serve the intent they are for; a task serves its project; a learning serves the object it changes. When work is handed to someone else, a person or another agent, the brief is a mandate: who is asked to do what, within which principles, and where they must stop; it serves the task it hands over.
 - A thing with a life of its own, code in its own repository, a site, a document kept elsewhere, is one object with its pointer. Its material stays where it lives; never copy its code into the space.
 - A site is a link to another space, not a typed object: one file in `objects/sites/<name>.md` whose header holds `site:` (that space's URI or URL), `serves` (what it serves here), `source` and `date`, and no `type` or `question`. A space for one person points to an organization it joins with a site. A child space goes in `spaces/<name>/`, with the same tree.
 

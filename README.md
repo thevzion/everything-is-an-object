@@ -63,8 +63,8 @@ Setup 4.0 has no run yet. Version 3.0 of this prompt, run headless with no web a
 given in the same message, set up a space that followed Convention 0.3 in 4 of 5 runs of batch 3
 ([30-setup](tests/runs/30-setup/)).
 
-A space starts with the core: ten types, each a question: intent, question, source, hypothesis,
-decision, project, task, deliverable, result, learning ([the Core model](models/core/model.md)).
+A space starts with the core: eleven types, each a question: intent, question, source, hypothesis,
+decision, project, task, mandate, deliverable, result, learning ([the Core model](models/core/model.md)).
 Any other model is added when a space needs it, with a second prompt,
 [`setup/install.md`](setup/install.md). The folder you get is yours: plain files, readable without
 any tool of ours.
@@ -235,7 +235,7 @@ lines, below. The whole file, as every space starts from it: [`setup/AGENTS.temp
 
 A model is a set of types, each a question ([models](models/README.md)).
 
-- **The core.** Every space starts with it: ten types, the path of a piece of work, from what
+- **The core.** Every space starts with it: eleven types, the path of a piece of work, from what
   someone wants to what was learned ([the Core model](models/core/model.md)).
 - **Add when you need it.** TheVZion's models, each added with [`setup/install.md`](setup/install.md):
   - [Purpose](models/purpose/model.md): "Why, and toward what?"
@@ -249,7 +249,7 @@ A model is a set of types, each a question ([models](models/README.md)).
   model, by a decision. Ideas, labelled as ideas and not models yet: Game, Product, Research,
   Writing, Brainstorm.
 
-<p align="center"><img src="images/models.svg" width="100%" alt="In the middle, the core, core@0.1, which every space starts with: ten types, each a question, along the path of a piece of work. Intent: what was asked, in the person's words, and what came of it? Question: what are we still asking? Source: where does it come from, and when did we read it? Hypothesis: what do we think is true, and how will we know? Decision: what did we choose, why, and who answers for it? Project: what are we building for it? Task: what are we doing next? Deliverable: what comes out, and is it done? Result: what happened? Learning: what did we understand that changes what's above? Above, the models a space adds when it needs them, with setup/install.md: Purpose, Goals, Agreements, Knowledge, Capital, and two assemblies, Organization for a group and Home for a person's life. Below, a local type grows from use when no type fits; one that returns in other spaces becomes a seed, then enters a model, by a decision. Beside it, ideas, not models yet: Game, Product, Research, Writing, Brainstorm."></p>
+<p align="center"><img src="images/models.svg" width="100%" alt="In the middle, the core, core@0.1, which every space starts with: eleven types, each a question, along the path of a piece of work. Intent: what was asked, in the person's words, and what came of it? Question: what are we still asking? Source: where does it come from, and when did we read it? Hypothesis: what do we think is true, and how will we know? Decision: what did we choose, why, and who answers for it? Project: what are we building for it? Task: what are we doing next? Mandate: who, person or intelligence, is asked to do what, within which principles, and where must they stop? Deliverable: what comes out, and is it done? Result: what happened? Learning: what did we understand that changes what's above? Above, the models a space adds when it needs them, with setup/install.md: Purpose, Goals, Agreements, Knowledge, Capital, and two assemblies, Organization for a group and Home for a person's life. Below, a local type grows from use when no type fits; one that returns in other spaces becomes a seed, then enters a model, by a decision. Beside it, ideas, not models yet: Game, Product, Research, Writing, Brainstorm."></p>
 
 ### Proof
 

@@ -11,9 +11,10 @@ includes: []
 
 ## Types
 
+The `mandate` moved to the [core](../core/model.md) at Convention 0.4: delegating is one of the three faces, and every space needs to trace who asked whom to do what, and where they must stop.
+
 | Type | Question | Folder | Identity | Horizon | Fields | Serves |
 |---|---|---|---|---|---|---|
-| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? | `objects/mandates/` | date-slug | months (floor 6) | who, what, principles, where to stop | the principles, goal or intent it acts for |
 | `rule` | How is it done here? | `objects/rules/` | slug | months (floor 5) | | a mandate, or a principle |
 | `commitment` | What have we promised, and to whom? | `objects/commitments/` | slug | not set | to whom | the goal or intent it serves |
 | `skill` | How is this done, step by step, by whoever does it? | `objects/skills/` | slug | not set | steps | a rule, or a project |
