@@ -41,7 +41,7 @@ where: person, role, space.
 | **change** | one write to the source, with its author, its date and its why; append-only. The history is the changes in order: any object can be traced back, and the space replayed as it was on any date | a commit ending in `Why:` and `Source:`; `git log` on a file; the space as it was at a commit; or a row of the Changes database | [changes](changes.md) |
 | **signal** | anything said or sent toward a space, not yet turned into objects: a message, a voice note, a meeting, an issue, a note typed in an app | the words kept as said: an intent's "as said", a proposed change, an issue | [truth](truth.md) |
 | **person** | the one who wants, and says yes. Not a role: wanting cannot be handed over | `source: from-me` on what they said; the `decide` verb in `space.md`; nothing goes out before their yes | [doctrine](doctrine.md#the-invariant) |
-| **role** | a function held by a person or an intelligence, in a unit: what it turns into what, and what it answers for | section 5 of every `AGENTS.md`, Delegate; the author of each change | [roles](roles.md) |
+| **role** | a function held by a person or an intelligence, in a unit: what it turns into what, and what it answers for | section 6 of every `AGENTS.md`, Make and delegate; the author of each change | [roles](roles.md) |
 | **space** | a source with its own authority: a folder or a page, its objects and their changes | `space.md`: its URI, the convention version, its models, truth and access | [spaces](spaces.md) |
 
 ## Compositions
@@ -52,7 +52,7 @@ draft; since every request, and what is done for it, is an object, each is made 
 | Composition | Made of | Visible as |
 |---|---|---|
 | **view** | a question asked of many objects; read-only, regenerated, never edited | a page or a table stamped with the commit it comes from: Board, Decisions, Measures ([views](views.md)) |
-| **action** | a brief, which is an object, handed to a role; what comes back is objects | the brief: for whom, what for, where, within which limits, what done looks like; the hand-back: Serves, Result, Evidence, Limits, Learned, Next ([roles](roles.md#section-5-delegate)) |
+| **action** | a brief, which is a `mandate`, an object, handed to a role; what comes back is objects | the brief: for whom, what for, where, within which limits, where to stop, what done looks like; the hand-back: Serves, Result, Evidence, Limits, Learned, Next ([roles](roles.md#section-6-make-and-delegate)) |
 | **binding** | a role linked to objects under a mandate, which is an object: who writes them, who checks them, who is told | a mandate; the access table; "notify me" on an object ([spaces](spaces.md)) |
 | **trigger** | a change or a date that wakes a role; a routine is an object that says when | a routine's "when"; a hook; a schedule's rituals ([questions](questions.md#routines-the-loop-that-runs-alone-candidate)) |
 | **history** | every change, in order | `git log`; a view of the changes; a replay to a date |
