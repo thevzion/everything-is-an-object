@@ -24,7 +24,7 @@ and Work models, the `source` of Knowledge and the `mandate` of Agreements, at `
 | `hypothesis` | What do we think is true, and how will we know? | `objects/hypotheses/` | slug | until tested | `how we'll know` | the intent, or the object it bears on |
 | `project` | What are we building for it? | `objects/projects/` | slug | weeks | `repository:` or `url:`, when it lives elsewhere | the intent |
 | `task` | What are we doing next? | `objects/tasks/` | slug | days | | a project, or the intent |
-| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? | `objects/mandates/` | date-slug | until done, or withdrawn | who, what, principles, where to stop | the intent it acts for, or the task it hands over |
+| `mandate` | Who, person or intelligence, is asked to do what, within which principles, and where must they stop? | `objects/mandates/` | date-slug | until done, or withdrawn | who, what, principles, where to stop; `done`, what done looks like, and `proof`, what will show it (proposed) | the intent it acts for, or the task it hands over |
 | `deliverable` | What comes out, and is it done? | `objects/deliverables/` | slug | hours | `repository:` or `url:`, when it lives elsewhere | the task or project that delivers it, or the intent |
 | `result` | What happened? | `objects/results/` | date-slug | a moment | | the intent, or the project; it answers a hypothesis |
 | `learning` | What did we understand that changes what's above? | `objects/learnings/` | date-slug | always | | the object it changes |
@@ -63,6 +63,10 @@ or add a link to it), and create only when the subject, the event or the day is 
 
 The intent is the input trace; changes are the output trace. An intent that contradicts an older
 one replaces it; it is not added next to it.
+
+### Done, and its proof (proposed)
+
+A mandate says what done looks like (`done`) and what will prove it (`proof`). Nothing counts as done without its proof: an object moves to `lifecycle: done`, and a hand-back says Result, only with the proof named, a file, a check, a commit, a source. The field is `proof`, not `evidence`, because `evidence` is already the header field that says how we know an object holds.
 
 ### Pointers
 
@@ -107,7 +111,7 @@ intent → question → source, hypothesis → decision → project → task →
 | question, source, hypothesis | what is still asked, what was read, what is believed and how we will know |
 | decision | who chose, who answers for it, who is affected, and why |
 | project, task, deliverable | what is built, what is done next, what comes out |
-| mandate | who is asked to do what, within which principles, and where they must stop: when work is handed to another person or agent, its brief is the mandate of a task |
+| mandate | who is asked to do what, within which principles, and where they must stop, what done looks like and what will prove it: when work is handed to another person or agent, its brief is the mandate of a task |
 | result | what happened, dated |
 | learning | what changes what is above: it ends in a `revise` of the object it changes |
 
@@ -145,6 +149,8 @@ Not every piece of work walks every step. Each step is an object only when it wi
 - Is any intent counted as a Match on silence alone? Expected: no.
 - Does every hypothesis say how we'll know? Expected: yes.
 - Does every mandate say who is asked, what, and where they must stop? Expected: yes.
+- Does every mandate say what done looks like, and what will prove it? Expected: yes. (proposed)
+- Is anything marked `done` without its proof? Expected: no. (proposed)
 - Does every decision say why, and who answers for it? Expected: yes.
 - Is every result dated? Expected: yes.
 - Does every learning point to what it changes? Expected: yes.
