@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-labelledby="t d">
   <title id="t">Everything is an object</title>
-  <desc id="d">A folder named objects holds what was said, decided and made, each one a small file with a header: a problem, a goal, a decision, a local type, a deliverable, and the history of every change. A person, an agent and an app all read and write the same objects.</desc>
+  <desc id="d">A folder named objects holds what was said, decided and made, each one a small file with a header: a vision, a goal, a decision, a local type, a deliverable, and the history of every change. A person, an agent and an app all read and write the same objects.</desc>
   <defs>
     <style>
       .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
@@ -44,23 +44,22 @@
   <line x1="592" y1="172" x2="552" y2="172" class="link" marker-end="url(#arrow)"/>
   <text x="571" y="164" class="mono tiny" text-anchor="middle">serves</text>
   <line x1="442" y1="262" x2="442" y2="238" class="link" marker-end="url(#arrow)"/>
-  <line x1="184" y1="262" x2="184" y2="238" class="link" marker-end="url(#arrow)"/>
 
-  <!-- problem -->
+  <!-- vision -->
   <rect x="76" y="108" width="216" height="128" rx="12" class="card"/>
   <circle cx="92" cy="128" r="4" fill="#4a453c"/>
   <text x="104" y="132" class="mono kick" fill="#4a453c">SAID</text>
-  <text x="92" y="156" class="mono key">type: <tspan fill="#4a453c">problem</tspan></text>
+  <text x="92" y="156" class="mono key">type: <tspan fill="#4a453c">vision</tspan></text>
   <text x="92" y="176" class="mono meta">source: from-me</text>
-  <text x="92" y="204" class="sans body">Bikes wait three weeks</text>
-  <text x="92" y="224" class="sans body">for a repair.</text>
+  <text x="92" y="204" class="sans body">No bike waits more</text>
+  <text x="92" y="224" class="sans body">than a week.</text>
 
   <!-- goal -->
   <rect x="334" y="108" width="216" height="128" rx="12" class="card"/>
   <circle cx="350" cy="128" r="4" fill="#1a1814"/>
   <text x="362" y="132" class="mono kick" fill="#1a1814">SAID</text>
   <text x="350" y="156" class="mono key">type: <tspan fill="#1a1814">goal</tspan></text>
-  <text x="350" y="176" class="mono meta">serves: problem.md</text>
+  <text x="350" y="176" class="mono meta">serves: vision.md</text>
   <text x="350" y="204" class="sans body">Fifty repairs a month</text>
   <text x="350" y="224" class="sans body">by June.</text>
 

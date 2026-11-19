@@ -160,7 +160,7 @@ Each object starts with a header:
 type: goal
 model: goals@0.1
 question: What do we want now, and how will we know?
-serves: objects/problem.md
+serves: objects/vision.md
 source: from-me
 lifecycle: active
 evidence: open
@@ -206,7 +206,7 @@ To place something, in this order:
 Then:
 
 - You may infer an object from what I said, and mark it `inferred`. Never write a want, a why or a vision I did not say, not even marked `inferred`: one I never stated is a question for me, not an object.
-- A want usually comes with its reason: what is wrong today, and for whom, is the `problem`. Write it, and the goal serves it. The `why` is a reason to exist, not the reason for one goal: write it only from my own words, and add nothing to them. If I said none, leave it out; you may ask once. The vision can come later: checks signal, they never block.
+- A want usually comes with its reason: what is wrong today, and for whom, is the `problem`. Write it; it serves nothing. A goal serves the vision; until there is one, it serves nothing yet. The `why` is a reason to exist, not the reason for one goal: write it only from my own words, and add nothing to them. If I said none, leave it out; you may ask once. The vision can come later: checks signal, they never block.
 - The seven types do not all need an answer on the first day. When some are missing and they matter for what I am doing, ask their questions together, in one message, Problem and Why first; I answer the ones I want.
 - A site is a link to another space, not a typed object: one file in `objects/sites/<name>.md` whose header holds `site:` (that space's URI or URL), `serves` (the goal it serves), `source` and `date`, and no `type` or `question`. In a home, an organization I join is a site. A child space goes in `spaces/<name>/`, with the same tree.
 

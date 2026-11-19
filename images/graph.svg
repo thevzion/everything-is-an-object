@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="t d">
   <title id="t">A space, drawn from its links, replayed on any date</title>
-  <desc id="d">A graph of a bike workshop's space. A goal, fifty repairs a month, serves a problem, which serves a why. A decision and two projects serve the goal; a task serves one project, a deliverable delivers the other, and a result answers the goal. One project draws on a local type, a supplier. Below, the history runs from 1 to 18 November; replayed on 12 November, the task and the deliverable, written later, are not there yet.</desc>
+  <desc id="d">A graph of a bike workshop's space. A goal, fifty repairs a month, serves a vision, which serves a why. A decision and two projects serve the goal; a task serves one project, a deliverable delivers the other, and a result answers the goal. One project draws on a local type, a supplier. Below, the history runs from 1 to 18 November; replayed on 12 November, the task and the deliverable, written later, are not there yet.</desc>
   <defs>
     <style>
       .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
@@ -53,10 +53,10 @@
   <rect x="60" y="260" width="210" height="50" rx="12" class="node"/>
   <text x="76" y="279" class="mono kind" fill="#4a453c">WHY</text>
   <text x="76" y="299" class="sans text">Keep bikes on the road</text>
-  <!-- problem -->
+  <!-- vision -->
   <rect x="60" y="130" width="210" height="50" rx="12" class="node"/>
-  <text x="76" y="149" class="mono kind" fill="#4a453c">PROBLEM</text>
-  <text x="76" y="169" class="sans text">Bikes wait three weeks</text>
+  <text x="76" y="149" class="mono kind" fill="#4a453c">VISION</text>
+  <text x="76" y="169" class="sans text">No bike waits a week</text>
   <!-- result -->
   <rect x="60" y="370" width="210" height="50" rx="12" class="node"/>
   <text x="76" y="389" class="mono kind" fill="#1a1814">RESULT</text>

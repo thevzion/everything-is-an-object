@@ -1,4 +1,4 @@
-<p align="center"><img src="images/hero.svg" width="100%" alt="A folder named objects holds what was said, decided and made, each a small file with a header: a problem, a goal, a decision, a local type, a deliverable, and the history of every change. A person, an agent and an app read and write the same objects."></p>
+<p align="center"><img src="images/hero.svg" width="100%" alt="A folder named objects holds what was said, decided and made, each a small file with a header: a vision, a goal, a decision, a local type, a deliverable, and the history of every change. A person, an agent and an app read and write the same objects."></p>
 
 # Everything is an object.
 
@@ -14,7 +14,7 @@ words. Everything else is a link, a view or a change.
 type: goal
 model: goals@0.1
 question: What do we want now, and how will we know?
-serves: objects/problem.md
+serves: objects/vision.md
 source: from-me
 lifecycle: active
 evidence: open
@@ -141,7 +141,7 @@ it is new: [what came before](convention/README.md#prior-art).
 
 ## What it makes possible
 
-<p align="center"><img src="images/graph.svg" width="100%" alt="A view of a bike workshop's space, drawn from its links: a goal serves a problem, which serves a why; a decision and two projects serve the goal; a result answers it; a project draws on a local type. Below, the history from 1 to 18 November, replayed on 12 November: what was written later is not there yet."></p>
+<p align="center"><img src="images/graph.svg" width="100%" alt="A view of a bike workshop's space, drawn from its links: a goal serves a vision, which serves a why; a decision and two projects serve the goal; a result answers it; a project draws on a local type. Below, the history from 1 to 18 November, replayed on 12 November: what was written later is not there yet."></p>
 
 From what works today to what we want to build, each with where it stands.
 

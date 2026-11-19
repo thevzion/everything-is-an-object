@@ -18,7 +18,7 @@ words. Everything else is a link, a view or a change.
 type: goal
 model: goals@0.1
 question: What do we want now, and how will we know?
-serves: objects/problem.md
+serves: objects/vision.md
 source: from-me
 lifecycle: active
 evidence: open
