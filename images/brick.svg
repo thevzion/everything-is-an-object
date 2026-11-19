@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 840" width="720" height="840" role="img" aria-labelledby="t d">
+  <title id="t">The brick, in the middle of the hourglass</title>
+  <desc id="d">An hourglass. In its narrow waist, the object: its question, who it comes from, what it serves, where it stands, its history. Above, what reads and writes it, and what others will build: agents, whatever the AI model; a second brain, your home, a landing page; you, your circle, your team; your apps, your views, a game. Below, what keeps it, and can change: a folder of plain files; git, every change and its reason; tomorrow, a database, a drive, another tool. Like IP for the Internet, or the file for Unix: a tiny layer in the middle, everything else open on either side.</desc>
+  <defs>
+    <style>
+      .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
+      .mono{font-family:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace}
+      .kick{font-size:13px;letter-spacing:1.6px}
+      .item{font-size:18px;fill:#1a1814}
+      .waist{font-size:16px;fill:#fbfaf6}
+    </style>
+  </defs>
+
+  <rect width="720" height="840" rx="24" fill="#f6f3ec" stroke="#d8d2c4" stroke-width="1"/>
+
+  <text x="360" y="55" text-anchor="middle" class="sans" font-size="30" font-weight="700" fill="#1a1814">The brick</text>
+  <text x="360" y="82" text-anchor="middle" class="sans" font-size="16" font-style="italic" fill="#4a453c">everything builds on top, anything can change below</text>
+
+  <!-- above -->
+  <polygon points="40,100 680,100 480,360 240,360" fill="#fbfaf6" stroke="#d8d2c4" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="360" y="140" text-anchor="middle" class="mono kick" fill="#1a1814">ABOVE: WHAT READS AND WRITES IT</text>
+  <text x="360" y="180" text-anchor="middle" class="sans item">agents, whatever the AI model</text>
+  <text x="360" y="220" text-anchor="middle" class="sans item">a second brain · your home · a landing page</text>
+  <text x="360" y="260" text-anchor="middle" class="sans item">you, your circle, your team</text>
+  <text x="360" y="300" text-anchor="middle" class="sans item">your apps · your views · a game</text>
+  <text x="360" y="335" text-anchor="middle" class="sans" font-size="16" font-style="italic" fill="#4a453c">what others will build</text>
+
+  <!-- the narrow waist -->
+  <rect x="240" y="360" width="240" height="160" fill="#1a1814"/>
+  <text x="360" y="392" text-anchor="middle" class="mono" font-size="18" letter-spacing="2" fill="#fbfaf6">THE OBJECT</text>
+  <text x="360" y="418" text-anchor="middle" class="sans waist">its question</text>
+  <text x="360" y="439" text-anchor="middle" class="sans waist">who it comes from</text>
+  <text x="360" y="460" text-anchor="middle" class="sans waist">what it serves</text>
+  <text x="360" y="481" text-anchor="middle" class="sans waist">where it stands</text>
+  <text x="360" y="502" text-anchor="middle" class="sans waist">its history</text>
+
+  <!-- below -->
+  <polygon points="240,520 480,520 680,740 40,740" fill="#fbfaf6" stroke="#d8d2c4" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="360" y="560" text-anchor="middle" class="sans item">a folder of plain files</text>
+  <text x="360" y="600" text-anchor="middle" class="sans item">git: every change, and its reason</text>
+  <text x="360" y="640" text-anchor="middle" class="sans item">tomorrow: a database, a drive, another tool</text>
+  <text x="360" y="690" text-anchor="middle" class="mono kick" fill="#1a1814">BELOW: WHAT KEEPS IT, AND CAN CHANGE</text>
+
+  <text x="360" y="785" text-anchor="middle" class="sans" font-size="16" fill="#4a453c">Like IP for the Internet, or the file for Unix:</text>
+  <text x="360" y="808" text-anchor="middle" class="sans" font-size="16" fill="#4a453c">a tiny layer in the middle, everything else open on either side.</text>
+</svg>

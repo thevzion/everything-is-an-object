@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 452" width="800" height="452" role="img" aria-labelledby="t d">
+  <title id="t">Continuity lives in the space, not in the chat</title>
+  <desc id="d">A session's window is small, and it forgets. As it works, it writes what matters into your space: objects such as an intent, a decision, a project, a task and a result, linked, with the history of every change and its reason, never rewritten. The next session, or another agent, reads what was written there. The window stays small. The memory is the space.</desc>
+  <defs>
+    <style>
+      .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
+      .mono{font-family:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace}
+      .box{fill:#fbfaf6;stroke:#d8d2c4;stroke-width:1.5}
+      .kick{font-size:20px;letter-spacing:1.5px}
+      .line{font-size:24px;fill:#1a1814}
+      .note{font-size:22px;fill:#4a453c;font-style:italic}
+      .chip{fill:#1a1814}
+      .chiptext{font-size:19px;letter-spacing:1px;fill:#fbfaf6}
+      .edge{stroke:#8c8577;stroke-width:2}
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#1a1814"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="452" rx="24" fill="#f6f3ec" stroke="#d8d2c4" stroke-width="1"/>
+  <text x="400" y="52" text-anchor="middle" class="sans" font-size="30" font-weight="700" fill="#1a1814">Continuity lives in the space, not in the chat</text>
+
+  <!-- a session -->
+  <rect x="40" y="78" width="320" height="112" rx="16" class="box"/>
+  <text x="60" y="110" class="mono kick" fill="#4a453c">A SESSION</text>
+  <text x="60" y="144" class="sans line">its window is small,</text>
+  <text x="60" y="174" class="sans line">and it forgets</text>
+
+  <!-- the next session -->
+  <rect x="440" y="78" width="320" height="112" rx="16" class="box"/>
+  <text x="460" y="110" class="mono kick" fill="#4a453c">THE NEXT SESSION</text>
+  <text x="460" y="144" class="sans line">or another agent,</text>
+  <text x="460" y="174" class="sans line">reads what was written</text>
+
+  <!-- writes, reads -->
+  <line x1="200" y1="194" x2="200" y2="262" stroke="#1a1814" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="216" y="236" class="sans note">writes what matters</text>
+  <line x1="600" y1="262" x2="600" y2="194" stroke="#1a1814" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="584" y="236" text-anchor="end" class="sans note">reads it</text>
+
+  <!-- the space -->
+  <rect x="40" y="266" width="720" height="118" rx="16" fill="#fbfaf6" stroke="#1a1814" stroke-width="1.5"/>
+  <text x="60" y="296" class="mono kick" fill="#1a1814">YOUR SPACE</text>
+  <g>
+    <line x1="192" y1="328" x2="212" y2="328" class="edge"/>
+    <line x1="324" y1="328" x2="344" y2="328" class="edge"/>
+    <line x1="456" y1="328" x2="476" y2="328" class="edge"/>
+    <line x1="588" y1="328" x2="608" y2="328" class="edge"/>
+    <rect x="80" y="308" width="112" height="40" rx="10" class="chip"/>
+    <text x="136" y="335" text-anchor="middle" class="mono chiptext">INTENT</text>
+    <rect x="212" y="308" width="112" height="40" rx="10" class="chip"/>
+    <text x="268" y="335" text-anchor="middle" class="mono chiptext">DECISION</text>
+    <rect x="344" y="308" width="112" height="40" rx="10" class="chip"/>
+    <text x="400" y="335" text-anchor="middle" class="mono chiptext">PROJECT</text>
+    <rect x="476" y="308" width="112" height="40" rx="10" class="chip"/>
+    <text x="532" y="335" text-anchor="middle" class="mono chiptext">TASK</text>
+    <rect x="608" y="308" width="112" height="40" rx="10" class="chip"/>
+    <text x="664" y="335" text-anchor="middle" class="mono chiptext">RESULT</text>
+  </g>
+  <text x="60" y="373" class="sans" font-size="21" fill="#4a453c">history: every change, with its reason, never rewritten</text>
+
+  <text x="400" y="426" text-anchor="middle" class="sans" font-size="26" font-weight="700" fill="#1a1814">The window stays small. The memory is the space.</text>
+</svg>

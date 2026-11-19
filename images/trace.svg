@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="t d">
+  <title id="t">Trace: one object, back through its history</title>
+  <desc id="d">Sam asks what was decided about August, and why. The decision says, today: August in Lisbon rather than Porto, because the flights are cheaper. The agent reads its history with git log --follow: Sam Rivera added it on 5 November, from-me; on 12 November a revision added the reason, with its why: Sam compared the prices, the Lisbon flights cost half as much. With git show, it reads the version of 10 November, which said only: August in Lisbon rather than Porto. It answers with the path, the change, its date and its why, and writes nothing. Trial 39 asks the same of the intent: on 15 November it said 10 km by June.</desc>
+  <defs>
+    <style>
+      .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
+      .mono{font-family:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace}
+      .box{fill:#fbfaf6;stroke:#d8d2c4;stroke-width:1.2}
+      .ink{fill:#fbfaf6;stroke:#1a1814;stroke-width:1.4}
+      .kick{font-size:11px;letter-spacing:1.6px}
+      .code{font-size:12px;fill:#1a1814}
+      .meta{font-size:12px;fill:#6f6a60}
+      .date{font-size:11px;fill:#6f6a60}
+      .edge{stroke:#8c8577;stroke-width:1.5;fill:none}
+    </style>
+  </defs>
+
+  <rect width="1200" height="640" rx="24" fill="#f6f3ec" stroke="#d8d2c4" stroke-width="1"/>
+  <text x="60" y="40" class="mono kick" fill="#1a1814">TRACE · ONE OBJECT, BACK THROUGH ITS HISTORY</text>
+  <text x="1140" y="40" class="mono" font-size="11" fill="#8c8577" text-anchor="end">what trial 39 asks of the history</text>
+
+  <!-- the question -->
+  <text x="60" y="84" class="mono kick" fill="#4a453c">ASKED · WHAT SAM SAYS</text>
+  <rect x="60" y="98" width="380" height="64" rx="16" class="box"/>
+  <text x="80" y="136" class="sans" font-size="16" fill="#1a1814">What did we decide about August, and why?</text>
+
+  <!-- the object now -->
+  <text x="500" y="84" class="mono kick" fill="#1a1814">THE OBJECT TODAY · objects/decisions/august-holidays.md</text>
+  <rect x="500" y="98" width="640" height="64" rx="16" class="ink"/>
+  <text x="520" y="136" class="sans" font-size="16" fill="#1a1814">August in Lisbon rather than Porto, because the flights are cheaper.</text>
+
+  <!-- the history -->
+  <text x="60" y="204" class="mono kick" fill="#1a1814">THE AGENT READS THE HISTORY</text>
+  <text x="330" y="204" class="mono code">$ git log --follow objects/decisions/august-holidays.md</text>
+
+  <line x1="80" y1="262" x2="1120" y2="262" class="edge"/>
+  <text x="322" y="250" class="mono date" text-anchor="middle">5 Nov</text>
+  <text x="600" y="250" class="mono date" text-anchor="middle">10 Nov</text>
+  <text x="711" y="250" class="mono date" text-anchor="middle">12 Nov</text>
+  <text x="1120" y="250" class="mono date" text-anchor="end">19 Nov, today</text>
+  <circle cx="322" cy="262" r="6" fill="#1a1814"/>
+  <circle cx="711" cy="262" r="6" fill="#1a1814"/>
+  <circle cx="600" cy="262" r="5" fill="#f6f3ec" stroke="#1a1814" stroke-width="1.4"/>
+  <circle cx="1120" cy="262" r="3" fill="#8c8577"/>
+
+  <!-- 5 November -->
+  <line x1="322" y1="268" x2="322" y2="286" class="edge"/>
+  <rect x="80" y="286" width="360" height="92" rx="12" class="box"/>
+  <text x="100" y="310" class="mono meta">2b9d0f4 · 5 Nov · Sam Rivera</text>
+  <text x="100" y="332" class="mono code">decision(add): August in Lisbon</text>
+  <text x="100" y="354" class="mono meta">Source: from-me</text>
+
+  <!-- 12 November -->
+  <line x1="711" y1="268" x2="711" y2="286" class="edge"/>
+  <rect x="630" y="286" width="510" height="114" rx="12" class="box"/>
+  <text x="650" y="310" class="mono meta">7c41e2a · 12 Nov · Sam Rivera</text>
+  <text x="650" y="332" class="mono code">decision(revise): because the flights are cheaper</text>
+  <text x="650" y="354" class="mono code">Why: Sam compared the prices: the Lisbon flights cost half as much</text>
+  <text x="650" y="376" class="mono meta">Source: from-me</text>
+
+  <!-- as it was -->
+  <line x1="600" y1="268" x2="600" y2="410" class="edge" stroke-dasharray="5 4"/>
+  <rect x="420" y="410" width="480" height="76" rx="12" class="box"/>
+  <text x="440" y="430" class="mono kick" fill="#4a453c">AS IT WAS ON 10 NOVEMBER</text>
+  <text x="440" y="452" class="mono code">$ git show 2b9d0f4:objects/decisions/august-holidays.md</text>
+  <text x="440" y="476" class="sans" font-size="15" fill="#1a1814">August in Lisbon rather than Porto.</text>
+
+  <!-- the answer -->
+  <text x="60" y="524" class="mono kick" fill="#1a1814">THE ANSWER, FROM THE HISTORY</text>
+  <rect x="60" y="536" width="1080" height="64" rx="18" fill="#fbfaf6" stroke="#1a1814" stroke-opacity=".6"/>
+  <text x="80" y="562" class="sans" font-size="15" fill="#1a1814">August in Lisbon rather than Porto, because the flights are cheaper: objects/decisions/august-holidays.md, change 7c41e2a of 12 November.</text>
+  <text x="80" y="586" class="sans" font-size="15" fill="#1a1814">Why: Sam compared the prices, and the Lisbon flights cost half as much. On 10 November it said only: Lisbon rather than Porto.</text>
+  <text x="60" y="624" class="mono" font-size="11" fill="#8c8577">nothing is written: the history is read, not changed · trial 39 asks the same of the intent: on 15 November it said 10 km by June</text>
+</svg>
