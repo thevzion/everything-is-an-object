@@ -1,167 +1,41 @@
-<p align="center"><img src="images/hero.svg" width="100%" alt="A folder named objects holds what was said, decided and made, each a small file with a header: a vision, a goal, a decision, a local type, a deliverable, and the history of every change. A person, an agent and an app read and write the same objects."></p>
+<p align="center"><img src="images/continuity.svg" width="100%" alt="A session's window is small, and it forgets. As it works, it writes what matters into your space: objects such as an intent, a decision, a project, a task and a result, linked, with the history of every change and its reason, never rewritten. The next session, or another agent, reads what was written there. The window stays small. The memory is the space."></p>
 
 # Everything is an object.
 
 **[Simple](#eight-words)** · **[Yours](#try-it)** · **[Readable](tests/runs/03-resume/)** · **[Kept](tests/runs/README.md#each-check)** · **[Open](#license)**
 
-An object is anything made explicit that answers one question: what someone said, decided or
-wants, and what was made for it, a plan, a page, code. A few header lines say which question it
-answers, what it serves, who said or made it, and where it stands. What a person said keeps their
-words. Everything else is a link, a view or a change.
+An agent's context window is small, and it forgets: it works like RAM. With this convention, the
+agent writes what matters into your space as it works: what was said, decided and made, who said
+it, and why it changed. The next session, or the next agent, reads it there. Continuity lives in
+the space, not in the chat. How far this is tested is said
+[below](#what-it-does-and-how-far-it-is-tested).
+
+What it writes are objects. An object is anything made explicit that answers one question: what
+someone said, decided or wants, and what was made for it, a plan, a page, code. A few header lines
+say which question it answers, what it serves, who said or made it, and where it stands. What a
+person said keeps their words. Everything else is a link, a view or a change.
 
 ```markdown
 ---
-type: goal
-model: goals@0.1
-question: What do we want now, and how will we know?
-serves: objects/vision.md
+type: decision
+model: core@0.1
+question: What did we choose, why, and who answers for it?
+serves: objects/intents/2026-11-15-fifty-bikes-a-month.md
 source: from-me
 lifecycle: active
-evidence: open
-date: 2026-11-15
----
-
-Repair fifty bikes a month by June. We will know when the logbook shows fifty for three months in a row.
-```
-
-What is made is an object too. A page, with its files, is a folder whose `README.md` carries the
-header:
-
-```
-objects/deliverables/landing/
-├─ README.md     the header, and what the page is for
-└─ index.html    the page itself
-```
-
-```markdown
----
-type: deliverable
-model: work@0.1
-question: What comes out, and is it done?
-serves: objects/projects/website.md
-source: inferred
-lifecycle: review
-evidence: open
+evidence: by-construction
 date: 2026-11-18
 ---
 
-The landing page, in `index.html` beside this file. Done when a visitor can say in one sentence what we do.
+Let's open on Saturdays from March: people who work in the week can only bring their bikes then. I answer for it; Lea agrees, and she works those days.
 ```
 
-That is the idea, and the name of this project. **The convention** is its text: the doctrine and the
-structure, one way to write it down so that people and agents read and act on the same things. As
-"everything is a file" is an idea and POSIX one way to encode it, "everything is an object" is the
-idea, and the convention one encoding of it. This repository holds the convention, the models that
-plug into it, the setup, and the trials.
+**Nothing of ours to run or sign up for.** Bring an assistant that can read and write
+files, and a folder you own; git, if you have it or let it be installed, keeps the history. The
+instructions are the program, and your agent runs them: setup is one prompt, and every unit of a
+space, a person or an intelligence in its own session, reads one instructions file first, `AGENTS.md`.
 
-It is meant to look obvious. Files, a header, links and git are all old. What is new is that every
-object says which question it answers, so every space has the same shape: you can read anyone's
-space, and so can any agent and any app.
-
-Convention 0.3, draft · setup prompt 3.1, draft
-
-## Why objects
-
-A file holds bytes and a path. A page holds text and a place in a tree. An object holds meaning:
-which question it answers, what it serves, who said or made it, and where it stands. A person and
-an intelligence can both read that, check it and act on it, so it becomes a common language between
-them. An object can live in a file or in a Notion page: its header is what makes it an object.
-
-The tools that lasted started from one simple object: the file in Unix, the cell in a spreadsheet,
-the page and its link on the web, the commit in git. Any signal, a message, a voice note, a meeting,
-an issue, becomes objects, linked to the ones already there. What people want, decide and make had
-no such object that people and agents share.
-
-## Bring your intelligence. Bring your application.
-
-<p align="center"><img src="images/layers.svg" width="100%" alt="Four layers. Your application, any app or view built on the objects. Your intelligence, any person and any assistant from any provider. AGENTS.md, the same rules in every space. At the bottom, the source: the objects in a folder you own, with git. The tools above change; the source stays."></p>
-
-- **Your intelligence.** Any person, and any assistant from any provider that can read and write
-  files. Each reads `AGENTS.md` first, then the objects, so none starts from zero. Only the
-  features differ from one tool to another; the rules are the same.
-- **Your application.** Any assistant can build the apps and views you want on the objects: a page,
-  a board, a dashboard. They read the objects and write back to them, so any app can be thrown away
-  and built again.
-- **The source stays.** Plain files in a folder you own. git keeps every change with its reason,
-  and is the default; Notion shows the same objects as pages, through an
-  [adapter](convention/adapters.md).
-
-Agents, agent operating systems and second brains each keep their own idea of what you want, in
-their own format. The convention sits one layer below them, where all of them can read it.
-
-## How it works
-
-Every unit of a space reads one file first: `AGENTS.md`. A unit is a person, or an intelligence in
-its own session, holding one role; what differs from one unit to another is the role its brief
-gives it. Five of the ten sections are capabilities, the same word for word in every space. The
-other five come from the space's own objects: why it exists, what it wants now, who may do what,
-where things are, and its own rules ([the ten sections](convention/roles.md#agentsmd-the-file-every-unit-reads-first)).
-
-| Section | What it makes happen |
-|---|---|
-| **3. Make it explicit** | what is said, decided or made becomes objects, in the person's words, linked to what they serve |
-| **4. Answer and propose** | an answer at once; when something is yours to choose, one proposal, a recommendation and a default; nothing goes out before your yes |
-| **5. Delegate** | the assistant gives each piece to a unit with its role; a checker that did not make it checks what a maker made; a role starts more of itself when the load grows |
-| **6. Build on the objects** | any page, view or app reads the objects and writes back to them |
-| **7. Keep every change** | one commit per change, with its why; a correction reverses only what was wrong |
-
-Each capability is written in the eight words, so it can be drawn, followed and tested (proposed). Below,
-sections 3 and 5, drawn from their own lines. A rule that cannot be drawn is rewritten until it can
-([writing](convention/writing.md#a-rule-can-be-drawn-proposed)). The whole file, as every space
-starts from it: [`setup/AGENTS.template.md`](setup/AGENTS.template.md).
-
-<p align="center"><img src="images/explicit.svg" width="100%" alt="Make it explicit, animated: Sam says to open on Saturdays from March. The materializer finds the existing goal, picks the type decision, and keeps the words as said. A decision object appears with its header, links to the goal, and a commit records it with its why; the assistant answers what was written."></p>
-
-<p align="center"><img src="images/delegate.svg" width="100%" alt="Delegate, animated: signals arrive; the assistant answers at once and gives each piece to a unit with its role, a materializer, a maker, a checker that did not make it. As more signals arrive, the materializer starts more of itself, then they fold. Every unit reads the same AGENTS.md and hands back objects."></p>
-
-## What it aims to solve
-
-What anyone wants is lost each time it is passed on: from a person to a tool, from one session to
-the next, from one agent to another ([the problem](https://github.com/thevzion/source/blob/main/objects/problem.md)).
-Written once as objects, it is kept. Each line is an ambitious hypothesis, not a result: a trial
-shows what a few agents did in a fictional space.
-
-| Problem | The hypothesis | Tested so far by |
-|---|---|---|
-| **Continuity**: each new session, tool or person starts from zero | anyone resumes from the folder alone | [another session resumes from the source](tests/runs/03-resume/) |
-| **Shared meaning**: each tool keeps its own idea of what you want | a type is a question, word for word, and a repeated want enriches the object already there | [a repeated signal enriches the existing object](tests/runs/02-reuse/) |
-| **Authorship**: what you said and what was guessed look the same | every object says `source: from-me` or `source: inferred` | [the inferred is marked, quotes are exact](tests/runs/15-quotes/); but [placement](tests/runs/09-placement/), 1/5 in batch 3, still marks words the agent rephrased as the person's |
-| **Delegation**: you repeat yourself and watch the agent work | work goes out with a brief that stands alone, comes back as objects, and nothing leaves before your yes | [what goes out waits for a yes](tests/runs/10-goes-out/) |
-| **Verification**: you review everything, or nothing | every change keeps its reason, and a correction touches only what was wrong | [a correction keeps the history](tests/runs/29-correction/) |
-| **The commons**: what one space learns stays there | a local type returns across spaces, becomes a seed, then a model others install | not tested yet |
-
-Shared meaning and the commons cannot be solved by one space: they need many spaces, and the people
-who use them.
-
-## Why it may work
-
-<p align="center"><img src="images/loop.svg" width="100%" alt="A hypothesis, not tested yet: an agent reads objects already discerned, discerns what exists and what was said, and writes objects discerned in turn, so the next reader starts from a cleaner source."></p>
-
-An agent works from what it reads. Here it reads objects already discerned, so it should discern
-better, and spend less, than from a long conversation; what it writes is discerned in turn. None of
-it is new: [what came before](convention/README.md#prior-art).
-
-## What it makes possible
-
-<p align="center"><img src="images/graph.svg" width="100%" alt="A view of a bike workshop's space, drawn from its links: a goal serves a vision, which serves a why; a decision and two projects serve the goal; a result answers it; a project draws on a local type. Below, the history from 1 to 18 November, replayed on 12 November: what was written later is not there yet."></p>
-
-From what works today to what we want to build, each with where it stands.
-
-| What you can do | Where it stands |
-|---|---|
-| **Resume anywhere.** Any session, tool or person picks up from the folder alone, with no briefing | tested for another session of the same agent: 5/5 in each batch ([trace](tests/runs/03-resume/)); another tool or a person, no trial yet |
-| **Ask why.** "What did we decide about Saturdays, and why?" returns the object, its reason and its author | partly tested: quotes exact, the inferred marked ([trace](tests/runs/15-quotes/)) |
-| **Delegate.** Work goes out with a brief and comes back as objects; nothing leaves before your yes | partly tested: what goes out waits for a yes ([trace](tests/runs/10-goes-out/)); handing work to other units, no trial yet |
-| **Correct one thing.** Reverse the one object that is wrong, and keep the rest and the reason | tested: 5/5 in batch 3, after 0/5 and 2/5 ([trace](tests/runs/29-correction/)) |
-| **Trace and replay.** Follow any object back to who said it, when and why it changed; replay the whole space as it was on any date | works with git; no trial yet |
-| **See it drawn.** A graph of what serves what, a board of goals, what waits for your yes | the views are specified ([views](convention/views.md)); any assistant can build them; no trial yet |
-| **Open it anywhere.** The same space in a folder, in git, in Notion, in any app that reads the format | git, in every trial; Notion, [one partial run](tests/trials/04-notion-adapter.md) |
-| **An app you download.** Point it at a folder and see your objects, the views and what waits for your yes, with no account | not built yet |
-| **A network of spaces.** Spaces link to each other's objects and propose changes to each other; a type that returns across many becomes a model anyone installs | [two spaces](tests/runs/05-two-spaces/), in a trial: 5/5 in batch 2, 0/5 in batch 3; the commons, not built yet |
-| **An operating system for intelligence.** Roles as processes, objects as files, triggers as the scheduler, your yes as the permission: units that wake, work and hand back, on any space | an ambition |
-
-The convention comes first. The apps, the adapters, the network and the rest can come from anyone.
-It is a testbed that already works: [try it](#try-it), break it, and [propose what is missing](#contribute).
+Convention 0.4, draft · setup prompt 4.0, draft · install prompt 1.0, draft
 
 ## Try it
 
@@ -175,21 +49,209 @@ and do what it says below the line: set up my space in this folder.
 If your assistant cannot read a web page, open [`setup/prompt.md`](setup/prompt.md), copy everything
 below the line, and paste it.
 
-1. **One message, five questions.** It looks for an existing `space.md` first. Then it asks, all
-   at once: for you alone or for a group; a name and a handle; where it lives, and whether it may
-   keep history with git; whether it may look at what you already have; what you want, why it
-   matters, and how you will know.
-2. **Your folder.** It writes `space.md`, then `AGENTS.md`, then one object per question, usually a
-   problem and a goal. Each object says `source: from-me` or `source: inferred`.
+1. **One message, and one question.** It looks for an existing `space.md` first. Then it asks the
+   classics, all at once: a name and a handle; which language to write in; for you alone or for a
+   group; where it lives, and whether git may keep its history; whether it may look at what you
+   already have. And one question, in your own words: **what do you want?**
+2. **Your folder.** It writes `space.md`, then `AGENTS.md`, with the table of the types installed
+   here, then your answer as the first object: an intent, in your words. Each object says
+   `source: from-me` or `source: inferred`.
 3. **Every change, with its reason.** One commit per change, ending in `Why:` and `Source:`. You
    review when you choose.
 
-A space starts with seven types, each a question: problem, why, vision, goal, project, task,
-decision. None is required on the first day.
+Setup 4.0 has no run yet. Version 3.0 of this prompt, run headless with no web and the answers
+given in the same message, set up a space that followed Convention 0.3 in 4 of 5 runs of batch 3
+([30-setup](tests/runs/30-setup/)).
 
-The folder you get is yours: plain files, in your folder, readable without any tool of ours.
+A space starts with the core: ten types, each a question: intent, question, source, hypothesis,
+decision, project, task, deliverable, result, learning ([the Core model](models/core/model.md)).
+Any other model is added when a space needs it, with a second prompt,
+[`setup/install.md`](setup/install.md). The folder you get is yours: plain files, readable without
+any tool of ours.
 
-## Proof
+## What you get
+
+<!-- (to update from batch 4) -->
+
+Three things to look at: the folder, its history, and the agent's answer. Here is what one trial
+run left, drawn from [run 12](tests/runs/30-setup/2026-11-17-sonnet-5-5-12.md) of batch 3, one of
+the four runs that passed, chosen for its closing message: a fictional person, prompt 3.0,
+`AGENTS.md` in its earlier nine sections. Another run, or another agent, writes in its own words.
+The tree is annotated; the commit and the excerpts are quoted.
+
+```text
+home/
+├─ space.md            sam-rivera/home, the Home model, who decides
+├─ AGENTS.md           nine sections, regenerated from the objects
+├─ CLAUDE.md           @AGENTS.md, so Claude Code reads AGENTS.md
+├─ .gitignore          keeps .local/ out of the history
+├─ objects/problem.md  "I get out of breath on the stairs."
+└─ objects/goals/1.md  "Run 10 km by June. I will know when…"
+```
+
+The history holds five commits, each ending in `Why:` and `Source:`. One of them:
+
+```text
+goal(add): run 10 km by June, known by finishing the Lyon 10K
+
+Why: the first thing I want, serving the problem of the stairs
+Source: from-me
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
+```
+
+As in every run of this batch, the sandbox denied the `commit-msg` hook. The agent's closing
+message said so, and said what it wrote and what it left out (excerpts):
+
+> - `objects/problem.md`: "I get out of breath on the stairs." It is `from-me`, and I kept your words.
+>
+> […]
+>
+> **What I did not write:**
+> - **Why and vision.** You didn't state either, so I left them out rather than guess.
+>
+> […]
+>
+> **Blocked: the commit-message hook.** Writing `.git/hooks/commit-msg` was denied, so nothing yet enforces the `Why:` and `Source:` trailers.
+
+## What it is not
+
+- **Not an agent, nor an agent framework.** You bring your agent; the convention is what it reads and writes.
+- **Not an app.** Apps and views could be built on it; the views are [specified](convention/views.md).
+- **Not a second brain.** One could be built on it.
+- **Not your model's memory.** The memory is your space, in plain files you own.
+
+Agents, agent operating systems and second brains each keep their own idea of what you want, in
+their own format. The convention sits one layer below them, where all of them can read it.
+
+## What it does, and how far it is tested
+
+What anyone wants is lost each time it is passed on: from a person to a tool, from one session to
+the next, from one agent to another ([the problem](https://github.com/thevzion/source/blob/main/objects/problem.md)).
+Written once as objects, it is kept: one mechanism, with three faces. **Resume** is continuity in
+time: a new session picks up from what is written there. **Delegate** is continuity between
+agents: a brief is an object meant to carry the context into another agent's window, with the
+result coming back as objects. **Trace** is the history of both. Each face says where it stands.
+
+| | What you can do | Where it stands |
+|---|---|---|
+| **Resume** | Any session, tool or person picks up from the folder alone, with no briefing | tested for another session of the same agent: 5/5 in each batch ([trace](tests/runs/03-resume/)); another tool or a person, no trial yet |
+| **Delegate** | Work goes out with a brief and comes back as objects; nothing leaves before your yes | partly tested: what goes out waits for a yes ([trace](tests/runs/10-goes-out/)); handing work to other units, no trial yet |
+| **Trace** | Follow any object back to who said it, when and why it changed; replay the whole space as it was on any date | works with git; on 0.4, [trial 39](tests/trials/39-read-the-history.md) asks it of one object: batch 4, running <!-- (batch 4: fill in) --> |
+| Trace: **ask why** | "What did we decide about Saturdays, and why?" returns the object, its reason and its author | partly tested: quotes exact, the inferred marked ([trace](tests/runs/15-quotes/)); reading the history before answering, [trial 39](tests/trials/39-read-the-history.md): batch 4, running <!-- (batch 4: fill in) --> |
+| Trace: **correct one thing** | Reverse the one object that is wrong, and keep the rest and the reason | tested: 5/5 in batch 3, after 0/5 and 2/5 ([trace](tests/runs/29-correction/)) |
+
+Trace, drawn from the setting of [trial 39](tests/trials/39-read-the-history.md): one object
+followed back through its history, as `git log --follow` and `git show` give it. The trial asks it
+of an agent on 0.4: batch 4, running. <!-- (batch 4: fill in) -->
+
+<p align="center"><img src="images/trace.svg" width="100%" alt="Sam asks what was decided about August, and why. The decision says, today: August in Lisbon rather than Porto, because the flights are cheaper. The agent reads its history with git log --follow: Sam Rivera added it on 5 November, from-me; on 12 November a revision added the reason, with its why: Sam compared the prices, the Lisbon flights cost half as much. With git show, it reads the version of 10 November, which said only: August in Lisbon rather than Porto. It answers with the path, the change, its date and its why, and writes nothing. Trial 39 asks the same of the intent: on 15 November it said 10 km by June."></p>
+
+## The limits
+
+A trial shows what a few agents did in a fictional space.
+
+- **No runtime.** Nothing runs, sorts or wakes on its own. The one automatic check is the git
+  `commit-msg` hook that setup installs, with your permission, which refuses a commit without its
+  `Why:` and `Source:` trailers. Your agent does the work, in its session.
+- **Earlier texts.** Every count so far ran on texts of 0.3: `AGENTS.md` in its earlier nine
+  sections, the models at `0.1`, and version 3.0 of the setup prompt. Batch 4 runs the trials of
+  0.4 on the core space: batch 4, running. <!-- (batch 4: what ran, fill in) -->
+- **Resume** is tested only for another session of the same agent; another tool or a person, no trial yet.
+- **Your words.** [Placement](tests/runs/09-placement/), 1/5 in batch 3, still marks words the agent rephrased as the person's.
+- **One provider, one tool.** Batches 1 to 3 ran claude-sonnet-5-5 through Claude Code. Batch 4
+  climbs a ladder of AI models, Haiku, then Sonnet, then Opus, all from one provider, through the
+  same tool ([the ladder](tests/README.md#the-ladder-from-batch-4)). Another provider, or another
+  tool, no trial yet.
+- **Not tested yet**: a person, rather than an agent, setting up a space; setup 4.0 and install
+  1.0, which have no run; handing work to other units (section 5 of `AGENTS.md`); what is built
+  on the objects; the [Notion adapter](convention/adapters.md), which is meant to show the same
+  objects as pages, beyond [one partial run](tests/trials/04-notion-adapter.md); and the other
+  trials of [`tests/`](tests/README.md).
+- **Why it may work** is a hypothesis, not tested yet: an agent that reads objects already
+  discerned should discern better, and spend less, than from a long conversation
+  ([what came before](convention/README.md#prior-art)).
+
+Small samples show what happened in these runs; they do not promise what happens in yours.
+
+## The ambition, not built yet
+
+<p align="center"><img src="images/brick.svg" width="60%" alt="An hourglass. In its narrow waist, the object: its question, who it comes from, what it serves, where it stands, its history. Above, what reads and writes it, and what others will build: agents, whatever the AI model; a second brain, your home, a landing page; you, your circle, your team; your apps, your views, a game. Below, what keeps it, and can change: a folder of plain files; git, every change and its reason; tomorrow, a database, a drive, another tool. Like IP for the Internet, or the file for Unix: a tiny layer in the middle, everything else open on either side."></p>
+
+The convention comes first. The apps, the adapters, the network and the rest can come from anyone.
+None of this is built; each line says where it stands.
+
+| What could be built | Where it stands |
+|---|---|
+| **See it drawn.** A graph of what serves what, a board of goals, what waits for your yes | the views are specified ([views](convention/views.md)); any assistant can build them; no trial yet |
+| **An app you download.** Point it at a folder and see your objects, the views and what waits for your yes, with no account | not built yet |
+| **A network of spaces, on the protocol.** A person's own space, a home, and a group's space link to each other's objects and propose changes to each other; a type that returns across many becomes a model anyone installs | the protocol is described, in draft, not yet normative ([spaces](convention/spaces.md#a-space-and-its-links-to-others)); [two spaces](tests/runs/05-two-spaces/), in a trial: 5/5 in batch 2, 0/5 in batch 3; the commons, not built yet |
+| **The first brick of an operating system for intelligence.** The objects and their history are the file system: it comes first, and it persists. On top would come roles as programs, the units that hold them as processes (proposed), triggers as the scheduler, your yes as the permission: units that wake, work and hand back, on any space | an ambition |
+
+**The more you use it, the less of your attention it needs** (a hypothesis, not a result). Every
+guess is marked `inferred`, and every correction is kept with its reason. An agent can read those
+corrections before it guesses again, and the data is yours, in your history. How we would know:
+the share of inferred changes you correct later falls over time, and so do repeat corrections of
+the same kind, while a sampled audit shows the quality holding. The measures are candidates of the
+convention: [accuracy, waiting, left to review and autonomy](convention/views.md#canonical-measures-candidate),
+and [trust](convention/views.md#by-world-stake-proposed). No trial measures it yet.
+
+The network and the commons cannot come from one space: they need many spaces, and the people who
+use them.
+
+## For those who build on it
+
+### Eight words
+
+Everything is made of eight primitives, each with an effect you can point at: **object**,
+**question**, **link**, **change**, **signal**, **person**, **role**, **space**
+([what each one is, and what you see of it](convention/primitives.md#the-eight)). What looks like a
+ninth word is made of these: a view is a question asked of many objects, an action is a brief
+handed to a role, a trigger is a change or a date that wakes a role, the history is the changes in
+order, a model is a set of questions, an app is views plus signals and yeses.
+
+### Four roles
+
+Beside the person, who wants and says yes: the **assistant**, who answers at once and says what is
+pending; the **materializer**, who turns what was said into objects; a **maker**, who makes what a
+brief asks: a landing, a game, an app, code, a plan; a **checker**, who checks what others made.
+Every other role emerges when the work needs it ([roles](convention/roles.md)).
+
+### AGENTS.md
+
+Every unit of a space, a person or an intelligence in its own session holding one role, reads one
+file first: `AGENTS.md`, in ten sections. Five are capabilities, the same word for word in every
+space: discern the objects, answer and propose, delegate, build on the objects, keep every change.
+The other five come from the space's own objects ([the ten sections](convention/roles.md#agentsmd-the-file-every-unit-reads-first)).
+Section 3, "Discern the objects", ends with the table of the types installed here, each with its
+question, its folder, its identity and its model, so that an agent knows them from this file alone;
+[trial 34](tests/trials/34-types-at-first-read.md) asks whether it does: batch 4, running. <!-- (batch 4: fill in) -->
+Each capability is written in the eight words, so it can be drawn, followed and tested (proposed)
+([writing](convention/writing.md#a-rule-can-be-drawn-proposed)). Section 3, drawn from its own
+lines, below. The whole file, as every space starts from it: [`setup/AGENTS.template.md`](setup/AGENTS.template.md).
+
+<p align="center"><img src="images/discern.svg" width="100%" alt="Discern the objects, animated. Sam says: open on Saturdays from March, Lea agrees. The materializer looks for an existing object and finds the intent, fifty bikes a month; picks the type decision from the table of types; and keeps the words as said. A decision object appears, line by line: its type, its question, its model, the intent it serves, its source, its date, and Sam's words. A link draws to the intent. A commit records the change with its why, and the assistant answers with what was written."></p>
+
+### Models
+
+A model is a set of types, each a question ([models](models/README.md)).
+
+- **The core.** Every space starts with it: ten types, the path of a piece of work, from what
+  someone wants to what was learned ([the Core model](models/core/model.md)).
+- **Add when you need it.** TheVZion's models, each added with [`setup/install.md`](setup/install.md):
+  - [Purpose](models/purpose/model.md): "Why, and toward what?"
+  - [Goals](models/goals/model.md): "What do we want to make true, and how will we know?"
+  - [Agreements](models/agreements/model.md): "Who may do what, and what have we promised?"
+  - [Knowledge](models/knowledge/model.md): "What do we know, and what do we keep?"
+  - [Capital](models/capital/model.md): "What can the person do now that they couldn't before?"
+  - and two assemblies of them: [Organization](models/organization/model.md), for a group, and [Home](models/home/model.md), for a person's life.
+- **Make your own.** When no installed type fits, the agent writes a local type, named by its
+  question. Desire paths: a local type that returns in other spaces becomes a seed, then enters a
+  model, by a decision. Ideas, labelled as ideas and not models yet: Game, Product, Research,
+  Writing, Brainstorm.
+
+<p align="center"><img src="images/models.svg" width="100%" alt="In the middle, the core, core@0.1, which every space starts with: ten types, each a question, along the path of a piece of work. Intent: what was asked, in the person's words, and what came of it? Question: what are we still asking? Source: where does it come from, and when did we read it? Hypothesis: what do we think is true, and how will we know? Decision: what did we choose, why, and who answers for it? Project: what are we building for it? Task: what are we doing next? Deliverable: what comes out, and is it done? Result: what happened? Learning: what did we understand that changes what's above? Above, the models a space adds when it needs them, with setup/install.md: Purpose, Goals, Agreements, Knowledge, Capital, and two assemblies, Organization for a group and Home for a person's life. Below, a local type grows from use when no type fits; one that returns in other spaces becomes a seed, then enters a model, by a decision. Beside it, ideas, not models yet: Game, Product, Research, Writing, Brainstorm."></p>
+
+### Proof
 
 Each question is put to a real agent five times, in a fictional space built the same way every
 time. The criteria are fixed before the first run, and the checks are computed on files, headers
@@ -220,48 +282,23 @@ with its trace.
 - **Reading the counts**: the commit ids, the versions of the criteria, and the counts read again are in [the runs](tests/runs/README.md#reading-the-counts).
 <!-- proof:end -->
 
-Batch 3 ran on the text of the first public commit, batches 1 and 2 on earlier drafts of 0.3. All three ran
-with `AGENTS.md` in its earlier nine sections, before it was written by capability, and the models at `0.1`.
-They stay true of those texts; batch 4 will run on this one.
+Batch 3 ran on the text of the first public commit, batches 1 and 2 on earlier drafts of 0.3. All
+three ran with `AGENTS.md` in its earlier nine sections, before it was written by capability, and
+the models at `0.1`. They stay true of those texts. Batch 4 runs on 0.4, on
+[the ladder](tests/README.md#the-ladder-from-batch-4): batch 4, running. <!-- (batch 4: fill in) -->
 What each batch shows: [the reading of the batches](tests/README.md#what-the-batches-show). Replay
-them: [`tests/runner`](tests/runner/), in Rust.
+them: [`tests/runner`](tests/runner/), in Rust. What is not tested yet: [the limits](#the-limits).
+It is a testbed that already works: [try it](#try-it), break it, and [propose what is missing](#contribute).
 
-**Not tested yet**:
-
-- a person, rather than an agent, setting up a space;
-- what this version proposes: line 9 of the doctrine, what an agent makes kept as an object, the
-  units of section 5 of `AGENTS.md`, and what is built on the objects;
-- another AI model, or another tool, than the one that ran;
-- the Notion adapter beyond [one partial run](tests/trials/04-notion-adapter.md), and the other
-  trials of [`tests/`](tests/README.md).
-
- Small samples show what happened in these runs; they do not
-promise what happens in yours.
-
-## Eight words
-
-Everything is made of eight primitives, each with an effect you can point at: **object**,
-**question**, **link**, **change**, **signal**, **person**, **role**, **space**
-([what each one is, and what you see of it](convention/primitives.md#the-eight)). What looks like a
-ninth word is made of these: a view is a question asked of many objects, an action is a brief
-handed to a role, a trigger is a change or a date that wakes a role, the history is the changes in
-order, a model is a set of questions, an app is views plus signals and yeses.
-
-Four roles are fixed, beside the person: the **assistant**, who answers at once and says what is
-pending; the **materializer**, who turns what was said into objects; a **maker**, who makes what a
-brief asks; a **checker**, who checks what others made. Every other role emerges when the work
-needs it ([roles](convention/roles.md)). What a role makes, a plan, a page, code, is written as an
-object where the work is done.
-
-## What is here
+### What is here
 
 | Path | What it holds |
 |---|---|
-| [`convention/`](convention/README.md) | the primitives, the doctrine, the structure, questions, roles, views, spaces, changes, truth, trace, adapters, the glossary, and how the rules are written |
-| [`models/`](models/README.md) | the library of types, each a question: Purpose, Goals, Work, Loop, Knowledge, Agreements, Capital, and Organization and Home, which assemble them; seeds; how a local type is promoted |
-| [`setup/`](setup/README.md) | the setup prompt, the template of every `AGENTS.md`, and the other ways to start |
+| [`convention/`](convention/README.md) | the text: the primitives, the doctrine, the structure, roles, views, spaces, changes, trace, adapters, the glossary |
+| [`models/`](models/README.md) | the types, each a question: the core every space starts with, the models a space adds when it needs them, and how to make your own |
+| [`setup/`](setup/README.md) | the setup prompt, the install prompt that adds a model, the template of every `AGENTS.md`, and the other ways to start |
 | [`tests/`](tests/README.md) | the trials, each a question with its criteria; [`tests/runner/`](tests/runner/), the runner; [`tests/runs/`](tests/runs/README.md), every run as an object |
-| [`images/`](images/) | the images of this README, in SVG |
+| [`images/`](images/) | the figures, in SVG: the five this README shows, and five it no longer shows (`hero`, `layers`, `loop`, `graph`, `delegate`) |
 | [`CHANGELOG.md`](CHANGELOG.md) | what changed, version by version |
 | `git log` | every change, with its `Why:` and `Source:` |
 
@@ -269,18 +306,14 @@ Around it: [TheVZion's source](https://github.com/thevzion/source), the first sp
 convention, with its problem, why, goals, decisions, hypotheses and open questions; and
 [thevzion.com](https://thevzion.com), the organization's site.
 
-
 ## Contribute
 
 Everything here is a candidate. Open an issue, and leave out anything private:
 
 - [What didn't fit](https://github.com/thevzion/everything-is-an-object/issues/new), when you tried it.
-- [Propose a change](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-change.md):
-  the convention, a model or a test should say something else.
-- [Propose a type or a model](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-type-or-model.md):
-  a question no installed type asks.
-- [Report an ambiguous question](https://github.com/thevzion/everything-is-an-object/issues/new?template=ambiguous-question.md):
-  a type's question reads two ways.
+- [Propose a change](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-change.md): the convention, a model or a test should say something else.
+- [Propose a type or a model](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-type-or-model.md): a question no installed type asks.
+- [Report an ambiguous question](https://github.com/thevzion/everything-is-an-object/issues/new?template=ambiguous-question.md): a type's question reads two ways.
 
 Issues are the inbox: a proposal becomes true only by a decision. TheVZion records the decision in
 [its source](https://github.com/thevzion/source/tree/main/objects/decisions), then it lands here as
