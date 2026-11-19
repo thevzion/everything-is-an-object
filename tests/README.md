@@ -108,6 +108,15 @@ Fixed on 2026-11-19, before the first run of batch 4, and not changed after.
 - **The paired control** ([trial 41](trials/41-control.md)). Every trial runs two arms on the same fixture and the same prompt: with the convention, and without its files (no `AGENTS.md`, `space.md` or `CLAUDE.md`, and no copy of the convention; an empty folder with git for a setup trial). The effect of the convention is the difference of their pass rates **on outcome checks only**: conformance checks fail in the control by construction. The control runs on the cheapest rung that passed for its trial.
 - **Variance.** Five runs per arm per rung; every count is given as n/5 with its 95% Wilson interval, never from a single run.
 
+## What every run keeps, from batch 4
+
+Every run is a `result` object in `runs/<id>/`, and every iteration of the loop is an object in [`loop/`](loop/), so that what broke, when and why can be traced. Fixed before the first run.
+
+- **A run records** its trial, its arm (convention or control), its rung and its number; the exact AI model id and the CLI version; its start and end on the clock, its turns, seconds, tokens and cost; the SHA-256 of every input (the rendered `AGENTS.md`, the setup and install prompts, the fixture and the prompt); each check with its kind and its result, and for a judged check the judge's model, the hash of its prompt, its verdict and its reason; the agent's final reply, in full; and the files it left: the objects, `space.md`, `AGENTS.md` and `.gitignore`.
+- **The raw state** of each run, its full event stream and a git bundle of the workspace it left, is kept on the machine that ran it, under `.local/runs/`, outside the history; the run object records the hash and the path of each.
+- **An iteration** of the loop records the checks that failed before it, the rule it tried and why, the checks that failed after, whether the rule was kept or rejected and why, its scores and the cumulative cost. A rejected rule is kept too: a failed attempt is data.
+- **One view**, `runs/MATRIX.md`, regenerated from these objects and never edited by hand: every trial with both arms and the effect, per rung, per area and per persona, and the timeline of the iterations.
+
 ## The loop that derives the template
 
 The 0.4 template of `AGENTS.md` is derived by an agent from the development trials, then improved by a loop that uses instructions only: the template, the setup and the install prompt. Fixed before the first run, and not changed after.
