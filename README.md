@@ -231,7 +231,7 @@ them: [`tests/runner`](tests/runner/), in Rust.
 - a person, rather than an agent, setting up a space;
 - what this version proposes: line 9 of the doctrine, what an agent makes kept as an object, the
   units of section 5 of `AGENTS.md`, and what is built on the objects;
-- another model or another tool than the one that ran;
+- another AI model, or another tool, than the one that ran;
 - the Notion adapter beyond [one partial run](tests/trials/04-notion-adapter.md), and the other
   trials of [`tests/`](tests/README.md).
 
