@@ -2,6 +2,7 @@
 trial: 22
 status: not-run
 level: watch
+areas: [views]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/it-keeps-moving-when-you-stop-talking.md]
 ---
 
@@ -17,6 +18,8 @@ tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/it-keeps
 ## Setting
 
 A test space with goals and three weeks of simulated work, with a drift placed on purpose and a legitimate change of mind. The watch follows [its three rules](../README.md#the-watch).
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

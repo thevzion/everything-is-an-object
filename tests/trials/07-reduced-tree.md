@@ -2,6 +2,7 @@
 trial: 7
 status: not-run
 level: end-to-end
+areas: [setup, trace]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/the-prompt-works-with-any-agent.md]
 ---
 
@@ -19,6 +20,8 @@ tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/the-prom
 - A new folder, and agents from at least two providers, each given the setup prompt.
 - Without git, `changes.md` takes the place of the commits for questions 2 and 3.
 - A Notion test space for question 4.
+
+Control arm: an empty folder with git ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

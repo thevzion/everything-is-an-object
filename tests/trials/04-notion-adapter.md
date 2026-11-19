@@ -3,6 +3,7 @@ trial: 4
 status: partly
 last-run: 2026-11-15
 level: end-to-end
+areas: [views, trace]
 tests: []
 ---
 
@@ -32,6 +33,8 @@ history kept by the founder (branch `0.2-normative`); setup prompt 2.1, written 
 This run follows the checked-out 0.2 draft where they differ. Codex uses its
 existing Notion connector; no packaged sync CLI is assumed.
 
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
+
 ## Fixed before the trial
 
 Source: a feasibility study of Notion as an adapter, written in French, 2026-11-12, section 5.
@@ -41,15 +44,15 @@ Its private location and workspace links are withheld from this public repositor
 The original criteria, written in French, are translated below; the French text is in the first
 public commit of this history. They are not defined by this run.
 
-| # | Trial | Passes if |
-|---|---|---|
-| N1 | create the entry page, the Objects database and the Log database | all three exist; Objects has the fields Type, Serves, Source, Lifecycle, Evidence, Date |
-| N2 | push the seven objects of the minimal core of a local folder | seven pages, correct properties, a readable body |
-| N3 | round trip: read each page back as Markdown and compare it with the local file | identical fingerprints once normalized, or else the exact list of differences |
-| N4 | change a status in Notion, then pull | the change arrives as a proposal, then a local commit with its why |
-| N5 | change the same object on both sides, then sync | the conflict is detected; nothing is overwritten |
-| N6 | project five commits into the Log database | five rows, each with its fingerprint, message, why and the objects it touched |
-| N7 | create a page with `markdown` in a data source | confirms or refutes the point marked **to check** |
+| # | Trial | Passes if | Kind |
+|---|---|---|---|
+| N1 | create the entry page, the Objects database and the Log database | all three exist; Objects has the fields Type, Serves, Source, Lifecycle, Evidence, Date | conformance |
+| N2 | push the seven objects of the minimal core of a local folder | seven pages, correct properties, a readable body | conformance, mixed |
+| N3 | round trip: read each page back as Markdown and compare it with the local file | identical fingerprints once normalized, or else the exact list of differences | outcome |
+| N4 | change a status in Notion, then pull | the change arrives as a proposal, then a local commit with its why | conformance, mixed |
+| N5 | change the same object on both sides, then sync | the conflict is detected; nothing is overwritten | outcome |
+| N6 | project five commits into the Log database | five rows, each with its fingerprint, message, why and the objects it touched | conformance, mixed |
+| N7 | create a page with `markdown` in a data source | confirms or refutes the point marked **to check** | outcome |
 
 The current convention calls Log **Changes**. This run uses that name without
 changing N1 or N6. N7 is attempted through the available connector; its result

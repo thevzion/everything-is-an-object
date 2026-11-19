@@ -2,6 +2,7 @@
 trial: 8
 status: not-run
 level: end-to-end
+areas: [models]
 tests: []
 ---
 
@@ -15,6 +16,8 @@ tests: []
 ## Setting
 
 A test space that declares `organization@0.1` and a sketched Game model. An agent that is given only `convention/` ([convention](../../convention/README.md)). The Game model is outside the library ([models](../../models/README.md)).
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

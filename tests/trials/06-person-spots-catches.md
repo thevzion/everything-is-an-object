@@ -2,6 +2,7 @@
 trial: 6
 status: not-run
 level: end-to-end
+areas: [discern, roles]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/work-can-train-the-person.md]
 ---
 
@@ -14,6 +15,8 @@ tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/work-can
 ## Setting
 
 A test space, one person, two turns. The corrections of the first turn are kept as changes, with their reasons.
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

@@ -2,6 +2,7 @@
 trial: 0
 status: not-run
 level: end-to-end
+areas: [discern, trace]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/your-intent-is-the-source.md]
 ---
 
@@ -24,6 +25,8 @@ The first trial, proposed. At a small scale, it exercises placement ([trial 9](0
 - Two turns.
 - Read capture on: the agent's adapter records what it reads.
 - Those messages already produced a long document, written without the convention. It is the long-document condition of [trial 14](14-review.md), on real data.
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

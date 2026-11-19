@@ -2,6 +2,7 @@
 trial: 1
 status: not-run
 level: end-to-end
+areas: [links, models]
 tests: []
 ---
 
@@ -16,6 +17,8 @@ tests: []
 
 - A fictional home, with [the Home model](../../models/home/model.md), holding several organizations.
 - TheVZion's source as the real case ([thevzion/source](https://github.com/thevzion/source), its [space.md](https://github.com/thevzion/source/blob/main/space.md)).
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

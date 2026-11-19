@@ -2,6 +2,7 @@
 trial: 21
 status: not-run
 level: end-to-end
+areas: [discern]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/you-say-it-the-source-writes-itself.md]
 ---
 
@@ -19,6 +20,8 @@ The same intents, once dictated, once typed.
 ## Setting
 
 A test space with the Organization model ([organization](../../models/organization/model.md)), and intents written in advance.
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

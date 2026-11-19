@@ -2,6 +2,7 @@
 trial: 13
 status: not-run
 level: end-to-end
+areas: [discern]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/adds-no-work.md, https://github.com/thevzion/source/blob/main/objects/hypotheses/structure-fixes-verbose-agents.md, https://github.com/thevzion/source/blob/main/objects/hypotheses/your-context-makes-it-specific.md]
 ---
 
@@ -18,6 +19,8 @@ For the same three-line intent, how anchored is each product, how generic, how m
 ## Setting
 
 The same three-line intent, the same agent, and a test space with explicit objects.
+
+Control arm: the same intent without the convention's files ([trial 41](41-control.md)), which is condition 1.
 
 ## Fixed before the trial
 

@@ -2,6 +2,7 @@
 trial: 11
 status: not-run
 level: end-to-end
+areas: [views]
 tests: []
 ---
 
@@ -16,6 +17,8 @@ tests: []
 ## Setting
 
 A test repository, the dashboard of the toolchain ([toolchain](https://github.com/thevzion/source/blob/main/objects/projects/toolchain.md)), and a Notion test space. Open: [dashboard-stack](https://github.com/thevzion/source/blob/main/objects/questions/dashboard-stack.md).
+
+Control arm: none, as no agent runs: the dashboard is a tool ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

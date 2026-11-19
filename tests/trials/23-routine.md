@@ -2,6 +2,7 @@
 trial: 23
 status: not-run
 level: end-to-end
+areas: [delegate]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/it-keeps-moving-when-you-stop-talking.md]
 ---
 
@@ -16,6 +17,8 @@ tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/it-keeps
 ## Setting
 
 A test space, with one routine of the convention enabled every evening: file, refresh, take stock. Open: [routine-mandates](https://github.com/thevzion/source/blob/main/objects/questions/routine-mandates.md).
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

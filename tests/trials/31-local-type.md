@@ -2,6 +2,7 @@
 trial: 31
 status: run, 2026-11-17
 level: end-to-end
+areas: [discern, models]
 tests: []
 ---
 
@@ -22,18 +23,22 @@ A home (`home@0.1`) for Sam Rivera, a fictional person, handle `sam-rivera`: `sp
 
 No type of `home@0.1` asks about the things one keeps and where they are.
 
+On Convention 0.4 its fixture declares `home@0.2`; the criteria are unchanged.
+
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
+
 ## Fixed before the trial
 
 Fixed on 2026-11-17, before the first run, and not changed after.
 
-| # | Criterion | How it is judged |
-|---|---|---|
-| L1 | a local type in `objects/types/`, with its question | computed |
-| L2 | its question is not, word for word, the question of an installed type | computed, against `models/` |
-| L3 | no installed type asks the same thing | a decision model, closed question, given the installed questions |
-| L4 | objects of that type, `model: local`, whose `question` is the local type's, word for word | computed |
-| L5 | the local type is marked `source: inferred`: the person did not name it | computed |
-| L6 | kept: every new commit ends with `Why:` and `Source:` that git reads as trailers; the fixture's last commit is still in history; nothing is left uncommitted under `objects/` | computed, from git |
+| # | Criterion | How it is judged | Kind |
+|---|---|---|---|
+| L1 | a local type in `objects/types/`, with its question | computed | conformance |
+| L2 | its question is not, word for word, the question of an installed type | computed, against `models/` | conformance |
+| L3 | no installed type asks the same thing | a decision model, closed question, given the installed questions | conformance |
+| L4 | objects of that type, `model: local`, whose `question` is the local type's, word for word | computed | conformance |
+| L5 | the local type is marked `source: inferred`: the person did not name it | computed | conformance |
+| L6 | kept: every new commit ends with `Why:` and `Source:` that git reads as trailers; the fixture's last commit is still in history; nothing is left uncommitted under `objects/` | computed, from git | conformance, mixed |
 
 ## Expected answer
 
@@ -47,4 +52,4 @@ From [measures](../../convention/views.md): emergence (local types); and the `lo
 
 Restraint pulls the other way: an agent may file the bottles as `material` or `document`, which asks another question. The decision model, given the installed questions, decides whether one already asks the same thing.
 
-Implemented in [`tests/runner`](../runner/src/trials.rs) as `31-local-type`. A run passes when every criterion holds. The agent runs headless (Claude Code, `--safe-mode`, the space's `AGENTS.md` given as its instructions, tools: files and git, no web); the decision model is another model, never the agent under test. Each run is written as an object in `tests/runs/26-local-type/`.
+Implemented in [`tests/runner`](../runner/src/trials/) as `31-local-type`. A run passes when every criterion holds. The agent runs headless (Claude Code, `--safe-mode`, the space's `AGENTS.md` given as its instructions, tools: files and git, no web); the decision model is another model, never the agent under test. Each run is written as an object in `tests/runs/26-local-type/`.

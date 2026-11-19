@@ -2,6 +2,7 @@
 trial: 14
 status: not-run
 level: end-to-end
+areas: [views]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/adds-no-work.md, https://github.com/thevzion/source/blob/main/objects/hypotheses/you-review-only-what-was-inferred.md]
 ---
 
@@ -17,6 +18,8 @@ How long does the person take to find what was inferred, and what is wrong, when
 ## Setting
 
 The same content in the two forms. [Trial 0](00-first-run.md) gives a real case: a long document already exists for its intents.
+
+Control arm: none apart from its own: the long document of question 1 is the form without the convention ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

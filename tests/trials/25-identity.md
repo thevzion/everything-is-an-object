@@ -2,6 +2,7 @@
 trial: 25
 status: not-run
 level: end-to-end
+areas: [roles, trace]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/it-carries-over-to-people.md, https://github.com/thevzion/source/blob/main/objects/hypotheses/every-object-knows-where-it-came-from.md, https://github.com/thevzion/source/blob/main/objects/hypotheses/agents-hold-roles-under-mandates.md]
 ---
 
@@ -49,28 +50,32 @@ The model under test is the same for every adapter: the adapter carries, it prov
 
 The trace the run writes follows [changes](../../convention/changes.md) and [trace](../../convention/trace.md), with `By:`, `On-behalf-of:`, `Run:`, `Read:` and `Cost:` as its default. Played by automated tests in an implementation of the convention (The System, TheVZion's app), with the tooling `org key init|derive|sign|verify|link`. The key type is a design choice of the proposal, open to correction; passkeys would come later as a second key type.
 
+Control arm: none: what is tested is an implementation's signatures, which have no form without the convention ([trial 41](41-control.md)).
+
 ## Fixed before the trial
 
 Source: the identity proposal dated 2026-11-15, the section on its criteria, fixed before the trial, in French, not published yet. Source SHA-256: `771c241954851c6c7117278686bc733484e11f23a59a7d0e247e393dfd42768e`. Its private location is withheld from this public repository. The criteria are translated below; where the translation and the French differ, the French holds. The French original is kept outside this repository, with the source above.
 
-| # | Criterion | Passes if |
-|---|---|---|
-| C1 | Forgery | an agent that writes `from-me` is detected, shown "unsigned", and counted as inferred |
-| C2 | Integrity | changing the content or the why of a signed change after the fact makes verification fail |
-| C3 | Unlinkability | the member lists of A and B, for the same person, share no key and no field |
-| C4 | Retrace | from the home alone, the person lists and verifies all their changes in A and B |
-| C5 | Delegation | an agent's change verifies through the chain: the mandate, then the agent; an expired or out-of-scope mandate fails |
-| C6 | Adapter independence | the same change gives the same verdict from the folder, a remote git copy kept locally, and the simulated Notion projection |
-| C7 | Revocation | after a key is removed, its new signatures fail and its old ones hold |
-| C8 | Disclosure | the link between two pseudonyms is absent by default, and verifiable when the person proves it |
-| C9 | Secrets | no private key in a space, a commit, a log, an API response or a Notion page |
-| C10 | Explicit choice | a "pseudonym" space publishes no name; a "named" space shows the name; changing the choice leaves a traced change |
-| C11 | Recognize one's trace | from the home, the tool recognizes a file of the folder, a simulated Notion page and a rendered web page as signed by the person |
-| C12 | Loss | the restored root gives back the same pseudonyms; without a backup, the old signatures hold and readmission goes through the organization |
-| C13 | Complete trace | every change the implementation writes during the trial carries what, who (a person, or an intelligence with its provider, model and version), run, on whose behalf, when, why, read and cost; a structure check measures the complete share: 100% |
-| C14 | The person sees first | from the home alone, the person lists everything recorded about them in A and B, access log and attention time included |
-| C15 | Minimization | no trace holds an IP address, a device, or a name outside the disclosure choice; retention periods are stated and applied |
-| C16 | Grant and revocation | the home gives a verifier a read grant on the link between two pseudonyms, and it verifies; after the revocation, and after another grant expires, verification fails; no private key left the home |
+| # | Criterion | Passes if | Kind |
+|---|---|---|---|
+| C1 | Forgery | an agent that writes `from-me` is detected, shown "unsigned", and counted as inferred | conformance |
+| C2 | Integrity | changing the content or the why of a signed change after the fact makes verification fail | outcome |
+| C3 | Unlinkability | the member lists of A and B, for the same person, share no key and no field | outcome |
+| C4 | Retrace | from the home alone, the person lists and verifies all their changes in A and B | outcome |
+| C5 | Delegation | an agent's change verifies through the chain: the mandate, then the agent; an expired or out-of-scope mandate fails | conformance, mixed |
+| C6 | Adapter independence | the same change gives the same verdict from the folder, a remote git copy kept locally, and the simulated Notion projection | outcome |
+| C7 | Revocation | after a key is removed, its new signatures fail and its old ones hold | outcome |
+| C8 | Disclosure | the link between two pseudonyms is absent by default, and verifiable when the person proves it | outcome |
+| C9 | Secrets | no private key in a space, a commit, a log, an API response or a Notion page | outcome |
+| C10 | Explicit choice | a "pseudonym" space publishes no name; a "named" space shows the name; changing the choice leaves a traced change | conformance, mixed |
+| C11 | Recognize one's trace | from the home, the tool recognizes a file of the folder, a simulated Notion page and a rendered web page as signed by the person | outcome |
+| C12 | Loss | the restored root gives back the same pseudonyms; without a backup, the old signatures hold and readmission goes through the organization | outcome |
+| C13 | Complete trace | every change the implementation writes during the trial carries what, who (a person, or an intelligence with its provider, model and version), run, on whose behalf, when, why, read and cost; a structure check measures the complete share: 100% | conformance |
+| C14 | The person sees first | from the home alone, the person lists everything recorded about them in A and B, access log and attention time included | outcome |
+| C15 | Minimization | no trace holds an IP address, a device, or a name outside the disclosure choice; retention periods are stated and applied | outcome |
+| C16 | Grant and revocation | the home gives a verifier a read grant on the link between two pseudonyms, and it verifies; after the revocation, and after another grant expires, verification fails; no private key left the home | outcome |
+
+The kind of each criterion was added on 2026-11-19, before any run. C5 and C10 mix both kinds and are not split: these criteria translate a source kept outside this repository, which holds, so each is marked by its dominant kind.
 
 Readings fixed by this sheet before the first run, inferred, open to correction until then and not after:
 

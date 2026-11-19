@@ -2,6 +2,7 @@
 trial: 18
 status: not-run
 level: end-to-end
+areas: [roles]
 tests: []
 ---
 
@@ -15,6 +16,8 @@ tests: []
 ## Setting
 
 The convention and the models as written in this repository ([convention](../../convention/README.md), [models](../../models/README.md)). First an agent with no history of the conversation, then a person.
+
+Control arm: none: the convention is what is reviewed ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 

@@ -2,6 +2,7 @@
 trial: 17
 status: not-run
 level: end-to-end
+areas: [trace]
 tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/every-object-knows-where-it-came-from.md]
 ---
 
@@ -18,6 +19,8 @@ The trace of a test space is projected into PROV (JSON-LD) and into schema.org.
 ## Setting
 
 A test space with its trace ([trace](../../convention/trace.md)), its projection into PROV and schema.org, one tool that reads PROV, and one agent that is not given the convention.
+
+Control arm: none: what is read back is a projection of the convention's own trace ([trial 41](41-control.md)).
 
 ## Fixed before the trial
 
