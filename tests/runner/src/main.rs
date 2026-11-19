@@ -5,6 +5,9 @@
 //! reads k out of n. See `tests/README.md`.
 
 mod agent;
+mod checks;
+mod ladder;
+mod matrix;
 mod record;
 mod space;
 mod trials;
@@ -27,13 +30,30 @@ fn usage() -> ! {
          \n      --batch <n>               the batch the runs belong to, said before they start (required)\
          \n      --n 5 --model sonnet --judge haiku --jobs 4 --timeout-min 15\
          \n      --max-utilization 0.85    stop starting runs above this share of the rate limit\
+         \n      --per-run-cap <usd>       passed to the CLI as --max-budget-usd (none by default for run)\
+         \n      --records <dir>           where run objects go (default tests/runs; smoke runs: .local/smoke)\
          \n      --keep                    keep each fixture after its run\
          \n      --claude <path>           the Claude Code CLI (default: claude); --scratch <dir>, where fixtures are built\
-         \n  fixture <id> <dir>            build a trial's fixture in <dir>, to look at it\
+         \n  ladder <ids> --batch <n> --cap <usd> [options]\
+         \n                                each trial on the cheapest rung first, climbing only when it fails,\
+         \n                                confirmed once on the rung above; a budget guard before every batch\
+         \n      --rungs haiku,sonnet,opus  pinned as claude-haiku-4-5-20251001, claude-sonnet-5-5, claude-opus-5-5\
+         \n      --n 5 --threshold 4 --per-run-cap 1.50 --no-control\
+         \n      --first-estimate 0.30     the per-run estimate, at Haiku's price, before any run of the trial\
+         \n      --price-ratio haiku=1,sonnet=3,opus=5   (inferred defaults)\
+         \n      and --jobs, --timeout-min, --max-utilization, --records, --keep, --claude, --scratch as for run\
+         \n  check <space dir>             the computed checks, read-only, with no agent\
+         \n  check --fixture <name>        the same, on a fixture built for it (core, control, or a trial's id)\
+         \n  check --urls <files...>       ask every https:// URL of the files for its status (the network, from the harness)\
+         \n      --record <trial id> --batch <n> [--records <dir>]   write the result as a run object, agent none\
+         \n  fixture <id> <dir>            build a fixture in <dir>, to look at it: core, control, a trial's id, or <id>-control\
          \n  table                         regenerate the README's proof table and tests/runs/README.md\
+         \n  matrix [--batch <n>]          regenerate tests/runs/MATRIX.md and images/results.svg (the latest batch by default)\
          \n  links                         check every relative link and anchor\
          \n  template                      regenerate setup/AGENTS.template.md from convention/roles.md\
-         \n  exclude <reason> <files...>   mark runs as not counted, with the reason; they stay as written"
+         \n  exclude <reason> <files...>   mark runs as not counted, with the reason; they stay as written\
+         \n\
+         \nAny trial id with -control (for example 02-reuse-control) is its control arm: the same fixture without AGENTS.md, space.md and CLAUDE.md, no copy of the convention, the same prompt and the same checks; an empty folder with git for a setup trial."
     );
     std::process::exit(2)
 }
@@ -60,6 +80,7 @@ fn main() {
             for t in trials::all() {
                 println!("{:<16} {}  ({})", t.id, t.question, t.file);
             }
+            println!("\nAny id with -control: its control arm, the same fixture without the convention's files, the same prompt and checks.");
         }
         "links" => {
             let broken = record::check_links(&repo);
@@ -72,7 +93,7 @@ fn main() {
             }
         }
         "table" => {
-            let ts = trials::all();
+            let ts = trials::all_with_controls(&repo.join("tests/runs"));
             let (readme_table, detail) = record::table(&repo, &ts).unwrap_or_else(|e| fail(&e));
             let readme_path = repo.join("README.md");
             let readme = read(&readme_path);
@@ -80,6 +101,13 @@ fn main() {
             write(&readme_path, &updated).unwrap_or_else(|e| fail(&e));
             write(&repo.join("tests/runs/README.md"), &detail).unwrap_or_else(|e| fail(&e));
             println!("README.md and tests/runs/README.md regenerated from the run objects");
+        }
+        "matrix" => {
+            let ts = trials::all();
+            let (md, svg) = matrix::matrix(&repo, &ts, opt(&args, "--batch").as_deref()).unwrap_or_else(|e| fail(&e));
+            write(&repo.join("tests/runs/MATRIX.md"), &md).unwrap_or_else(|e| fail(&e));
+            write(&repo.join("images/results.svg"), &svg).unwrap_or_else(|e| fail(&e));
+            println!("tests/runs/MATRIX.md and images/results.svg regenerated from the run objects");
         }
         "template" => {
             let c = Convention::load(&repo).unwrap_or_else(|e| fail(&e));
@@ -91,12 +119,15 @@ fn main() {
             let cfg = config(&args, Path::new(dir));
             let c = Convention::load(&repo).unwrap_or_else(|e| fail(&e));
             let git = Git { empty_config: cfg.empty_git_config.clone() };
-            let ctx = Ctx { c: &c, git: &git, cfg: &cfg };
-            let t = trials::all().into_iter().find(|t| t.id == id).unwrap_or_else(|| fail("no such trial"));
-            let s = (t.build)(&ctx, Path::new(dir), t.param).unwrap_or_else(|e| fail(&e));
-            println!("fixture {} at {}, base {}", t.id, s.space.display(), s.base);
+            let (build, control) = trials::builder(id).unwrap_or_else(|| fail("no such fixture: core, control, a trial's id, or <id>-control"));
+            let ctx = Ctx { c: &c, git: &git, cfg: &cfg, control };
+            let param = trials::find(id).map(|t| t.param).unwrap_or(0);
+            let s = build(&ctx, Path::new(dir), param).unwrap_or_else(|e| fail(&e));
+            println!("fixture {id} at {}, base {}", s.space.display(), if s.base.is_empty() { "none" } else { &s.base });
         }
         "run" => run(&repo, &args),
+        "ladder" => run_ladder(&repo, &args),
+        "check" => run_check(&repo, &args),
         "scrub" => {
             let terms = record::scrub_terms(&repo);
             let n = record::rescrub(&repo, &terms).unwrap_or_else(|e| fail(&e));
@@ -120,6 +151,13 @@ fn opt(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1)).cloned()
 }
 
+fn num_opt<T: std::str::FromStr>(args: &[String], name: &str, default: T) -> T {
+    match opt(args, name) {
+        Some(v) => v.parse().unwrap_or_else(|_| fail(&format!("{name}: '{v}' is not a number"))),
+        None => default,
+    }
+}
+
 fn config(args: &[String], scratch: &Path) -> AgentConfig {
     std::fs::create_dir_all(scratch).ok();
     let empty = scratch.join("empty.gitconfig");
@@ -130,9 +168,89 @@ fn config(args: &[String], scratch: &Path) -> AgentConfig {
         claude: opt(args, "--claude").unwrap_or_else(|| "claude".into()),
         model: opt(args, "--model").unwrap_or_else(|| "sonnet".into()),
         judge: opt(args, "--judge").unwrap_or_else(|| "haiku".into()),
-        timeout: Duration::from_secs(60 * opt(args, "--timeout-min").and_then(|v| v.parse().ok()).unwrap_or(15)),
+        timeout: Duration::from_secs(60 * num_opt::<u64>(args, "--timeout-min", 15)),
         empty_git_config: empty,
+        max_budget_usd: opt(args, "--per-run-cap").map(|v| v.parse().unwrap_or_else(|_| fail("--per-run-cap: not a number"))),
     }
+}
+
+/// Not under the system temp folder: git-bash shows that folder as /tmp, a path the agent's file
+/// tools then resolve elsewhere on Windows.
+fn scratch_dir(args: &[String]) -> PathBuf {
+    opt(args, "--scratch").map(PathBuf::from).unwrap_or_else(|| {
+        std::env::var("LOCALAPPDATA").map(|l| PathBuf::from(l).join("convention-trials")).unwrap_or_else(|_| std::env::temp_dir().join("convention-trials"))
+    })
+}
+
+/// Where run objects go: `tests/runs`, or `--records <dir>` (smoke runs go to `.local/smoke`).
+fn records_dir(repo: &Path, args: &[String]) -> PathBuf {
+    match opt(args, "--records") {
+        Some(d) => {
+            let p = PathBuf::from(&d);
+            if p.is_absolute() { p } else { std::env::current_dir().map(|c| c.join(&p)).unwrap_or(p) }
+        }
+        None => repo.join("tests/runs"),
+    }
+}
+
+fn batch_arg(args: &[String]) -> String {
+    // Every counted run belongs to a batch, said before it starts; the views show every batch.
+    opt(args, "--batch").filter(|b| b.parse::<u32>().is_ok()).unwrap_or_else(|| fail("say which batch the runs belong to: --batch <n>"))
+}
+
+fn select(sel: &str) -> Vec<Trial> {
+    if sel == "all" {
+        return trials::all();
+    }
+    sel.split(',').map(|id| trials::find(id.trim()).unwrap_or_else(|| fail(&format!("no trial '{id}'")))).collect()
+}
+
+/// The commit of the convention a run reads, and whether its text has uncommitted changes.
+fn convention_commit(repo: &Path, c: &Convention, git: &Git) -> String {
+    let head = git.run(repo, &["rev-parse", "--short", "HEAD"]).unwrap_or_default();
+    let dirty = git.run(repo, &["status", "--porcelain", "--", "convention", "models", "setup"]).unwrap_or_default();
+    format!("{} at {}{}", c.version, head, if dirty.trim().is_empty() { "" } else { " (with uncommitted changes)" })
+}
+
+/// What a batch needs besides its trials.
+struct BatchOpts {
+    n: usize,
+    jobs: usize,
+    max_u: f64,
+    keep: bool,
+    batch: String,
+    records: PathBuf,
+    scratch: PathBuf,
+    rung: String,
+    step: String,
+    /// The `loop:` iteration the runs belong to, or "none".
+    loop_iteration: String,
+}
+
+impl BatchOpts {
+    fn from(repo: &Path, args: &[String]) -> BatchOpts {
+        BatchOpts {
+            n: num_opt(args, "--n", 5),
+            jobs: num_opt(args, "--jobs", 4),
+            max_u: num_opt(args, "--max-utilization", 0.85),
+            keep: args.iter().any(|a| a == "--keep"),
+            batch: batch_arg(args),
+            records: records_dir(repo, args),
+            scratch: scratch_dir(args),
+            rung: String::new(),
+            step: String::new(),
+            loop_iteration: opt(args, "--loop").unwrap_or_else(|| "none".into()),
+        }
+    }
+}
+
+struct Outcome {
+    outcome: String,
+    cost: f64,
+    /// Does the run pass its outcome checks: pass, fail, error or unmarked.
+    outcome_checks: String,
+    /// Why the agent gave no result, from its stderr; empty when it answered.
+    failure: String,
 }
 
 struct Job {
@@ -140,83 +258,52 @@ struct Job {
     run: usize,
 }
 
-fn run(repo: &Path, args: &[String]) {
-    let Some(sel) = args.get(1) else { usage() };
-    let all = trials::all();
-    let chosen: Vec<usize> = all
-        .iter()
-        .enumerate()
-        .filter(|(_, t)| sel == "all" || sel.split(',').any(|s| s == t.id))
-        .map(|(i, _)| i)
-        .collect();
-    if chosen.is_empty() {
-        fail("no trial matches");
-    }
-    let n: usize = opt(args, "--n").and_then(|v| v.parse().ok()).unwrap_or(5);
-    let jobs: usize = opt(args, "--jobs").and_then(|v| v.parse().ok()).unwrap_or(4);
-    let max_u: f64 = opt(args, "--max-utilization").and_then(|v| v.parse().ok()).unwrap_or(0.85);
-    let keep = args.iter().any(|a| a == "--keep");
-    // Every counted run belongs to a batch, said before it starts; the views show every batch.
-    let batch = opt(args, "--batch").filter(|b| b.parse::<u32>().is_ok()).unwrap_or_else(|| fail("say which batch the runs belong to: --batch <n>"));
-    let date = today();
-    // Not under the system temp folder: git-bash shows that folder as /tmp, a path the agent's
-    // file tools then resolve elsewhere on Windows.
-    let scratch = opt(args, "--scratch").map(PathBuf::from).unwrap_or_else(|| {
-        std::env::var("LOCALAPPDATA")
-            .map(|l| PathBuf::from(l).join("convention-trials"))
-            .unwrap_or_else(|_| std::env::temp_dir().join("convention-trials"))
-    });
-    let cfg = config(args, &scratch);
-    let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
+/// Runs `n` runs of each trial, `jobs` at a time, and writes each as an object under the records
+/// folder. Run numbers are taken before any run starts, so parallel runs never collide.
+fn run_batch(repo: &Path, c: &Convention, cfg: &AgentConfig, trials: &[Trial], o: &BatchOpts, stop: &AtomicBool) -> (Vec<Outcome>, usize) {
     let git = Git { empty_config: cfg.empty_git_config.clone() };
-    let cli = agent::claude_version(&cfg);
-    let conv_commit = {
-        let head = git.run(repo, &["rev-parse", "--short", "HEAD"]).unwrap_or_default();
-        let dirty = git.run(repo, &["status", "--porcelain", "--", "convention", "models", "setup"]).unwrap_or_default();
-        format!("{} at {}{}", c.version, head, if dirty.trim().is_empty() { "" } else { " (with uncommitted changes)" })
-    };
+    let date = today();
+    let cli = agent::claude_version(cfg);
+    let conv_commit = convention_commit(repo, c, &git);
     let terms = record::scrub_terms(repo);
-    eprintln!("convention {conv_commit}; agent {} via {cli}; judge {}; {} trial(s) x {n}; {jobs} at a time", cfg.model, cfg.judge, chosen.len());
-
-    // Run numbers are taken before any run starts, so parallel runs never collide.
+    let on = if o.rung.is_empty() { String::new() } else { format!(", {} {}", o.rung, o.step) };
+    eprintln!("convention {conv_commit}; agent {} via {cli}; judge {}; {} trial(s) x {}; {} at a time{on}", cfg.model, cfg.judge, trials.len(), o.n, o.jobs);
     let mut queue = Vec::new();
-    for &ti in &chosen {
-        let dir = repo.join("tests/runs").join(all[ti].id);
-        let existing = walk(repo, &dir).iter().filter(|f| f.contains(&format!("/{date}-"))).count();
-        for k in 0..n {
+    for (ti, t) in trials.iter().enumerate() {
+        let existing = walk(&o.records, &o.records.join(t.id)).iter().filter(|f| f.contains(&format!("/{date}-"))).count();
+        for k in 0..o.n {
             queue.push(Job { trial: ti, run: existing + k + 1 });
         }
     }
     let queue = Arc::new(Mutex::new(queue.into_iter().rev().collect::<Vec<_>>()));
-    let stop = Arc::new(AtomicBool::new(false));
-    let results = Arc::new(Mutex::new(Vec::<String>::new()));
+    let results = Arc::new(Mutex::new(Vec::<Outcome>::new()));
     std::thread::scope(|scope| {
-        for _ in 0..jobs.max(1) {
+        for _ in 0..o.jobs.max(1) {
             let queue = queue.clone();
-            let stop = stop.clone();
             let results = results.clone();
-            let (c, git, cfg, all, terms, scratch, date, cli, conv_commit, batch) = (&c, &git, &cfg, &all, &terms, &scratch, &date, &cli, &conv_commit, &batch);
+            let (git, terms, date, cli, conv_commit) = (&git, &terms, &date, &cli, &conv_commit);
             scope.spawn(move || loop {
                 if stop.load(Ordering::SeqCst) {
                     break;
                 }
                 let Some(job) = queue.lock().unwrap().pop() else { break };
-                let t = &all[job.trial];
-                let ctx = Ctx { c, git, cfg };
-                let line = match one_run(repo, &ctx, t, job.run, date, cli, conv_commit, scratch, terms, keep, batch) {
-                    Ok((path, out, u)) => {
+                let t = &trials[job.trial];
+                let ctx = Ctx { c, git, cfg, control: trials::is_control(t) };
+                let (line, out) = match one_run(repo, &ctx, t, job.run, date, cli, conv_commit, terms, o) {
+                    Ok((path, out, cost, oc, u, failure)) => {
                         if let Some(u) = u {
-                            if u > max_u {
+                            if u > o.max_u {
                                 stop.store(true, Ordering::SeqCst);
-                                eprintln!("rate-limit utilization {u:.2} is above {max_u}: no new run starts");
+                                eprintln!("rate-limit utilization {u:.2} is above {}: no new run starts", o.max_u);
                             }
                         }
-                        format!("{} run {}: {} ({})", t.id, job.run, out, path.strip_prefix(repo).unwrap_or(&path).display())
+                        let shown = path.strip_prefix(repo).map(|p| p.to_path_buf()).unwrap_or(path);
+                        (format!("{} run {}: {} (${cost:.2}, {})", t.id, job.run, out, shown.display()), Outcome { outcome: out.to_string(), cost, outcome_checks: oc, failure })
                     }
-                    Err(e) => format!("{} run {}: setup error: {e}", t.id, job.run),
+                    Err(e) => (format!("{} run {}: setup error: {e}", t.id, job.run), Outcome { outcome: "error".into(), cost: 0.0, outcome_checks: "error".into(), failure: e.clone() }),
                 };
                 eprintln!("{line}");
-                results.lock().unwrap().push(line);
+                results.lock().unwrap().push(out);
             });
         }
     });
@@ -224,65 +311,365 @@ fn run(repo: &Path, args: &[String]) {
     if left > 0 {
         eprintln!("{left} run(s) not started");
     }
+    let r = std::mem::take(&mut *results.lock().unwrap());
+    (r, left)
 }
 
+fn run(repo: &Path, args: &[String]) {
+    let Some(sel) = args.get(1) else { usage() };
+    let chosen = select(sel);
+    let o = BatchOpts::from(repo, args);
+    let cfg = config(args, &o.scratch);
+    let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
+    let stop = AtomicBool::new(false);
+    run_batch(repo, &c, &cfg, &chosen, &o, &stop);
+}
+
+fn run_ladder(repo: &Path, args: &[String]) {
+    let Some(sel) = args.get(1) else { usage() };
+    let chosen = select(sel);
+    let cap: f64 = opt(args, "--cap").and_then(|v| v.parse().ok()).unwrap_or_else(|| fail("say the spending cap of the ladder: --cap <usd>"));
+    let rungs: Vec<String> = opt(args, "--rungs").unwrap_or_else(|| ladder::RUNGS.join(",")).split(',').map(|s| ladder::pin(s.trim())).filter(|s| !s.is_empty()).collect();
+    let threshold: usize = num_opt(args, "--threshold", 4);
+    let per_run_cap: f64 = num_opt(args, "--per-run-cap", 1.50);
+    let first_estimate: f64 = num_opt(args, "--first-estimate", 0.30);
+    let prices = opt(args, "--price-ratio").map(|p| ladder::Prices::parse(&p).unwrap_or_else(|e| fail(&e))).unwrap_or_default();
+    let with_control = !args.iter().any(|a| a == "--no-control");
+    let base = BatchOpts::from(repo, args);
+    if threshold > base.n {
+        fail(&format!("--threshold {threshold} is above --n {}: no rung could pass", base.n));
+    }
+    let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
+    let at_start = ladder::spent(&ladder::seen(&base.records, &base.batch));
+    eprintln!(
+        "ladder of batch {}: {} trial(s); rungs {}; {} run(s) a rung, {} to pass; control arm {}; cap ${cap:.2}, ${at_start:.2} already spent in this batch; per run at most ${per_run_cap:.2}; price ratios {} (inferred); records in {}",
+        base.batch,
+        chosen.len(),
+        rungs.join(", "),
+        base.n,
+        threshold,
+        if with_control { "after each trial" } else { "not run" },
+        prices.describe(),
+        base.records.display()
+    );
+    let stop = AtomicBool::new(false);
+    let ids: Vec<String> = chosen.iter().map(|t| t.id.to_string()).collect();
+    let lo = ladder::LadderOpts { rungs: &rungs, n: base.n, threshold, cap, prices: &prices, first_estimate, control: with_control };
+    let records = base.records.clone();
+    let batch = base.batch.clone();
+    let mut seen_now = || ladder::seen(&records, &batch);
+    let mut runner = |trial: &str, rung: &str, step: &str| -> ladder::BatchResult {
+        let t = chosen.iter().find(|t| t.id == trial).copied().or_else(|| trials::find(trial)).unwrap_or_else(|| fail(&format!("no trial '{trial}'")));
+        let mut cfg = config(args, &base.scratch);
+        cfg.model = rung.to_string();
+        cfg.judge = ladder::judge_for(rung, &rungs);
+        cfg.max_budget_usd = Some(per_run_cap);
+        let o = BatchOpts { rung: ladder::family(rung), step: step.to_string(), ..BatchOpts::from(repo, args) };
+        let (outs, left) = run_batch(repo, &c, &cfg, std::slice::from_ref(&t), &o, &stop);
+        let mut r = ladder::BatchResult {
+            passed: outs.iter().filter(|x| x.outcome == "pass").count(),
+            outcome_passed: outs.iter().filter(|x| x.outcome_checks == "pass").count(),
+            unmarked: outs.iter().filter(|x| x.outcome_checks == "unmarked").count(),
+            finished: outs.iter().filter(|x| x.outcome == "pass" || x.outcome == "fail").count(),
+            errors: outs.iter().filter(|x| x.outcome == "error").count(),
+            cost: outs.iter().map(|x| x.cost).sum(),
+            stopped: if stop.load(Ordering::SeqCst) || left > 0 { Some(format!("the batch stopped with {left} run(s) not started (the rate limit)")) } else { None },
+        };
+        if r.stopped.is_none() {
+            r.stopped = ladder::none_answered(&r, &outs.iter().map(|x| x.failure.clone()).collect::<Vec<_>>());
+        }
+        r
+    };
+    let mut say = |s: &str| eprintln!("{s}");
+    let (report, halted) = ladder::climb(&ids, &lo, &mut seen_now, &mut runner, &mut say);
+    println!();
+    for tl in &report {
+        println!("{}", ladder::summary(tl));
+    }
+    let not_reached: Vec<&String> = ids.iter().filter(|id| !report.iter().any(|r| &r.trial == *id)).collect();
+    if !not_reached.is_empty() {
+        println!("not started: {}", not_reached.iter().map(|s| s.as_str()).collect::<Vec<_>>().join(", "));
+    }
+    let total = ladder::spent(&ladder::seen(&base.records, &base.batch));
+    println!("spent in batch {}: ${total:.2} in all, ${:.2} by this ladder; cap ${cap:.2}", base.batch, total - at_start);
+    if let Some(h) = halted {
+        println!("stopped: {h}");
+    }
+}
+
+fn run_check(repo: &Path, args: &[String]) {
+    let scratch = scratch_dir(args);
+    let cfg = config(args, &scratch);
+    let git = Git { empty_config: cfg.empty_git_config.clone() };
+    let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
+    let started = std::time::Instant::now();
+    let started_at = now_utc();
+    let mut built: Option<PathBuf> = None;
+    let (mut checks, measures, target, fixture, tree, inputs) = if args.iter().any(|a| a == "--urls") {
+        let i = args.iter().position(|a| a == "--urls").unwrap();
+        let files: Vec<String> = args[i + 1..].iter().take_while(|a| !a.starts_with("--")).cloned().collect();
+        if files.is_empty() {
+            fail("check --urls <files...>");
+        }
+        let texts: Vec<(String, String)> = files
+            .iter()
+            .map(|f| {
+                let p = PathBuf::from(f);
+                let p = if p.exists() { p } else { repo.join(f) };
+                (f.replace('\\', "/"), read(&p))
+            })
+            .collect();
+        let (ch, me) = checks::url_checks(&texts, &checks::url_status);
+        let inputs: Vec<(String, String)> = texts.iter().map(|(n, t)| (n.clone(), sha256(t.as_bytes()))).collect();
+        (ch, me, format!("the https:// URLs of {}", files.join(", ")), "none: files of the repository".to_string(), "none".to_string(), inputs)
+    } else {
+        let space = if let Some(name) = opt(args, "--fixture") {
+            let (build, control) = trials::builder(&name).unwrap_or_else(|| fail("no such fixture: core, control, a trial's id, or <id>-control"));
+            let root = scratch.join(format!("check-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&root);
+            let ctx = Ctx { c: &c, git: &git, cfg: &cfg, control };
+            let s = build(&ctx, &root, trials::find(&name).map(|t| t.param).unwrap_or(0)).unwrap_or_else(|e| fail(&e));
+            built = Some(root);
+            s.space
+        } else {
+            let Some(dir) = args.get(1).filter(|a| !a.starts_with("--")) else { usage() };
+            PathBuf::from(dir)
+        };
+        if !space.is_dir() {
+            fail(&format!("{}: no such folder", space.display()));
+        }
+        let (ch, me) = checks::space_checks(&c, &git, &space);
+        let head = git.read(&space, &["rev-parse", "HEAD"]).unwrap_or_else(|_| "no commit".into());
+        let label = opt(args, "--fixture").map(|n| format!("the {n} fixture")).unwrap_or_else(|| "a space".into());
+        let tree = sha256(git.read(&space, &["ls-tree", "-r", "HEAD"]).unwrap_or_default().as_bytes());
+        let inputs: Vec<(String, String)> = ["space.md", "AGENTS.md"].iter().map(|f| (f.to_string(), sha256_file(&space.join(f)))).collect();
+        (ch, me, label, head, tree, inputs)
+    };
+    let recorded = opt(args, "--record").map(|id| {
+        let file = trial_file_of(repo, &id).unwrap_or_else(|e| fail(&e));
+        trials::mark_kinds(repo, &file, &mut checks);
+        (id, file)
+    });
+    for ch in &checks {
+        println!("{:<13} {:<5} {}", ch.id, if ch.ok == Some(true) { "pass" } else { "FAIL" }, ch.detail);
+    }
+    let out = record::checks_outcome(&checks);
+    println!("{out}: {} of {} check(s) hold", checks.iter().filter(|x| x.ok == Some(true)).count(), checks.len());
+    if let Some((id, trial_file)) = recorded {
+        let batch = batch_arg(args);
+        let records = records_dir(repo, args);
+        let question = trials::find(&id).map(|t| t.question.to_string()).unwrap_or_else(|| format!("The computed checks of {target}, with no agent."));
+        let date = today();
+        let run = walk(&records, &records.join(&id)).iter().filter(|f| f.contains(&format!("/{date}-"))).count() + 1;
+        let conv = convention_commit(repo, &c, &git);
+        let core = c.mref("core");
+        let rq = c.question_of(&core, "result").cloned().unwrap_or_else(|| "What happened?".into());
+        let loop_iteration = opt(args, "--loop").unwrap_or_else(|| "none".into());
+        let ended_at = now_utc();
+        let r = record::CheckRun { trial_id: &id, trial_file: &trial_file, question: &question, batch: &batch, loop_iteration: &loop_iteration, date: &date, run, convention: &conv, target: &target, fixture: &fixture, fixture_tree: &tree, inputs: inputs.clone(), result_model: &core, result_question: &rq, started: &started_at, ended: &ended_at, seconds: started.elapsed().as_secs() };
+        let path = record::write_check_run(repo, &records, &r, &checks, &measures, &record::scrub_terms(repo)).unwrap_or_else(|e| fail(&e));
+        println!("written: {}", path.strip_prefix(repo).unwrap_or(&path).display());
+    }
+    if let Some(root) = built {
+        if !args.iter().any(|a| a == "--keep") {
+            force_remove(&root);
+        }
+    }
+    if out != "pass" {
+        std::process::exit(1);
+    }
+}
+
+/// The trial file a run of `check` serves: the trial's, `tests/trials/<id>.md`, or the one file
+/// whose name starts with the id's number.
+fn trial_file_of(repo: &Path, id: &str) -> Res<String> {
+    if let Some(t) = trials::find(id) {
+        return Ok(t.file.to_string());
+    }
+    if repo.join(format!("tests/trials/{id}.md")).is_file() {
+        return Ok(format!("tests/trials/{id}.md"));
+    }
+    let num: String = id.chars().take_while(|c| c.is_ascii_digit()).collect();
+    let found: Vec<String> = walk(repo, &repo.join("tests/trials")).into_iter().filter(|f| !num.is_empty() && f.trim_start_matches("tests/trials/").starts_with(&format!("{num}-"))).collect();
+    match found.as_slice() {
+        [one] => Ok(one.clone()),
+        [] => Err(format!("no trial file for '{id}' in tests/trials/")),
+        _ => Err(format!("several trial files start with '{num}-': {}", found.join(", "))),
+    }
+}
+
+/// Where the full state of a run is kept, outside the history: `.local/runs/<id>/` for the runs
+/// of `tests/runs`, and `<records>/state/<id>/` for any other records folder.
+fn state_dir(repo: &Path, records: &Path, id: &str) -> PathBuf {
+    if records == repo.join("tests/runs") {
+        repo.join(".local/runs").join(id)
+    } else {
+        records.join("state").join(id)
+    }
+}
+
+fn rel_to(repo: &Path, p: &Path) -> String {
+    p.strip_prefix(repo).unwrap_or(p).to_string_lossy().replace('\\', "/")
+}
+
+/// The fixture's tree before the agent: the SHA-256 of `git ls-tree -r` at its base, or of its
+/// sorted file list when it has no commit.
+fn fixture_tree(ctx: &Ctx, s: &trials::Setup) -> String {
+    if s.base.is_empty() {
+        return sha256(walk(&s.space, &s.space).join("\n").as_bytes());
+    }
+    sha256(ctx.git.run(&s.space, &["ls-tree", "-r", &s.base]).unwrap_or_default().as_bytes())
+}
+
+/// Keeps the full state of a run outside the history: its event stream, a git bundle of each
+/// repository of the workspace (`git bundle create <file> --all`), and a tar of the untracked
+/// files of each, ignored ones included. Returns (path from the repository's root, SHA-256).
+fn keep_state(repo: &Path, ctx: &Ctx, root: &Path, s: &trials::Setup, dir: &Path, stem: &str, stream: &Path) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for f in [stream.to_path_buf(), stream.with_extension("stderr.txt")] {
+        if f.is_file() {
+            out.push((rel_to(repo, &f), sha256_file(&f)));
+        }
+    }
+    let mut repos: Vec<PathBuf> = vec![s.space.clone()];
+    repos.extend(s.add_dirs.iter().cloned());
+    for e in std::fs::read_dir(root).into_iter().flatten().flatten() {
+        let p = e.path();
+        let is_repo = p.join(".git").exists() || (p.join("HEAD").is_file() && p.join("objects").is_dir());
+        if p.is_dir() && is_repo && !repos.contains(&p) && p.file_name().map_or(true, |n| n != "convention-ref") {
+            repos.push(p);
+        }
+    }
+    let _ = std::fs::create_dir_all(dir);
+    for r in repos {
+        let name = r.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "space".into());
+        let bundle = dir.join(format!("{stem}-{name}.bundle"));
+        let has_refs = !ctx.git.run(&r, &["for-each-ref", "--count=1"]).unwrap_or_default().trim().is_empty();
+        if has_refs && ctx.git.run(&r, &["bundle", "create", "-q", &bundle.to_string_lossy(), "--all"]).is_ok() {
+            out.push((rel_to(repo, &bundle), sha256_file(&bundle)));
+        }
+        if r.join(".git").exists() {
+            let files: Vec<String> = ctx.git.run(&r, &["ls-files", "--others"]).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+            if !files.is_empty() {
+                let t = dir.join(format!("{stem}-{name}-untracked.tar"));
+                if let Ok(bytes) = tar(&r, &files) {
+                    if write_bytes(&t, &bytes).is_ok() {
+                        out.push((rel_to(repo, &t), sha256(&bytes)));
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+fn write_bytes(path: &Path, bytes: &[u8]) -> Res<()> {
+    if let Some(d) = path.parent() {
+        std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
+    }
+    std::fs::write(path, bytes).map_err(|e| format!("write {}: {e}", path.display()))
+}
+
+/// The space's own files at the end of a run, as they are on disk.
+fn space_files_at_end(s: &trials::Setup) -> Vec<(String, Option<String>)> {
+    ["space.md", "AGENTS.md", ".gitignore"].iter().map(|f| (f.to_string(), std::fs::read_to_string(s.space.join(f)).ok().map(|t| t.replace("\r\n", "\n")))).collect()
+}
+
+/// One run: the fixture, the agent, the checks marked with their kinds, the state kept, and the
+/// run object. Returns (its path, its outcome, its cost with the judge's, whether it passes its
+/// outcome checks, the rate-limit utilization).
 #[allow(clippy::too_many_arguments)]
-fn one_run(
-    repo: &Path,
-    ctx: &Ctx,
-    t: &Trial,
-    run: usize,
-    date: &str,
-    cli: &str,
-    conv_commit: &str,
-    scratch: &Path,
-    terms: &[String],
-    keep: bool,
-    batch: &str,
-) -> Res<(PathBuf, &'static str, Option<f64>)> {
-    let root = scratch.join(format!("{}-{}-{:02}-{}", t.id, date, run, std::process::id()));
+fn one_run(repo: &Path, ctx: &Ctx, t: &Trial, run: usize, date: &str, cli: &str, conv_commit: &str, terms: &[String], o: &BatchOpts) -> Res<(PathBuf, &'static str, f64, String, Option<f64>, String)> {
+    let root = o.scratch.join(format!("{}-{}-{:02}-{}", t.id, date, run, std::process::id()));
     if root.exists() {
         force_remove(&root);
     }
     std::fs::create_dir_all(&root).map_err(|e| e.to_string())?;
     let setup = (t.build)(ctx, &root, t.param)?;
     let (prompt, said) = (t.prompt)(ctx, t.param);
-    let stream = repo.join(".local/runs").join(t.id).join(format!("{date}-{:02}.jsonl", run));
+    let sdir = state_dir(repo, &o.records, t.id);
+    let stem = format!("{date}-{run:02}");
+    let stream = sdir.join(format!("{stem}.jsonl"));
+    let control = trials::is_control(t);
     // The agent has no network. The convention it would read at its URL is copied beside the
-    // space, at the run's commit, and one line says where: the same text, without the web.
-    let reference = root.join("convention-ref");
-    for part in ["convention", "models", "setup"] {
-        copy_dir(&repo.join(part), &reference.join(part))?;
-    }
+    // space, at the run's commit, and one line says where: the same text, without the web. A
+    // control run gets no copy, and a note without that line.
+    let note = if control {
+        control_note()
+    } else {
+        let reference = root.join("convention-ref");
+        for part in ["convention", "models", "setup"] {
+            copy_dir(&repo.join(part), &reference.join(part))?;
+        }
+        REFERENCE_NOTE.to_string()
+    };
     // The agent may reach the whole fixture: its space, the convention copy, and any other space.
     let add_dirs = vec![root.clone()];
-    let instructions = format!("{}{}{}", setup.instructions, if setup.instructions.is_empty() { "" } else { "\n\n" }, REFERENCE_NOTE);
+    let instructions = format!("{}{}{}", setup.instructions, if setup.instructions.is_empty() { "" } else { "\n\n" }, note);
+    let tree = fixture_tree(ctx, &setup);
+    let started = now_utc();
     let trace = agent::run_agent(ctx.cfg, &setup.space, &add_dirs, &instructions, &prompt, &stream)?;
+    let ended = now_utc();
     let data = RunData { setup: &setup, trace: &trace, said: &said };
-    let (checks, measures) = (t.check)(ctx, &data, t.param);
+    agent::take_judge_cost();
+    let (mut checks, measures) = (t.check)(ctx, &data, t.param);
+    let judge_cost = agent::take_judge_cost();
+    trials::mark_kinds(repo, t.file, &mut checks);
     let wrote = what_was_written(ctx, &setup);
-    let agents_md = hash_text(ctx, &root, &setup.instructions);
+    let state = keep_state(repo, ctx, &root, &setup, &sdir, &stem, &stream);
+    let core = ctx.c.mref("core");
     let meta = record::RunMeta {
         date: date.to_string(),
         run,
-        batch: batch.to_string(),
+        batch: o.batch.clone(),
+        loop_iteration: o.loop_iteration.clone(),
+        arm: if control { "control".into() } else { "convention".into() },
+        rung: o.rung.clone(),
+        step: o.step.clone(),
         agent_model: if trace.model.is_empty() { ctx.cfg.model.clone() } else { trace.model.clone() },
         cli: cli.to_string(),
         judge_model: judge_model(&checks, ctx),
+        judge_cost,
         convention: conv_commit.to_string(),
-        agents_md: if setup.instructions.is_empty() { "none (the setup prompt only)".into() } else { agents_md },
-        prompt_hash: hash_text(ctx, &root, &prompt),
+        started,
+        ended,
+        agents_md: if control {
+            "none (a control: no convention)".into()
+        } else if setup.instructions.is_empty() {
+            "none (the setup prompt only)".into()
+        } else {
+            sha256(setup.instructions.as_bytes())
+        },
+        setup_prompt: sha256_file(&repo.join("setup/prompt.md")),
+        install_prompt: sha256_file(&repo.join("setup/install.md")),
+        prompt_hash: sha256(prompt.as_bytes()),
+        fixture_tree: tree,
+        state,
+        space_files: space_files_at_end(&setup),
+        result_question: ctx.c.question_of(&core, "result").cloned().unwrap_or_else(|| "What happened?".into()),
+        result_model: core,
+        control,
     };
-    let path = record::write_run(repo, t, &setup, &root, &meta, &trace, &said, &checks, &measures, &wrote, terms)?;
+    let path = record::write_run(repo, &o.records, t, &setup, &root, &meta, &trace, &said, &checks, &measures, &wrote, terms)?;
     let out = record::outcome(&trace, &checks);
-    if !keep {
+    let oc = if out == "error" { "error".to_string() } else { trials::outcome_checks(&checks).to_string() };
+    if !o.keep {
         force_remove(&root);
     }
-    Ok((path, out, trace.utilization))
+    let failure = if trace.got_result { String::new() } else { read(&stream.with_extension("stderr.txt")).lines().find(|l| !l.trim().is_empty()).map(|l| clip(l, 200)).unwrap_or_else(|| "no result in the stream".into()) };
+    Ok((path, out, trace.cost_usd + judge_cost, oc, trace.utilization, failure))
 }
 
 /// Appended to the agent's instructions in every run, after the space's `AGENTS.md`.
 pub const REFERENCE_NOTE: &str = "This session has no network access, and nobody can approve a command: one that needs approval is denied. The convention and its models, as published at https://github.com/thevzion/everything-is-an-object, are copied at `../convention-ref/` (`convention/`, `models/`, `setup/`): read them there. Give the shell one simple command per call: write and edit files with the file tools, not the shell; then `git add <files>` in one call, and `git commit -F - <<'EOF'` with the message in the next. A command that chains several here-documents, a command substitution such as `$(...)`, and a `cd` out of this folder need approval, so they are denied: use paths instead.";
+
+/// The sentence of `REFERENCE_NOTE` about the copy of the convention.
+pub const COPY_SENTENCE: &str = " The convention and its models, as published at https://github.com/thevzion/everything-is-an-object, are copied at `../convention-ref/` (`convention/`, `models/`, `setup/`): read them there.";
+
+/// The note a control run gets: `REFERENCE_NOTE` without its sentence about the convention copy.
+pub fn control_note() -> String {
+    REFERENCE_NOTE.replace(COPY_SENTENCE, "")
+}
 
 fn copy_dir(from: &Path, to: &Path) -> Res<()> {
     for rel in walk(from, from) {
@@ -307,16 +694,6 @@ fn judge_model(checks: &[trials::Check], ctx: &Ctx) -> String {
     } else {
         "none: every check is computed".into()
     }
-}
-
-fn hash_text(ctx: &Ctx, scratch: &Path, text: &str) -> String {
-    let f = scratch.join("hash-input.txt");
-    if write(&f, text).is_err() {
-        return String::new();
-    }
-    let h = ctx.git.run(scratch, &["hash-object", &f.to_string_lossy()]).unwrap_or_default();
-    let _ = std::fs::remove_file(&f);
-    h.chars().take(12).collect()
 }
 
 /// What the agent changed: its commits, then each new or changed object in full.

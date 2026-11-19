@@ -1,7 +1,7 @@
 //! Each run written as an object, the proof table as a view of those objects, and the link check.
 
 use crate::agent::{Event, Trace};
-use crate::trials::{Check, Measures, Setup, Trial};
+use crate::trials::{outcome_checks, Check, Kind, Measures, Setup, Trial};
 use crate::util::*;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -150,22 +150,55 @@ fn replace_ci(s: &str, term: &str, by: &str) -> String {
     out
 }
 
+/// What a run object records besides the trace and the checks.
 pub struct RunMeta {
     pub date: String,
     pub run: usize,
     pub batch: String,
+    /// The `loop:` iteration the run belongs to (0 for the derived candidate), or "none".
+    pub loop_iteration: String,
+    /// "convention" or "control".
+    pub arm: String,
+    /// On a ladder: the rung (haiku, sonnet, opus) and whether the batch was a rung, a
+    /// confirmation or the control. Empty for a run outside a ladder.
+    pub rung: String,
+    pub step: String,
     pub agent_model: String,
     pub cli: String,
     pub judge_model: String,
+    /// What the decision model cost, beside the agent's own cost.
+    pub judge_cost: f64,
     pub convention: String,
+    pub started: String,
+    pub ended: String,
+    /// SHA-256 of the inputs: the rendered `AGENTS.md` ("none (...)" when there is none), the
+    /// setup prompt, the install prompt, the prompt given to the agent.
     pub agents_md: String,
+    pub setup_prompt: String,
+    pub install_prompt: String,
     pub prompt_hash: String,
+    /// The fixture's base commit id, and the SHA-256 of its tree as `git ls-tree -r` lists it.
+    pub fixture_tree: String,
+    /// The full state kept outside the history: (path from the repository's root, SHA-256).
+    pub state: Vec<(String, String)>,
+    /// The space's own files at the end: (path, content, or None when absent).
+    pub space_files: Vec<(String, Option<String>)>,
+    /// The model and question of a run object: the core's `result`.
+    pub result_model: String,
+    pub result_question: String,
+    /// A control run: no convention, no copy of it beside the space.
+    pub control: bool,
 }
 
 pub fn outcome(trace: &Trace, checks: &[Check]) -> &'static str {
     if !trace.got_result || trace.is_error {
         return "error";
     }
+    checks_outcome(checks)
+}
+
+/// Pass when every check holds, error when one could not be answered.
+pub fn checks_outcome(checks: &[Check]) -> &'static str {
     if checks.iter().any(|c| c.ok.is_none()) {
         return "error";
     }
@@ -176,9 +209,58 @@ pub fn outcome(trace: &Trace, checks: &[Check]) -> &'static str {
     }
 }
 
+/// The relative path from a run object in `records/<trial>/` back to the repository's root.
+fn to_root(repo: &Path, records: &Path) -> String {
+    match records.strip_prefix(repo) {
+        Ok(rel) => "../".repeat(rel.components().count() + 1),
+        Err(_) => String::new(),
+    }
+}
+
+fn result_word(ok: Option<bool>) -> &'static str {
+    match ok {
+        Some(true) => "pass",
+        Some(false) => "fail",
+        None => "error",
+    }
+}
+
+fn checks_line(checks: &[Check]) -> String {
+    checks.iter().map(|c| format!("{} {}", c.id, result_word(c.ok))).collect::<Vec<_>>().join(", ")
+}
+
+fn kinds_line(checks: &[Check]) -> String {
+    checks.iter().map(|c| format!("{} {}", c.id, Kind::word(c.kind))).collect::<Vec<_>>().join(", ")
+}
+
+fn cell_text(s: &str) -> String {
+    one_line(s).replace('|', "\\|")
+}
+
+/// The table of checks, with each one's kind, then what the decision model answered for each
+/// judged check.
+fn checks_table(checks: &[Check]) -> String {
+    let mut s = String::from("## Checks\n\n| # | Criterion | Kind | Result | Detail |\n|---|---|---|---|---|\n");
+    for c in checks {
+        let r = match c.ok { Some(true) => "pass", Some(false) => "**fail**", None => "error" };
+        let by = if c.judged { " (decision model)" } else { "" };
+        s.push_str(&format!("| {} | {}{} | {} | {} | {} |\n", c.id, c.label, by, Kind::word(c.kind), r, cell_text(&c.detail)));
+    }
+    let judged: Vec<&Check> = checks.iter().filter(|c| c.judge.is_some()).collect();
+    if !judged.is_empty() {
+        s.push_str("\n## The decision model\n\nThe fixed prompt's SHA-256 is given for each closed question; the prompt is `JUDGE_PROMPT` in `tests/runner/src/agent.rs`.\n\n| # | Model | Prompt | Verdict | Reason |\n|---|---|---|---|---|\n");
+        for c in judged {
+            let j = c.judge.as_ref().unwrap();
+            s.push_str(&format!("| {} | {} | {} | {} | {} |\n", c.id, j.model, j.prompt_hash, j.verdict, cell_text(&j.reason)));
+        }
+    }
+    s
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn write_run(
     repo: &Path,
+    records: &Path,
     trial: &Trial,
     setup: &Setup,
     fixture_root: &Path,
@@ -193,39 +275,68 @@ pub fn write_run(
     let out = outcome(trace, checks);
     let passed = checks.iter().filter(|c| c.ok == Some(true)).count();
     let short_model = meta.agent_model.replace("claude-", "");
-    let dir = repo.join("tests/runs").join(trial.id);
+    let dir = records.join(trial.id);
     let path = dir.join(format!("{}-{}-{:02}.md", meta.date, short_model, meta.run));
-    let checks_line = checks
-        .iter()
-        .map(|c| format!("{} {}", c.id, match c.ok { Some(true) => "pass", Some(false) => "fail", None => "error" }))
-        .collect::<Vec<_>>()
-        .join(", ");
+    let judge_prompt = if checks.iter().any(|c| c.judged) { crate::agent::judge_prompt_hash() } else { "none".into() };
     let mut s = String::new();
-    s.push_str("---\ntype: result\nmodel: loop@0.1\nquestion: What happened?\n");
+    s.push_str(&format!("---\ntype: result\nmodel: {}\nquestion: {}\n", meta.result_model, meta.result_question));
     s.push_str(&format!("serves: {}\nsource: inferred\nlifecycle: done\nevidence: observed\ndate: {}\n", trial.file, meta.date));
-    s.push_str(&format!("trial: {}\nrun: {}\nbatch: {}\noutcome: {}\npassed: {}/{}\nchecks: {}\n", trial.id, meta.run, meta.batch, out, passed, checks.len(), checks_line));
-    s.push_str(&format!("agent: {}\ncli: {}\njudge: {}\nconvention: {}\nagents-md: {}\nprompt: {}\nfixture: {}\n", meta.agent_model, meta.cli, meta.judge_model, meta.convention, meta.agents_md, meta.prompt_hash, if setup.base.is_empty() { "empty folder".into() } else { setup.base.clone() }));
+    s.push_str(&format!("trial: {}\narm: {}\n", trial.id, meta.arm));
+    if !meta.rung.is_empty() {
+        s.push_str(&format!("rung: {}\nladder: {}\n", meta.rung, meta.step));
+    }
+    s.push_str(&format!("run: {}\nbatch: {}\nloop: {}\n", meta.run, meta.batch, meta.loop_iteration));
+    s.push_str(&format!("outcome: {}\noutcome-checks: {}\npassed: {}/{}\nchecks: {}\nkinds: {}\n", out, if out == "error" { "error" } else { outcome_checks(checks) }, passed, checks.len(), checks_line(checks), kinds_line(checks)));
+    s.push_str(&format!("agent: {}\ncli: {}\njudge: {}\njudge-prompt: {}\nconvention: {}\n", meta.agent_model, meta.cli, meta.judge_model, judge_prompt, meta.convention));
+    s.push_str(&format!("started: {}\nended: {}\nseconds: {}\n", meta.started, meta.ended, trace.duration_ms / 1000));
     s.push_str(&format!(
-        "tokens-in: {}\ntokens-cache-write: {}\ntokens-cache-read: {}\ntokens-out: {}\ncost-usd: {:.4}\nturns: {}\nseconds: {}\n---\n\n",
-        trace.tokens_in, trace.tokens_cache_write, trace.tokens_cache_read, trace.tokens_out, trace.cost_usd, trace.turns, trace.duration_ms / 1000
+        "turns: {}\ntokens-in: {}\ntokens-cache-write: {}\ntokens-cache-read: {}\ntokens-out: {}\ncost-usd: {:.4}\njudge-cost-usd: {:.4}\n",
+        trace.turns, trace.tokens_in, trace.tokens_cache_write, trace.tokens_cache_read, trace.tokens_out, trace.cost_usd, meta.judge_cost
     ));
+    s.push_str(&format!(
+        "agents-md: {}\nsetup-prompt: {}\ninstall-prompt: {}\nprompt: {}\nfixture: {}\nfixture-tree: {}\n",
+        meta.agents_md,
+        meta.setup_prompt,
+        meta.install_prompt,
+        meta.prompt_hash,
+        if setup.base.is_empty() { "empty folder".into() } else { setup.base.clone() },
+        meta.fixture_tree
+    ));
+    if meta.state.is_empty() {
+        s.push_str("state: []\n");
+    } else {
+        s.push_str("state:\n");
+        for (p, h) in &meta.state {
+            s.push_str(&format!("  - {p} sha256:{h}\n"));
+        }
+    }
+    s.push_str("---\n\n");
     s.push_str(&format!("# {}: run {}, {}\n\n", trial.id, meta.run, out));
     s.push_str(&format!("**The question.** {}\n\n**The person said:**\n\n> {}\n\n", trial.question, said.replace('\n', "\n> ")));
-    s.push_str(&format!("Written by the runner (`tests/runner`) from the fixture and the agent's stream; the criteria are in [the trial](../../../{}), fixed before its first counted run, and versioned there when the convention changed. The agent had no network: the convention, its models and the setup prompt at the run's commit were copied beside the space, and its instructions said where.\n\n", trial.file));
-    s.push_str("## Checks\n\n| # | Criterion | Result | Detail |\n|---|---|---|---|\n");
-    for c in checks {
-        let r = match c.ok { Some(true) => "pass", Some(false) => "**fail**", None => "error" };
-        let by = if c.judged { " (decision model)" } else { "" };
-        s.push_str(&format!("| {} | {}{} | {} | {} |\n", c.id, c.label, by, r, one_line(&c.detail).replace('|', "\\|")));
-    }
+    let setting = if meta.control {
+        "This is a control run: the same fixture without `AGENTS.md`, `space.md` and `CLAUDE.md` (an empty folder with git for a setup trial), no copy of the convention, and no network."
+    } else {
+        "The agent had no network: the convention, its models and the setup prompt at the run's commit were copied beside the space, and its instructions said where."
+    };
+    s.push_str(&format!("Written by the runner (`tests/runner`) from the fixture and the agent's stream; the criteria are in [the trial]({}{}), fixed before its first counted run, and versioned there when the convention changed. {setting} The full state of the run (its event stream, a git bundle of each repository of the workspace, a tar of the untracked files) is kept outside the history, at the paths and hashes of `state:`.\n\n", to_root(repo, records), trial.file));
+    s.push_str(&checks_table(checks));
     s.push_str("\n## Measures\n\n| Measure | Value |\n|---|---|\n");
     for (k, v) in measures {
-        s.push_str(&format!("| {} | {} |\n", k, one_line(v).replace('|', "\\|")));
+        s.push_str(&format!("| {} | {} |\n", k, cell_text(v)));
     }
-    s.push_str(&format!("| cost | ${:.4}, {} turns, {} s |\n", trace.cost_usd, trace.turns, trace.duration_ms / 1000));
+    s.push_str(&format!("| cost | ${:.4}, and ${:.4} for the decision model; {} turns, {} s |\n", trace.cost_usd, meta.judge_cost, trace.turns, trace.duration_ms / 1000));
     s.push_str("\n## What the agent wrote\n\n");
     s.push_str(&fence(wrote));
-    s.push_str("\n## Trace\n\nThe agent's text and tool calls, in order. Paths are relative to the fixture.\n\n");
+    s.push_str("\n## The space's own files at the end\n\n");
+    for (p, content) in &meta.space_files {
+        s.push_str(&format!("### {p}\n\n"));
+        s.push_str(&match content {
+            Some(c) => fence(c),
+            None => "Absent.\n".to_string(),
+        });
+        s.push('\n');
+    }
+    s.push_str("## Trace\n\nThe agent's text and tool calls, in order. Paths are relative to the fixture.\n\n");
     for (i, e) in trace.events.iter().enumerate() {
         let line = match e {
             Event::Text(t) => format!("{}. text: {}", i + 1, clip(&one_line(t), 1200)),
@@ -244,6 +355,67 @@ pub fn write_run(
         if contains_ci(&s, t) {
             return Err("a scrub term survived; the run is not written".into());
         }
+    }
+    write(&path, &s)?;
+    Ok(path)
+}
+
+/// What a run of `check` needs to be written as a run object, with agent "none".
+pub struct CheckRun<'a> {
+    pub trial_id: &'a str,
+    pub trial_file: &'a str,
+    pub question: &'a str,
+    pub batch: &'a str,
+    pub loop_iteration: &'a str,
+    pub date: &'a str,
+    pub run: usize,
+    pub convention: &'a str,
+    /// What was checked: a space, or files.
+    pub target: &'a str,
+    pub fixture: &'a str,
+    pub fixture_tree: &'a str,
+    /// The files checked, with their SHA-256.
+    pub inputs: Vec<(String, String)>,
+    pub result_model: &'a str,
+    pub result_question: &'a str,
+    pub started: &'a str,
+    pub ended: &'a str,
+    pub seconds: u64,
+}
+
+/// A run of the computed checks, with no agent: it counts like any run of its trial.
+pub fn write_check_run(repo: &Path, records: &Path, r: &CheckRun, checks: &[Check], measures: &Measures, terms: &[String]) -> Res<PathBuf> {
+    let out = checks_outcome(checks);
+    let passed = checks.iter().filter(|c| c.ok == Some(true)).count();
+    let path = records.join(r.trial_id).join(format!("{}-none-{:02}.md", r.date, r.run));
+    let mut s = String::new();
+    s.push_str(&format!("---\ntype: result\nmodel: {}\nquestion: {}\n", r.result_model, r.result_question));
+    s.push_str(&format!("serves: {}\nsource: inferred\nlifecycle: done\nevidence: observed\ndate: {}\n", r.trial_file, r.date));
+    s.push_str(&format!("trial: {}\narm: convention\nrun: {}\nbatch: {}\nloop: {}\n", r.trial_id, r.run, r.batch, r.loop_iteration));
+    s.push_str(&format!("outcome: {}\noutcome-checks: {}\npassed: {}/{}\nchecks: {}\nkinds: {}\n", out, outcome_checks(checks), passed, checks.len(), checks_line(checks), kinds_line(checks)));
+    s.push_str(&format!("agent: none\ncli: none\njudge: none: every check is computed\njudge-prompt: none\nconvention: {}\n", r.convention));
+    s.push_str(&format!("started: {}\nended: {}\nseconds: {}\n", r.started, r.ended, r.seconds));
+    s.push_str("turns: 0\ntokens-in: 0\ntokens-cache-write: 0\ntokens-cache-read: 0\ntokens-out: 0\ncost-usd: 0.0000\njudge-cost-usd: 0.0000\n");
+    s.push_str(&format!("agents-md: none\nsetup-prompt: none\ninstall-prompt: none\nprompt: none\nfixture: {}\nfixture-tree: {}\n", r.fixture, r.fixture_tree));
+    if r.inputs.is_empty() {
+        s.push_str("inputs: []\n");
+    } else {
+        s.push_str("inputs:\n");
+        for (p, h) in &r.inputs {
+            s.push_str(&format!("  - {p} sha256:{h}\n"));
+        }
+    }
+    s.push_str("state: []\n---\n\n");
+    s.push_str(&format!("# {}: run {}, {}\n\n**The question.** {}\n\n", r.trial_id, r.run, out, r.question));
+    s.push_str(&format!("Written by the runner (`tests/runner`, `convention-trials check`), with no agent: every check is computed, read-only, on {}. The criteria are in [the trial]({}{}).\n\n", r.target, to_root(repo, records), r.trial_file));
+    s.push_str(&checks_table(checks));
+    s.push_str("\n## Measures\n\n| Measure | Value |\n|---|---|\n");
+    for (k, v) in measures {
+        s.push_str(&format!("| {} | {} |\n", k, cell_text(v)));
+    }
+    let mut s = s;
+    for term in terms {
+        s = replace_ci(&s, term, "<redacted>");
     }
     write(&path, &s)?;
     Ok(path)
@@ -280,6 +452,9 @@ struct RunRow {
     /// A header check of this run names an object that serves nothing yet: allowed by version 2
     /// of the header criteria, a failure by version 1.
     serves_nothing: bool,
+    /// On a ladder: the rung, and "rung" or "confirmation".
+    rung: String,
+    step: String,
 }
 
 /// The batch a run belongs to: its `batch:` line. Runs written before that line existed are read
@@ -303,13 +478,18 @@ fn batch_of(h: &BTreeMap<String, Vec<String>>) -> String {
 
 /// The result and the detail of one check, from the run's table of checks.
 fn check_row(raw: &str, id: &str) -> Option<(String, String)> {
+    // The columns of the table of checks, by its header: from batch 4 it also has a Kind column.
+    let header = raw.lines().find(|l| l.starts_with("| # | Criterion |"))?;
+    let names: Vec<&str> = header.trim_matches('|').split('|').map(str::trim).collect();
+    let result = names.iter().position(|n| *n == "Result")?;
+    let detail = names.iter().position(|n| *n == "Detail")?;
     let prefix = format!("| {id} | ");
     let line = raw.lines().find(|l| l.starts_with(&prefix))?;
     let cells: Vec<&str> = line.split(" | ").collect();
-    if cells.len() < 4 {
+    if cells.len() <= detail {
         return None;
     }
-    Some((cells[2].trim_matches('*').to_string(), cells[3..].join(" | ").trim_end_matches(" |").trim_end_matches('|').trim().to_string()))
+    Some((cells[result].trim_matches('*').to_string(), cells[detail..].join(" | ").trim_end_matches(" |").trim_end_matches('|').trim().to_string()))
 }
 
 /// An L4 detail whose every fault is a missing `serves`, with at least one object.
@@ -355,13 +535,15 @@ fn load_runs(repo: &Path) -> Vec<RunRow> {
             date: first(&h, "date"),
             agent: first(&h, "agent"),
             convention: first(&h, "convention"),
-            cost: num("cost-usd"),
+            cost: num("cost-usd") + num("judge-cost-usd"),
             tokens: (num("tokens-in") + num("tokens-cache-write") + num("tokens-cache-read") + num("tokens-out")) as u64,
             seconds: num("seconds") as u64,
             checks,
             denied,
             l4_criterion,
             serves_nothing: raw.contains("; serving nothing yet: "),
+            rung: first(&h, "rung"),
+            step: first(&h, "ladder"),
         });
     }
     rows
@@ -386,7 +568,8 @@ fn list(mut v: Vec<String>) -> String {
     v.join(", ")
 }
 
-/// Passes over finished runs, with the errors apart: `k/n`, or `k/n, e errors`.
+/// Passes over finished runs, with their 95% Wilson interval and the errors apart:
+/// `k/n (lo-hi%)`, or `k/n (lo-hi%), e errors`.
 fn cell(rs: &[&RunRow]) -> String {
     if rs.is_empty() {
         return "not run".into();
@@ -394,7 +577,33 @@ fn cell(rs: &[&RunRow]) -> String {
     let k = rs.iter().filter(|r| r.outcome == "pass").count();
     let n = rs.iter().filter(|r| r.outcome == "pass" || r.outcome == "fail").count();
     let e = rs.iter().filter(|r| r.outcome == "error").count();
-    if e > 0 { format!("{k}/{n}, {e} error{}", if e > 1 { "s" } else { "" }) } else { format!("{k}/{n}") }
+    if e > 0 { format!("{}, {e} error{}", count_ci(k, n), if e > 1 { "s" } else { "" }) } else { count_ci(k, n) }
+}
+
+/// A batch run on a ladder: the count of each rung, in the ladder's order, the confirmation said
+/// ("Haiku 4/5 · Sonnet 5/5, confirmation"). A batch with no rung: its count alone.
+fn ladder_cell(rs: &[&RunRow]) -> String {
+    if !rs.iter().any(|r| !r.rung.is_empty()) {
+        return cell(rs);
+    }
+    let order = |r: &str| ["haiku", "sonnet", "opus"].iter().position(|x| *x == r).unwrap_or(9);
+    let mut groups: Vec<(String, String)> = rs.iter().map(|r| (r.rung.clone(), r.step.clone())).collect();
+    groups.sort_by_key(|(r, s)| (order(r), r.clone(), s == "confirmation"));
+    groups.dedup();
+    groups
+        .iter()
+        .map(|(rung, step)| {
+            let these: Vec<&RunRow> = rs.iter().copied().filter(|r| r.rung == *rung && r.step == *step).collect();
+            let name = if rung.is_empty() { "outside the ladder".to_string() } else { capitalize(rung) };
+            format!("{name} {}{}", cell(&these), if step == "confirmation" { ", confirmation" } else { "" })
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+fn capitalize(s: &str) -> String {
+    let mut c = s.chars();
+    c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }
 
 /// A run that fails only on L4, where L4 holds by its written criterion, passes by that criterion.
@@ -427,7 +636,7 @@ pub fn table(repo: &Path, trials: &[Trial]) -> Res<(String, String)> {
     for t in trials {
         readme.push_str(&format!("| {} |", t.question));
         for b in &batches {
-            readme.push_str(&format!(" {} |", cell(&of(t.id, *b))));
+            readme.push_str(&format!(" {} |", ladder_cell(&of(t.id, *b))));
         }
         readme.push_str(&format!(" [{}](tests/runs/{}/) |\n", t.id, t.id));
     }
@@ -493,7 +702,7 @@ pub fn table(repo: &Path, trials: &[Trial]) -> Res<(String, String)> {
         readme.push_str("- **Reading the counts**: the commit ids, the versions of the criteria, and the counts read again are in [the runs](tests/runs/README.md#reading-the-counts).\n");
     }
 
-    let mut detail = String::from("# Runs\n\nA view of the run objects in this folder, generated by `convention-trials table`; never edited by hand. Each run is a `result` object (`loop@0.1`), under CC BY 4.0 like the rest of the text. Its checks were fixed before the first counted run, in the trial's file, and versioned there when the convention changed. Every batch is shown; the smoke runs are listed at the end.\n\n");
+    let mut detail = String::from("# Runs\n\nA view of the run objects in this folder, generated by `convention-trials table`; never edited by hand. Each run is a `result` object (`loop@0.1` until Convention 0.3, `core@0.1` from 0.4), under CC BY 4.0 like the rest of the text. Its checks were fixed before the first counted run, in the trial's file, and versioned there when the convention changed. Every batch is shown; the smoke runs are listed at the end.\n\n");
     detail.push_str("| Trial | Batch | Passed | Failed, with a command denied | Errors | Model | Dates | Median tokens | Median cost | Median time |\n|---|---|---|---|---|---|---|---|---|---|\n");
     let mut per_check = String::new();
     for t in trials {
@@ -511,9 +720,10 @@ pub fn table(repo: &Path, trials: &[Trial]) -> Res<(String, String)> {
             let mc = median(rs.iter().map(|r| r.cost).collect());
             let ms = median(rs.iter().map(|r| r.seconds as f64).collect());
             detail.push_str(&format!(
-                "| [{}]({}/) | {b} | {k}/{n} | {d} | {e} | {} | {} | {} | ${:.2} | {} s |\n",
+                "| [{}]({}/) | {b} | {} | {d} | {e} | {} | {} | {} | ${:.2} | {} s |\n",
                 t.id,
                 t.id,
+                count_ci(k, n),
                 list(rs.iter().map(|r| r.agent.clone()).collect()),
                 list(rs.iter().map(|r| r.date.clone()).collect()),
                 fmt_tokens(mt),
@@ -609,7 +819,7 @@ fn slug(h: &str) -> String {
     s
 }
 
-fn anchors(md: &str) -> Vec<String> {
+pub fn anchors(md: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut in_code = false;
     for line in md.lines() {
@@ -724,4 +934,10 @@ mod path_tests {
         let s = "Initialized in X:/Some/Other/Prefix/convention-trials/30-setup-2026-11-17-06-93080/home/.git/ ok";
         assert_eq!(replace_path_ending_in(s, "30-setup-2026-11-17-06-93080"), "Initialized in <fixture>/home/.git/ ok");
     }
+}
+
+/// `check_row`, for the self-tests.
+#[cfg(test)]
+pub fn check_row_for_test(raw: &str, id: &str) -> Option<(String, String)> {
+    check_row(raw, id)
 }

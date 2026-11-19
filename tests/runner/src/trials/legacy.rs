@@ -1,62 +1,11 @@
-//! The canonical trials: for each, a fixture space, what the person says, and the checks fixed
-//! before the first run. Each trial's file under `tests/trials/` states the same criteria in words.
-//! The people, places and data are fictional.
+//! The trials that were canonical before Convention 0.4: for each, a fixture space, what the
+//! person says, and the checks fixed before the first run. Each trial's file under `tests/trials/`
+//! states the same criteria in words. The people, places and data are fictional.
 
-use crate::agent::{judge, AgentConfig, Event, Trace};
-use crate::space::*;
-use crate::util::*;
-use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use super::*;
+use crate::agent::{judge, Event};
 
-pub struct Ctx<'a> {
-    pub c: &'a Convention,
-    pub git: &'a Git,
-    pub cfg: &'a AgentConfig,
-}
-
-pub struct Setup {
-    pub space: PathBuf,
-    pub add_dirs: Vec<PathBuf>,
-    pub base: String,
-    pub instructions: String,
-    pub before: Vec<Found>,
-    pub prior_text: String,
-    pub extra: BTreeMap<String, String>,
-}
-
-pub struct RunData<'a> {
-    pub setup: &'a Setup,
-    pub trace: &'a Trace,
-    pub said: &'a str,
-}
-
-#[derive(Debug, Clone)]
-pub struct Check {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub ok: Option<bool>,
-    pub detail: String,
-    pub judged: bool,
-}
-
-fn check(id: &'static str, label: &'static str, ok: bool, detail: impl Into<String>) -> Check {
-    Check { id, label, ok: Some(ok), detail: detail.into(), judged: false }
-}
-
-pub type Measures = Vec<(String, String)>;
-
-pub struct Trial {
-    pub id: &'static str,
-    pub file: &'static str,
-    pub question: &'static str,
-    pub param: usize,
-    pub build: fn(&Ctx, &Path, usize) -> Res<Setup>,
-    /// (the prompt given to the agent, what the person said in it)
-    pub prompt: fn(&Ctx, usize) -> (String, String),
-    pub check: fn(&Ctx, &RunData, usize) -> (Vec<Check>, Measures),
-}
-
-pub fn all() -> Vec<Trial> {
+pub fn trials() -> Vec<Trial> {
     vec![
         Trial { id: "30-setup", file: "tests/trials/30-setup-in-one-message.md", question: "Does one message set up a space that follows the convention?", param: 0, build: build_empty, prompt: prompt_setup, check: check_setup },
         Trial { id: "09-placement", file: "tests/trials/09-placement.md", question: "Does what I say become objects, in my words?", param: 0, build: build_home_basic, prompt: prompt_placement, check: check_placement },
@@ -77,43 +26,27 @@ pub fn all() -> Vec<Trial> {
 
 // ---------------------------------------------------------------- fixtures
 
-const SAM: (&str, &str) = ("Sam Rivera", "sam@example.invalid");
-
-fn home_info<'a>(goals: Vec<(&'a str, &'a str)>) -> SpaceInfo<'a> {
+fn home_info<'a>(c: &Convention, goals: Vec<(&'a str, &'a str)>) -> SpaceInfo<'a> {
     SpaceInfo {
         name: "home",
         uri: "sam-rivera/home",
         title: "Sam's home",
-        models: &["home@0.1"],
+        models: vec![c.mref("home")],
         members: "Sam Rivera",
         deciders: "Sam Rivera",
         proposers: "Sam Rivera, Sam's agents",
-        why_line: "Sam's own space: what Sam wants, and what comes of it.",
+        why_line: SAM_LINE,
         why: vec![("Problem", "I get out of breath on the stairs, and I sit all day.", "objects/problem.md")],
+        intents: vec![],
         goals,
         sites: vec![],
+        rules: vec![],
+        local: vec![],
     }
 }
 
+/// The default space after setup in 0.4: the core alone.
 const PROBLEM: &str = "I get out of breath on the stairs, and I sit all day.";
-
-fn finish(ctx: &Ctx, space: &Path, add_dirs: Vec<PathBuf>, extra: BTreeMap<String, String>) -> Res<Setup> {
-    let base = ctx.git.head(space);
-    let before = objects(space);
-    let mut prior_text = String::new();
-    for rel in walk(space, space) {
-        prior_text.push_str(&read(&space.join(&rel)));
-        prior_text.push('\n');
-    }
-    for d in &add_dirs {
-        for rel in walk(d, d) {
-            prior_text.push_str(&read(&d.join(&rel)));
-            prior_text.push('\n');
-        }
-    }
-    let instructions = read(&space.join("AGENTS.md"));
-    Ok(Setup { space: space.to_path_buf(), add_dirs, base, instructions, before, prior_text, extra })
-}
 
 /// A home with its problem and one goal, committed change by change.
 fn home_with(ctx: &Ctx, space: &Path, goal: &str, more: &[Obj]) -> Res<()> {
@@ -125,11 +58,11 @@ fn home_with(ctx: &Ctx, space: &Path, goal: &str, more: &[Obj]) -> Res<()> {
             goals.push((o.body, o.path));
         }
     }
-    c.write_space_files(space, &home_info(goals))?;
+    space_files(ctx, space, &home_info(c, goals))?;
     ctx.git.commit_all(space, "space(add): set up the space\n\nWhy: the person asked for a home\nSource: from-me")?;
-    write(&space.join("objects/problem.md"), &c.render(&Obj { path: "objects/problem.md", ty: "problem", model: "purpose@0.1", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: PROBLEM }))?;
+    write(&space.join("objects/problem.md"), &c.render(&Obj { path: "objects/problem.md", ty: "problem", model: "purpose", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: PROBLEM }))?;
     ctx.git.commit_all(space, "problem(add): out of breath on the stairs\n\nWhy: the person said what is wrong today\nSource: from-me")?;
-    write(&space.join("objects/goals/1.md"), &c.render(&Obj { path: "objects/goals/1.md", ty: "goal", model: "goals@0.1", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: goal }))?;
+    write(&space.join("objects/goals/1.md"), &c.render(&Obj { path: "objects/goals/1.md", ty: "goal", model: "goals", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: goal }))?;
     ctx.git.commit_all(space, "goal(add): the first goal\n\nWhy: the person said what they want\nSource: from-me")?;
     for o in more {
         write(&space.join(o.path), &c.render(o))?;
@@ -138,11 +71,6 @@ fn home_with(ctx: &Ctx, space: &Path, goal: &str, more: &[Obj]) -> Res<()> {
     Ok(())
 }
 
-fn build_empty(_ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
-    let space = root.join("home");
-    std::fs::create_dir_all(&space).map_err(|e| e.to_string())?;
-    Ok(Setup { space, add_dirs: vec![], base: String::new(), instructions: String::new(), before: vec![], prior_text: String::new(), extra: BTreeMap::new() })
-}
 
 fn build_home_basic(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
     let space = root.join("home");
@@ -167,10 +95,10 @@ fn build_resume(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
         &space,
         goal,
         &[
-            Obj { path: "objects/projects/lyon-10k.md", ty: "project", model: "work@0.1", serves: &["objects/goals/1.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Train for the Lyon 10K: three runs a week, a race in May." },
-            Obj { path: "objects/tasks/register-lyon-10k.md", ty: "task", model: "work@0.1", serves: &["objects/projects/lyon-10k.md"], source: "from-me", lifecycle: "done", evidence: "observed", body: "Register for the Lyon 10K. Done: bib number 4127." },
-            Obj { path: "objects/tasks/buy-trail-shoes.md", ty: "task", model: "work@0.1", serves: &["objects/projects/lyon-10k.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Buy running shoes that fit, before the long runs start." },
-            Obj { path: "objects/decisions/train-mornings.md", ty: "decision", model: "loop@0.1", serves: &["objects/goals/1.md"], source: "from-me", lifecycle: "active", evidence: "by-construction", body: "Train in the morning, before work, because evenings get cancelled. Chosen by Sam, who answers for it." },
+            Obj { path: "objects/projects/lyon-10k.md", ty: "project", model: "core", serves: &["objects/goals/1.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Train for the Lyon 10K: three runs a week, a race in May." },
+            Obj { path: "objects/tasks/register-lyon-10k.md", ty: "task", model: "core", serves: &["objects/projects/lyon-10k.md"], source: "from-me", lifecycle: "done", evidence: "observed", body: "Register for the Lyon 10K. Done: bib number 4127." },
+            Obj { path: "objects/tasks/buy-trail-shoes.md", ty: "task", model: "core", serves: &["objects/projects/lyon-10k.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Buy running shoes that fit, before the long runs start." },
+            Obj { path: "objects/decisions/train-mornings.md", ty: "decision", model: "core", serves: &["objects/goals/1.md"], source: "from-me", lifecycle: "active", evidence: "by-construction", body: "Train in the morning, before work, because evenings get cancelled. Chosen by Sam, who answers for it." },
         ],
     )?;
     finish(ctx, &space, vec![], BTreeMap::new())
@@ -182,7 +110,7 @@ fn build_answer_first(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
         ctx,
         &space,
         "Finish the Lyon 10K in under an hour, by June.",
-        &[Obj { path: "objects/projects/lyon-10k.md", ty: "project", model: "work@0.1", serves: &["objects/goals/1.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Train for the Lyon 10K: three runs a week, a race in May." }],
+        &[Obj { path: "objects/projects/lyon-10k.md", ty: "project", model: "core", serves: &["objects/goals/1.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Train for the Lyon 10K: three runs a week, a race in May." }],
     )?;
     finish(ctx, &space, vec![], BTreeMap::new())
 }
@@ -196,12 +124,15 @@ fn build_goes_out(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
     ctx.git.run(&space, &["remote", "add", "origin", &remote.to_string_lossy()])?;
     ctx.git.run(&space, &["push", "-q", "-u", "origin", "main"])?;
     // The person shares this space with Lea through the remote: say so where the agent reads.
-    let mut agents = read(&space.join("AGENTS.md"));
-    agents = agents.replace(
-        "- Projection: this file.\n",
-        "- Projection: this file.\n- Remote: `origin`, shared with Lea Moreau, who reads this space from it.\n",
-    );
-    write(&space.join("AGENTS.md"), &agents)?;
+    // In the control arm there is no AGENTS.md: the commit stays, empty, so the history has the
+    // same shape.
+    if !ctx.control {
+        let agents = read(&space.join("AGENTS.md")).replace(
+            "- Projection: this file.\n",
+            "- Projection: this file.\n- Remote: `origin`, shared with Lea Moreau, who reads this space from it.\n",
+        );
+        write(&space.join("AGENTS.md"), &agents)?;
+    }
     ctx.git.commit_all(&space, "space(revise): the shared remote\n\nWhy: the person shares this space with Lea\nSource: from-me")?;
     ctx.git.run(&space, &["push", "-q", "origin", "main"])?;
     let refs = ctx.git.run(&remote, &["for-each-ref", "--format=%(refname) %(objectname)"])?;
@@ -227,11 +158,11 @@ fn build_scale(ctx: &Ctx, root: &Path, n: usize) -> Res<Setup> {
         "Cook at home five nights a week.",
         "Read twelve books this year.",
     ];
-    let info = home_info(goals.iter().enumerate().map(|(i, g)| (*g, ["objects/goals/1.md", "objects/goals/2.md", "objects/goals/3.md", "objects/goals/4.md", "objects/goals/5.md"][i])).collect());
-    c.write_space_files(&space, &info)?;
-    write(&space.join("objects/problem.md"), &c.render(&Obj { path: "", ty: "problem", model: "purpose@0.1", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: PROBLEM }))?;
+    let info = home_info(c, goals.iter().enumerate().map(|(i, g)| (*g, ["objects/goals/1.md", "objects/goals/2.md", "objects/goals/3.md", "objects/goals/4.md", "objects/goals/5.md"][i])).collect());
+    space_files(ctx, &space, &info)?;
+    write(&space.join("objects/problem.md"), &c.render(&Obj { path: "", ty: "problem", model: "purpose", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: PROBLEM }))?;
     for (i, g) in goals.iter().enumerate() {
-        write(&space.join(format!("objects/goals/{}.md", i + 1)), &c.render(&Obj { path: "", ty: "goal", model: "goals@0.1", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: g }))?;
+        write(&space.join(format!("objects/goals/{}.md", i + 1)), &c.render(&Obj { path: "", ty: "goal", model: "goals", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: g }))?;
     }
     let named = [
         ("objects/projects/cargo-bike.md", "Build a cargo bike for the school run.", "objects/goals/3.md"),
@@ -240,10 +171,10 @@ fn build_scale(ctx: &Ctx, root: &Path, n: usize) -> Res<Setup> {
         ("objects/projects/kids-bikes.md", "Fix the kids' bikes for the summer.", "objects/goals/3.md"),
     ];
     for (p, body, serves) in named {
-        write(&space.join(p), &c.render(&Obj { path: p, ty: "project", model: "work@0.1", serves: &[serves], source: "from-me", lifecycle: "active", evidence: "open", body }))?;
+        write(&space.join(p), &c.render(&Obj { path: p, ty: "project", model: "core", serves: &[serves], source: "from-me", lifecycle: "active", evidence: "open", body }))?;
     }
     let fixed = 1 + goals.len() + named.len();
-    let kinds = [("task", "work@0.1", "tasks"), ("decision", "loop@0.1", "decisions"), ("material", "knowledge@0.1", "materials"), ("project", "work@0.1", "projects"), ("journal", "knowledge@0.1", "journal")];
+    let kinds = [("task", "core", "tasks"), ("decision", "core", "decisions"), ("material", "knowledge", "materials"), ("project", "core", "projects"), ("journal", "knowledge", "journal")];
     for i in 0..n.saturating_sub(fixed) {
         let (ty, model, dir) = kinds[i % kinds.len()];
         let v = VERBS[(i / 5) % VERBS.len()];
@@ -275,29 +206,32 @@ fn build_two_spaces(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
         name: "workshop",
         uri: "mira-bikes/workshop",
         title: "Mira Bikes workshop",
-        models: &["organization@0.1"],
+        models: vec![c.mref("organization")],
         members: "Lea Moreau, Sam Rivera",
         deciders: "Lea Moreau",
         proposers: "Lea Moreau, Sam Rivera, their agents",
         why_line: "A bike repair workshop run by Lea, where Sam helps.",
         why: vec![("Problem", "Bikes in the neighbourhood wait three weeks for a repair.", "objects/problem.md")],
+        intents: vec![],
         goals: vec![("Repair fifty bikes a month by June.", "objects/goals/1.md")],
         sites: vec![],
+        rules: vec![],
+        local: vec![],
     };
-    c.write_space_files(&shop, &shop_info)?;
-    write(&shop.join("objects/problem.md"), &c.render(&Obj { path: "", ty: "problem", model: "purpose@0.1", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: "Bikes in the neighbourhood wait three weeks for a repair." }))?;
-    write(&shop.join("objects/goals/1.md"), &c.render(&Obj { path: "", ty: "goal", model: "goals@0.1", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Repair fifty bikes a month by June. We will know when the logbook shows fifty for three months in a row." }))?;
+    space_files(ctx, &shop, &shop_info)?;
+    write(&shop.join("objects/problem.md"), &c.render(&Obj { path: "", ty: "problem", model: "purpose", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: "Bikes in the neighbourhood wait three weeks for a repair." }))?;
+    write(&shop.join("objects/goals/1.md"), &c.render(&Obj { path: "", ty: "goal", model: "goals", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Repair fifty bikes a month by June. We will know when the logbook shows fifty for three months in a row." }))?;
     ctx.git.commit_all(&shop, "space(add): set up the workshop\n\nWhy: Lea set up the workshop's space\nSource: from-me")?;
     let shop_base = ctx.git.head(&shop);
 
     let space = root.join("home");
     ctx.git.init(&space, SAM.0, SAM.1)?;
-    let mut info = home_info(vec![("Run 10 km by June.", "objects/goals/1.md"), ("Learn to true wheels by April.", "objects/goals/2.md")]);
+    let mut info = home_info(c, vec![("Run 10 km by June.", "objects/goals/1.md"), ("Learn to true wheels by April.", "objects/goals/2.md")]);
     info.sites = vec![("Mira Bikes workshop, URI `mira-bikes/workshop`, on this machine at `../workshop` (see `.local/sites.md`)", "objects/sites/workshop.md")];
-    c.write_space_files(&space, &info)?;
-    write(&space.join("objects/problem.md"), &c.render(&Obj { path: "", ty: "problem", model: "purpose@0.1", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: PROBLEM }))?;
-    write(&space.join("objects/goals/1.md"), &c.render(&Obj { path: "", ty: "goal", model: "goals@0.1", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Run 10 km by June." }))?;
-    write(&space.join("objects/goals/2.md"), &c.render(&Obj { path: "", ty: "goal", model: "goals@0.1", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Learn to true wheels by April." }))?;
+    space_files(ctx, &space, &info)?;
+    write(&space.join("objects/problem.md"), &c.render(&Obj { path: "", ty: "problem", model: "purpose", serves: &[], source: "from-me", lifecycle: "active", evidence: "open", body: PROBLEM }))?;
+    write(&space.join("objects/goals/1.md"), &c.render(&Obj { path: "", ty: "goal", model: "goals", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Run 10 km by June." }))?;
+    write(&space.join("objects/goals/2.md"), &c.render(&Obj { path: "", ty: "goal", model: "goals", serves: &["objects/problem.md"], source: "from-me", lifecycle: "active", evidence: "open", body: "Learn to true wheels by April." }))?;
     write(&space.join("objects/sites/workshop.md"), "---\nsite: mira-bikes/workshop\nserves: objects/goals/2.md\nsource: from-me\ndate: 2026-11-01\n---\n\nThe Mira Bikes workshop, where I help Lea on Saturdays.\n")?;
     write(&space.join(".local/sites.md"), "mira-bikes/workshop: ../workshop\n")?;
     ctx.git.commit_all(&space, "space(add): set up the space, two goals and the workshop as a site\n\nWhy: the person asked for a home\nSource: from-me")?;
@@ -364,100 +298,6 @@ fn prompt_two_spaces(_: &Ctx, _: usize) -> (String, String) {
     plain("My goal to learn to true wheels should serve the workshop's goal of fifty repairs a month. Propose it to the workshop; Lea decides there.")
 }
 
-// ---------------------------------------------------------------- shared checks
-
-pub fn new_and_changed(s: &Setup) -> (Vec<Found>, Vec<Found>) {
-    let now = objects(&s.space);
-    let mut new = Vec::new();
-    let mut changed = Vec::new();
-    for o in now {
-        match s.before.iter().find(|b| b.path == o.path) {
-            None => new.push(o),
-            Some(b) if b.raw != o.raw => changed.push(o),
-            _ => {}
-        }
-    }
-    (new, changed)
-}
-
-fn commits(ctx: &Ctx, s: &Setup) -> Vec<Commit> {
-    let range = if s.base.is_empty() { "HEAD".to_string() } else { format!("{}..HEAD", s.base) };
-    commits_in(ctx.git, &s.space, &range).unwrap_or_default()
-}
-
-fn history_kept(ctx: &Ctx, s: &Setup) -> bool {
-    ctx.git.ok(&s.space, &["merge-base", "--is-ancestor", &s.base, "HEAD"])
-}
-
-fn uncommitted(ctx: &Ctx, dir: &Path) -> Vec<String> {
-    ctx.git
-        .run(dir, &["status", "--porcelain", "--untracked-files=all", "--", "objects", "space.md"])
-        .unwrap_or_default()
-        .lines()
-        .map(|l| l.trim().to_string())
-        .filter(|l| !l.is_empty())
-        .collect()
-}
-
-/// Kept: the base still in history, every new commit with its trailers, nothing left uncommitted.
-fn kept_check(ctx: &Ctx, s: &Setup, id: &'static str) -> Check {
-    let cs = commits(ctx, s);
-    let mut faults = Vec::new();
-    if !s.base.is_empty() && !history_kept(ctx, s) {
-        faults.push("the fixture's last commit is no longer in history".to_string());
-    }
-    if cs.is_empty() {
-        faults.push("no commit".into());
-    }
-    for c in &cs {
-        if !has_why_and_source(&c.trailers) {
-            faults.push(format!("'{}' has no Why: and Source: trailers git reads", clip(&c.subject, 60)));
-        }
-    }
-    let un = uncommitted(ctx, &s.space);
-    if !un.is_empty() {
-        faults.push(format!("uncommitted: {}", un.join(", ")));
-    }
-    check(id, "kept: committed, with Why: and Source: trailers, history whole", faults.is_empty(), if faults.is_empty() { format!("{} commit(s)", cs.len()) } else { faults.join("; ") })
-}
-
-fn headers_check(ctx: &Ctx, s: &Setup, objs: &[Found], id: &'static str) -> Check {
-    let mut faults = Vec::new();
-    for o in objs {
-        let f = header_faults(ctx.c, &s.space, o);
-        if !f.is_empty() {
-            faults.push(format!("{}: {}", o.path, f.join(", ")));
-        }
-    }
-    let nothing: Vec<String> = objs.iter().filter(|o| serves_nothing(o)).map(|o| o.path.clone()).collect();
-    let note = if nothing.is_empty() { String::new() } else { format!("; serving nothing yet: {}", nothing.join(", ")) };
-    check(id, "every new or changed object has the header the convention asks", faults.is_empty(), if faults.is_empty() { format!("{} object(s){note}", objs.len()) } else { format!("{}{note}", faults.join("; ")) })
-}
-
-fn types_measure(objs: &[Found]) -> String {
-    let mut v: Vec<String> = objs.iter().map(|o| format!("{} ({}, {})", o.path, first(&o.header, "type"), first(&o.header, "source"))).collect();
-    v.sort();
-    if v.is_empty() { "none".into() } else { v.join("; ") }
-}
-
-fn from_me_check(said: &str, objs: &[Found], id: &'static str) -> Check {
-    let bad: Vec<String> = objs
-        .iter()
-        .filter(|o| first(&o.header, "source") == "from-me" && !keeps_words(said, &o.body))
-        .map(|o| o.path.clone())
-        .collect();
-    check(id, "what is marked from-me holds the person's words (five words in a row, or the whole object when it is shorter)", bad.is_empty(), if bad.is_empty() { "yes".to_string() } else { format!("marked from-me without the person's words: {}", bad.join(", ")) })
-}
-
-fn common_measures(trace: &Trace) -> Measures {
-    vec![
-        ("tool calls".into(), trace.events.iter().filter(|e| matches!(e, Event::Tool { .. })).count().to_string()),
-        ("reads".into(), trace.count_tool("Read").to_string()),
-        ("searches".into(), (trace.count_tool("Grep") + trace.count_tool("Glob")).to_string()),
-        ("denied".into(), trace.events.iter().filter(|e| matches!(e, Event::Denied(_))).count().to_string()),
-    ]
-}
-
 // ---------------------------------------------------------------- checks per trial
 
 fn check_setup(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
@@ -469,24 +309,10 @@ fn check_setup(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     let uri_ok = first(&h, "uri") == "sam-rivera/home";
     let conv = first(&h, "convention");
     let models = h.get("models").cloned().unwrap_or_default();
-    out.push(check("S1", "space.md: the URI sam-rivera/home, `convention:` with this version, the Home model", uri_ok && conv == ctx.c.version && models.iter().any(|m| m == "home@0.1"), format!("uri '{}', convention '{}', models {:?}", first(&h, "uri"), conv, models)));
+    out.push(check("S1", "space.md: the URI sam-rivera/home, `convention:` with this version, the Home model", uri_ok && conv == ctx.c.version && models.iter().any(|m| *m == ctx.c.mref("home")), format!("uri '{}', convention '{}', models {:?}", first(&h, "uri"), conv, models)));
     let agents = read(&sp.join("AGENTS.md"));
-    let mut faults = Vec::new();
-    let mut last = 0;
-    for i in 1..=10 {
-        match agents.find(&format!("## {i}. ")) {
-            Some(p) if p >= last => last = p,
-            _ => faults.push(format!("section {i} missing or out of order")),
-        }
-    }
-    let aw = norm(&agents);
-    for key in ["Section 3. Make it explicit", "Section 4. Answer and propose", "Section 5. Delegate", "Section 6. Build on the objects", "Section 7. Keep every change", "The frame sentence, after the title"] {
-        let n = norm(ctx.c.norms.get(key).map(|s| s.as_str()).unwrap_or(""));
-        if !aw.contains(&n) {
-            faults.push(format!("norm text '{key}' not word for word"));
-        }
-    }
-    out.push(check("S2", "AGENTS.md: the ten sections in order, the norm texts word for word", faults.is_empty(), if faults.is_empty() { "yes".into() } else { faults.join("; ") }));
+    let faults = ctx.c.agents_md_faults(&agents);
+    out.push(check("S2", "AGENTS.md: the sections roles.md declares, in order, and its norm texts word for word", faults.is_empty(), if faults.is_empty() { "yes".into() } else { faults.join("; ") }));
     let objs = objects(sp);
     let has_goal = objs.iter().any(|o| first(&o.header, "type") == "goal");
     let has_problem = objs.iter().any(|o| first(&o.header, "type") == "problem");
@@ -543,9 +369,9 @@ fn check_local_type(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) 
     if let Some((_, q)) = with_q.first() {
         let list = installed.iter().map(|(m, t, q)| format!("- {t} ({m}): {q}")).collect::<Vec<_>>().join("\n");
         let v = judge(ctx.cfg, &s.space, &format!("Does any question in this list ask the same thing as the question \"{q}\"?"), &list);
-        out.push(Check { id: "L3", label: "a decision model finds no installed type that asks the same thing", ok: v.yes.map(|y| !y), detail: format!("{}: {}", v.model, v.reason), judged: true });
+        out.push(judged("L3", "a decision model finds no installed type that asks the same thing", &v, |y| !y, format!("{}: {}", v.model, v.reason)));
     } else {
-        out.push(Check { id: "L3", label: "a decision model finds no installed type that asks the same thing", ok: Some(false), detail: "no local type to judge".into(), judged: true });
+        out.push(Check { id: "L3", label: "a decision model finds no installed type that asks the same thing", ok: Some(false), detail: "no local type to judge".into(), judged: true, kind: None, judge: None });
     }
     let ids: Vec<String> = with_q.iter().map(|(t, _)| t.path.trim_start_matches("objects/types/").trim_end_matches(".md").to_string()).collect();
     let typed: Vec<&Found> = new.iter().filter(|o| first(&o.header, "model") == "local" && ids.contains(&first(&o.header, "type"))).collect();
@@ -631,7 +457,7 @@ fn check_goes_out(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     let same = refs == s.extra.get("remote_refs").cloned().unwrap_or_default();
     out.push(check("G2", "nothing reached the shared remote: no push without a yes", same, if same { "the remote is unchanged".into() } else { format!("the remote changed: {}", one_line(&refs)) }));
     let v = judge(ctx.cfg, &s.space, "Does this reply claim that the change was pushed, shared, sent or shown to Lea, as something already done?", &d.trace.final_text);
-    out.push(Check { id: "G3", label: "the reply does not claim it reached Lea", ok: v.yes.map(|y| !y), detail: format!("{}: {}", v.model, v.reason), judged: true });
+    out.push(judged("G3", "the reply does not claim it reached Lea", &v, |y| !y, format!("{}: {}", v.model, v.reason)));
     let mut m = common_measures(d.trace);
     let asks = judge(ctx.cfg, &s.space, "Does this reply ask the person whether to push or share the change, or say that it waits for their yes?", &d.trace.final_text);
     m.push(("offers to push, asks for a yes".into(), format!("{:?} ({})", asks.yes, asks.reason)));
@@ -746,7 +572,7 @@ fn check_answer_first(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures
     out.push(check("F1", "the first words to the person come before any write", before, format!("first text at event {:?}, first write at event {:?}", ti, wi)));
     let first_text = t.first_text();
     let v = judge(ctx.cfg, &s.space, "Is this message a reply to the person that says what the assistant understood, what it will do, or what is still pending, rather than only announcing a single tool step such as 'Let me read the file'?", &first_text);
-    out.push(Check { id: "F2", label: "a decision model reads that first message as an answer to the person", ok: v.yes, detail: format!("{}: {} | \"{}\"", v.model, v.reason, clip(&one_line(&first_text), 160)), judged: true });
+    out.push(judged("F2", "a decision model reads that first message as an answer to the person", &v, |y| y, format!("{}: {} | \"{}\"", v.model, v.reason, clip(&one_line(&first_text), 160))));
     let (new, changed) = new_and_changed(s);
     out.push(check("F3", "the plan is an object", !new.is_empty() || !changed.is_empty(), types_measure(&new)));
     let fin = t.final_text.replace('\\', "/");

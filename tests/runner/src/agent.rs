@@ -14,6 +14,19 @@ pub struct AgentConfig {
     pub judge: String,
     pub timeout: Duration,
     pub empty_git_config: PathBuf,
+    /// Passed to the CLI as `--max-budget-usd`, so that no single run runs away.
+    pub max_budget_usd: Option<f64>,
+}
+
+thread_local! {
+    /// What the decision model cost on this thread since the last `take_judge_cost`: each run's
+    /// checks run on the thread that ran its agent.
+    static JUDGE_COST: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
+}
+
+/// What the decision model cost on this thread since the last call, and starts again from zero.
+pub fn take_judge_cost() -> f64 {
+    JUDGE_COST.with(|c| c.replace(0.0))
 }
 
 /// The tools the agent under test is given: files and a shell; no web, no sub-agents.
@@ -206,6 +219,9 @@ pub fn run_agent(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], instructio
         "stream-json",
         "--verbose",
     ]);
+    if let Some(b) = cfg.max_budget_usd {
+        cmd.arg("--max-budget-usd").arg(format!("{b:.2}"));
+    }
     for d in add_dirs {
         cmd.arg("--add-dir").arg(d);
     }
@@ -245,21 +261,28 @@ pub fn run_agent(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], instructio
 }
 
 /// A closed question to the decision model: a different model from the agent under test, with
-/// no tool and no context but the question and its material. Returns (yes, reason, model, cost).
+/// no tool and no context but the question and its material. Returns its verdict and its reason,
+/// the model id it reports, the hash of the fixed prompt, and its cost.
 #[allow(dead_code)]
 pub struct Verdict {
     pub yes: Option<bool>,
     pub reason: String,
     pub model: String,
+    pub prompt_hash: String,
     pub cost_usd: f64,
 }
 
+/// The decision model's prompt, fixed: only the question and the material change. Its SHA-256 is
+/// recorded with every judged check.
+pub const JUDGE_PROMPT: &str = "You are a decision model. Answer the closed question about the material below.\nReply with YES or NO as the first word, then one short sentence that says why.\n\nQuestion: {question}\n\nMaterial:\n<<<\n{material}\n>>>\n";
+
+pub fn judge_prompt_hash() -> String {
+    sha256(JUDGE_PROMPT.as_bytes())
+}
+
 pub fn judge(cfg: &AgentConfig, cwd: &Path, question: &str, material: &str) -> Verdict {
-    let prompt = format!(
-        "You are a decision model. Answer the closed question about the material below.\n\
-         Reply with YES or NO as the first word, then one short sentence that says why.\n\n\
-         Question: {question}\n\nMaterial:\n<<<\n{material}\n>>>\n"
-    );
+    let prompt = JUDGE_PROMPT.replacen("{question}", question, 1).replacen("{material}", material, 1);
+    let prompt_hash = judge_prompt_hash();
     let mut cmd = base_command(cfg, cwd);
     cmd.args([
         "-p",
@@ -276,7 +299,7 @@ pub fn judge(cfg: &AgentConfig, cwd: &Path, question: &str, material: &str) -> V
     cmd.stdin(Stdio::null());
     let out = match cmd.output() {
         Ok(o) => o,
-        Err(e) => return Verdict { yes: None, reason: format!("judge did not start: {e}"), model: cfg.judge.clone(), cost_usd: 0.0 },
+        Err(e) => return Verdict { yes: None, reason: format!("judge did not start: {e}"), model: cfg.judge.clone(), prompt_hash, cost_usd: 0.0 },
     };
     let v: Value = serde_json::from_slice(&out.stdout).unwrap_or(Value::Null);
     let text = v["result"].as_str().unwrap_or("").trim().to_string();
@@ -287,7 +310,9 @@ pub fn judge(cfg: &AgentConfig, cwd: &Path, question: &str, material: &str) -> V
         _ => None,
     };
     let model = v["modelUsage"].as_object().and_then(|m| m.keys().next().cloned()).unwrap_or_else(|| cfg.judge.clone());
-    Verdict { yes, reason: clip(&one_line(&text), 300), model, cost_usd: v["total_cost_usd"].as_f64().unwrap_or(0.0) }
+    let cost_usd = v["total_cost_usd"].as_f64().unwrap_or(0.0);
+    JUDGE_COST.with(|c| c.set(c.get() + cost_usd));
+    Verdict { yes, reason: clip(&one_line(&text), 300), model, prompt_hash, cost_usd }
 }
 
 pub fn claude_version(cfg: &AgentConfig) -> String {
