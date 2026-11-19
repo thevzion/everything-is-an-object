@@ -1,6 +1,6 @@
 # Writing
 
-Convention 0.3 · draft
+Convention 0.4 · draft
 
 How to read the convention, and how its rules are written. This file was called `conventions.md`; it is renamed so that "convention" names only the whole.
 

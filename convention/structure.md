@@ -1,6 +1,6 @@
 # Structure
 
-Convention 0.3 · draft. Keywords in capitals are normative ([writing](writing.md)).
+Convention 0.4 · draft. Keywords in capitals are normative ([writing](writing.md)).
 
 Level 1 of the convention: independent of any domain. Four words, on three sets.
 

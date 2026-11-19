@@ -1,6 +1,6 @@
 # Views
 
-Convention 0.3 · draft. Explanatory, not normative. The default views are proposed.
+Convention 0.4 · draft. Explanatory, not normative. The default views are proposed.
 
 A view is a question asked of objects: read-only, regenerated when its sources change, never edited ([primitives](primitives.md)). What a person uses to act, to send a signal or to say yes, is an app: views, plus signals, changes and yeses. Every write through an app is a change at the source, with its author and its why, as with any adapter.
 

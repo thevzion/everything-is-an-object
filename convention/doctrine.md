@@ -1,6 +1,6 @@
 # Doctrine
 
-Convention 0.3 · draft. Explanatory, not normative.
+Convention 0.4 · draft. Explanatory, not normative.
 
 Level 0 of the convention: the universal mandate of any intelligence in a space. It is short so it gets followed; the detail lives in the rest of the convention. In every `AGENTS.md`, its lines are written by capability, word for word, in sections 3 (Make it explicit), 4 (Answer and propose) and 7 (Keep every change) ([roles](roles.md#agentsmd-the-file-every-unit-reads-first)).
 

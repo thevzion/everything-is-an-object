@@ -1,6 +1,6 @@
 # The trace
 
-Convention 0.3 · draft. Explanatory, not normative.
+Convention 0.4 · draft. Explanatory, not normative.
 
 Context becomes links. Everything here is candidate; [trial 15](../tests/trials/15-trace.md) decides.
 

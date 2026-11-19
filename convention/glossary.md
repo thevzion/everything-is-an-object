@@ -1,6 +1,6 @@
 # Glossary
 
-Convention 0.3 · draft. Explanatory, not normative.
+Convention 0.4 · draft. Explanatory, not normative.
 
 Each word of the convention, and the established term closest to it. The established term helps an implementer; where the two differ, the convention's definition wins.
 

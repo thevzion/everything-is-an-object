@@ -1,6 +1,6 @@
 # Adapters
 
-Convention 0.3 · draft. Explanatory, not normative.
+Convention 0.4 · draft. Explanatory, not normative.
 
 Every tool is an adapter. All of them do the same operations:
 1. read an object by its URI;

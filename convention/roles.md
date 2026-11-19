@@ -1,6 +1,6 @@
 # Roles
 
-Convention 0.3 · draft. Keywords in capitals are normative ([writing](writing.md)). The units, the roles and what every `AGENTS.md` holds are proposed.
+Convention 0.4 · draft. Keywords in capitals are normative ([writing](writing.md)). The units, the roles and what every `AGENTS.md` holds are proposed.
 
 A role is a function, not a job title: it is named by what it turns into what, and by what it answers for. It can be held by a person or by an intelligence. One thing is never a role: wanting. The person wants and says yes.
 

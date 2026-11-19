@@ -1,6 +1,6 @@
 # Truth
 
-Convention 0.3 · draft
+Convention 0.4 · draft
 
 Each place plays one role for each type of object.
 

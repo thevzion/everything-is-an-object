@@ -1,6 +1,6 @@
 # Spaces
 
-Convention 0.3 · draft. Explanatory, not normative.
+Convention 0.4 · draft. Explanatory, not normative.
 
 A space is a source with its own authority: a folder or a page, its `space.md`, its objects and their history. A person's home is a space; so is an organization, and a project that has its own why. Spaces link by URI, propose to each other, and each one decides for itself.
 

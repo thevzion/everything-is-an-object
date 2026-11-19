@@ -1,6 +1,6 @@
 # Primitives
 
-Convention 0.3 · draft. Explanatory, not normative. The list is proposed.
+Convention 0.4 · draft. Explanatory, not normative. The list is proposed.
 
 Eight words make everything else. A word is a primitive when no other word of the list can make
 it; everything else is a composition of them. Each primitive has a visible effect: something you

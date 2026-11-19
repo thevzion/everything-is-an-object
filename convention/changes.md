@@ -1,6 +1,6 @@
 # Changes
 
-Convention 0.3 · draft. Keywords in capitals are normative ([writing](writing.md)).
+Convention 0.4 · draft. Keywords in capitals are normative ([writing](writing.md)).
 
 The third set of the [structure](structure.md): the events. Temporal, append-only. ([decision](https://github.com/thevzion/source/blob/main/objects/decisions/the-commit-is-the-change.md))
 

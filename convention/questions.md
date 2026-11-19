@@ -1,6 +1,6 @@
 # Questions
 
-Convention 0.3 · draft. Explanatory, not normative.
+Convention 0.4 · draft. Explanatory, not normative.
 
 ## Everything is a question
 
