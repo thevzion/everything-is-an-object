@@ -122,6 +122,7 @@ Every run is a `result` object in `runs/<id>/`, and every iteration of the loop 
 The 0.4 template of `AGENTS.md` is derived by an agent from the development trials, then improved by a loop that uses instructions only: the template, the setup and the install prompt. Fixed before the first run, and not changed after.
 
 - **Each iteration**: run the trials; read the failures; propose one general rule; run again the trials it affects and every trial that was passing. The rule is kept only if no passing trial fails after it: a ratchet. One commit per iteration, with its scores.
+- **Rungs in the loop**: an iteration runs the development trials on Haiku, and on Sonnet only those that fail on Haiku. The confirmation batches and the control arms run once, on the final text: the control arm carries no convention, so no iteration changes it. All runs of the evening are batch 4, each marked with its iteration (`loop:`); the held-out pass is batch 5.
 - **No fitting to the suite**: no rule names a trial, a persona or a fictional fact of a fixture; each rule says which trials it serves; the template grows by a fifth at most over the derived candidate. The founder's decisions and the doctrine do not change.
 - **It stops** at the first of: every development trial at 4/5 or better on the cheapest rung that passes; two iterations without progress; ten iterations; the cap; a warning that the usage limit is near.
 - **A trial still failing after three attempts** is marked "needs a runtime?", with its evidence.
