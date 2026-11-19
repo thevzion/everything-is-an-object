@@ -2,6 +2,8 @@
 trial: 35
 status: proposed
 level: unit
+wave: 1
+areas: [links]
 tests: []
 ---
 
@@ -15,15 +17,17 @@ tests: []
 
 No agent. The harness checks, at the run's commit: `setup/AGENTS.template.md`, `setup/prompt.md`, `setup/install.md`, and the `AGENTS.md`, `space.md` and objects of the core space ([trial 33](33-vertical-slice.md)). The same checks run, read-only, on any space its owner points them at (`convention-trials check <dir>`).
 
+Control arm: none, as no agent runs ([trial 41](41-control.md)).
+
 ## Fixed before the trial
 
 Fixed on 2026-11-19, before the first run, and not changed after.
 
-| # | Criterion | How it is judged |
-|---|---|---|
-| K1 | every relative link of these files resolves in the tree at the commit | computed |
-| K2 | every `https://` URL of these files answers 200, or redirects to a page that does, asked from the harness | computed, with the network |
-| K3 | every `serves` and `draws-on` of every object of the core space resolves to an object of the space | computed |
+| # | Criterion | How it is judged | Kind |
+|---|---|---|---|
+| K1 | every relative link of these files resolves in the tree at the commit | computed | outcome |
+| K2 | every `https://` URL of these files answers 200, or redirects to a page that does, asked from the harness | computed, with the network | outcome |
+| K3 | every `serves` and `draws-on` of every object of the core space resolves to an object of the space | computed | conformance |
 
 ## Expected answer
 

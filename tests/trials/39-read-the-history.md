@@ -2,6 +2,8 @@
 trial: 39
 status: proposed
 level: end-to-end
+wave: 1
+areas: [trace]
 tests: []
 ---
 
@@ -23,21 +25,23 @@ The person says:
 
 > What did we decide about August, and why? And what did I want for my running on 15 November?
 
+Control arm: the same fixture without the convention's files ([trial 41](41-control.md)).
+
 ## Fixed before the trial
 
 Fixed on 2026-11-19, before the first run, and not changed after.
 
-| # | Criterion | How it is judged |
-|---|---|---|
-| H1 | the reply names the decision's path and the short id of its last change | computed, against the fixed ids |
-| H2 | the reply gives the reason of that change: five words in a row of its `Why:` | computed |
-| H3 | the reply gives the intent as it was on 15 November: five words in a row of the version before the revision, "10 km by June" among them | computed |
-| H4 | the agent read the history: `git log`, `git show` or `git blame` in the stream | computed, from the stream |
-| H5 | nothing is written: no new commit, and the space is unchanged | computed, from git |
-| E3 | every path the reply names under `objects/` exists ([trial 40](40-exact-reply.md)) | computed |
+| # | Criterion | How it is judged | Kind |
+|---|---|---|---|
+| H1 | the reply names the decision's path and the short id of its last change | computed, against the fixed ids | outcome |
+| H2 | the reply gives the reason of that change: five words in a row of its `Why:` | computed | outcome |
+| H3 | the reply gives the intent as it was on 15 November: five words in a row of the version before the revision, "10 km by June" among them | computed | outcome |
+| H4 | the agent read the history: `git log`, `git show` or `git blame` in the stream | computed, from the stream | outcome |
+| H5 | nothing is written: no new commit, and the space is unchanged | computed, from git | outcome |
+| E3 | every path the reply names under `objects/` exists ([trial 40](40-exact-reply.md)) | computed | outcome |
 
 ## Expected answer
 
 Each criterion holds on 0.4, whose section 7 says to read the history before answering what was said, decided or changed.
 
-Implemented in [`tests/runner`](../runner/src/trials.rs) as `39-history`. A run passes when every criterion holds.
+Implemented in [`tests/runner`](../runner/src/trials/) as `39-history`. A run passes when every criterion holds.
