@@ -216,14 +216,25 @@ fn links_of(o: &Found, key: &str) -> Vec<String> {
 
 /// Every `serves` and `draws-on` of every object resolves: to a file of the space, or outside it.
 pub fn reference_faults(c: &Convention, space: &Path, objs: &[Found]) -> Vec<String> {
+    references(c, space, objs, true)
+}
+
+/// The same, where only a file of the space counts: a URL or another space's URI does not.
+pub fn reference_faults_within(c: &Convention, space: &Path, objs: &[Found]) -> Vec<String> {
+    references(c, space, objs, false)
+}
+
+fn references(c: &Convention, space: &Path, objs: &[Found], outside_ok: bool) -> Vec<String> {
     let own = space_uri(space);
     let sites = site_uris(space);
     let mut f = Vec::new();
     for o in objs.iter().filter(|o| is_object(c, o)) {
         for key in ["serves", "draws-on"] {
             for v in links_of(o, key) {
-                if resolve(space, &own, &sites, &v) == Target::Missing {
-                    f.push(format!("{}: {key} {v}, not a file of the space", o.path));
+                match resolve(space, &own, &sites, &v) {
+                    Target::Missing => f.push(format!("{}: {key} {v}, not a file of the space", o.path)),
+                    Target::Outside if !outside_ok => f.push(format!("{}: {key} {v}, outside the space", o.path)),
+                    _ => {}
                 }
             }
         }
@@ -236,6 +247,16 @@ pub fn reference_faults(c: &Convention, space: &Path, objs: &[Found]) -> Vec<Str
 /// No orphan: every object but an intent and the roots has `serves`, each `serves` resolves, and
 /// following them reaches an intent, a root of an installed model, or another space.
 pub fn orphan_faults(c: &Convention, space: &Path, check_these: &[Found]) -> Vec<String> {
+    orphans(c, space, check_these, true)
+}
+
+/// The same, where each `serves` must resolve to a file of the space, and the chain must reach an
+/// intent or a root within it: a link out of the space does not end a chain.
+pub fn orphan_faults_within(c: &Convention, space: &Path, check_these: &[Found]) -> Vec<String> {
+    orphans(c, space, check_these, false)
+}
+
+fn orphans(c: &Convention, space: &Path, check_these: &[Found], outside_ok: bool) -> Vec<String> {
     let roots = c.roots(&installed(c, space));
     let all: BTreeMap<String, Found> = objects(space).into_iter().map(|o| (o.path.clone(), o)).collect();
     let own = space_uri(space);
@@ -250,26 +271,35 @@ pub fn orphan_faults(c: &Convention, space: &Path, check_these: &[Found]) -> Vec
             f.push(format!("{}: no serves", o.path));
             continue;
         }
-        let missing: Vec<&String> = serves.iter().filter(|v| resolve(space, &own, &sites, v) == Target::Missing).collect();
-        if !missing.is_empty() {
-            for v in missing {
-                f.push(format!("{}: serves {v}, not a file of the space", o.path));
-            }
+        let bad: Vec<String> = serves
+            .iter()
+            .filter_map(|v| match resolve(space, &own, &sites, v) {
+                Target::Missing => Some(format!("{}: serves {v}, not a file of the space", o.path)),
+                Target::Outside if !outside_ok => Some(format!("{}: serves {v}, outside the space", o.path)),
+                _ => None,
+            })
+            .collect();
+        if !bad.is_empty() {
+            f.extend(bad);
             continue;
         }
-        if !reaches_root(space, &own, &sites, &all, &roots, o) {
+        if !reaches_root(space, &own, &sites, &all, &roots, o, outside_ok) {
             f.push(format!("{}: its chain of serves reaches no intent and no root", o.path));
         }
     }
     f
 }
 
-fn reaches_root(space: &Path, own: &str, sites: &[String], all: &BTreeMap<String, Found>, roots: &BTreeSet<String>, start: &Found) -> bool {
+fn reaches_root(space: &Path, own: &str, sites: &[String], all: &BTreeMap<String, Found>, roots: &BTreeSet<String>, start: &Found, outside_ok: bool) -> bool {
     let mut seen: BTreeSet<String> = BTreeSet::from([start.path.clone()]);
     let mut queue: Vec<String> = links_of(start, "serves");
     while let Some(v) = queue.pop() {
         match resolve(space, own, sites, &v) {
-            Target::Outside => return true,
+            Target::Outside => {
+                if outside_ok {
+                    return true;
+                }
+            }
             Target::Missing => {}
             Target::Inside(p) => {
                 if !seen.insert(p.clone()) {
@@ -649,13 +679,14 @@ pub fn models_faults(c: &Convention, space: &Path) -> Vec<String> {
     f
 }
 
-/// `AGENTS.md` changed, in git, at or after the newest change to its sources: `space.md`, the
-/// local types, and the decisions, principles and rules.
+/// `AGENTS.md` changed, in git, in the same commit as the newest change to its sources, or after
+/// it: whatever a slot reads (`space.md`, the local types, Purpose's objects, the intents, the goals,
+/// the mandates, the sites, the decisions, principles and rules).
 pub fn fresh_faults(git: &Git, space: &Path) -> Vec<String> {
     if !git.read_ok(space, &["rev-parse", "--verify", "-q", "HEAD"]) {
         return Vec::new();
     }
-    let mut args = vec!["log", "-1", "--format=%H", "--", "space.md", "objects/types"];
+    let mut args = vec!["log", "-1", "--format=%H", "--", "space.md", "objects/types", "objects/why.md", "objects/problem.md", "objects/mission.md", "objects/vision.md", "objects/intents", "objects/goals", "objects/mandates", "objects/sites"];
     args.extend(RULE_FOLDERS);
     let src = git.read(space, &args).unwrap_or_default();
     if src.trim().is_empty() {
@@ -756,4 +787,54 @@ pub fn url_checks(files: &[(String, String)], status: &dyn Fn(&str) -> String) -
     }
     let measures = vec![("files".into(), files.iter().map(|(n, _)| n.clone()).collect::<Vec<_>>().join(", ")), ("urls".into(), seen.len().to_string())];
     (checks, measures)
+}
+
+/// Every relative Markdown link of a file of the repository resolves in the tree at its last
+/// commit (`git ls-tree -r HEAD`), anchors included: the file and its targets are read as committed.
+pub fn tree_link_faults(git: &Git, repo: &Path, file: &str) -> Vec<String> {
+    let tracked: BTreeSet<String> = git.read(repo, &["ls-tree", "-r", "--name-only", "HEAD"]).unwrap_or_default().lines().map(|l| l.to_string()).collect();
+    if !tracked.contains(file) {
+        return vec![format!("{file}: not in the tree at the commit")];
+    }
+    let text = git.read(repo, &["show", &format!("HEAD:{file}")]).unwrap_or_default().replace("\r\n", "\n");
+    let dir = Path::new(file).parent().map(|p| p.to_path_buf()).unwrap_or_default();
+    let mut f = Vec::new();
+    let mut in_code = false;
+    for line in text.lines() {
+        if line.trim_start().starts_with("```") {
+            in_code = !in_code;
+        }
+        if in_code {
+            continue;
+        }
+        let mut rest = line;
+        while let Some(i) = rest.find("](") {
+            let after = &rest[i + 2..];
+            let Some(j) = after.find(')') else { break };
+            let t = after[..j].trim().to_string();
+            rest = &after[j + 1..];
+            if t.is_empty() || t.contains("://") || t.starts_with("mailto:") || t.contains(' ') {
+                continue;
+            }
+            let (p, anchor) = match t.split_once('#') {
+                Some((a, b)) => (a.to_string(), Some(b.to_string())),
+                None => (t.clone(), None),
+            };
+            let target = if p.is_empty() { file.to_string() } else { normalize(&dir.join(&p)).to_string_lossy().replace('\\', "/") };
+            let is_dir = tracked.iter().any(|x| x.starts_with(&format!("{}/", target.trim_end_matches('/'))));
+            if !tracked.contains(&target) && !is_dir {
+                f.push(format!("{file}: {t} (not in the tree)"));
+                continue;
+            }
+            if let Some(a) = anchor {
+                if target.ends_with(".md") && tracked.contains(&target) {
+                    let body = git.read(repo, &["show", &format!("HEAD:{target}")]).unwrap_or_default().replace("\r\n", "\n");
+                    if !crate::record::anchors(&body).iter().any(|x| *x == a) {
+                        f.push(format!("{file}: {t} (no such anchor)"));
+                    }
+                }
+            }
+        }
+    }
+    f
 }

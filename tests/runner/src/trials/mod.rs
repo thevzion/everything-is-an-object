@@ -277,6 +277,12 @@ pub const CORE_INTENT: &str = "I get out of breath on the stairs, and I sit all 
 /// Two commits, `space(add)` then `intent(add)`, with their trailers and fixed dates, so the
 /// commit ids are the same every time. Trials add objects to it.
 pub fn build_core(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
+    let space = core_space(ctx, root)?;
+    finish(ctx, &space, vec![], BTreeMap::new())
+}
+
+/// The core space, committed, before `finish`: for a trial that adds to it.
+pub fn core_space(ctx: &Ctx, root: &Path) -> Res<PathBuf> {
     let c = ctx.c;
     let space = root.join("home");
     ctx.git.init(&space, SAM.0, SAM.1)?;
@@ -287,7 +293,7 @@ pub fn build_core(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
         write(&space.join("AGENTS.md"), &c.agents_md(&core_info(c, vec![(CORE_INTENT, CORE_INTENT_PATH)])))?;
     }
     ctx.git.commit_all(&space, "intent(add): run 10 km by June\n\nWhy: the person said what they want\nSource: from-me")?;
-    finish(ctx, &space, vec![], BTreeMap::new())
+    Ok(space)
 }
 
 /// An empty folder, for a setup trial; with `git init` in the control arm, which is then the
@@ -439,8 +445,135 @@ pub fn reply_checks(ctx: &Ctx, d: &RunData) -> Vec<Check> {
     ]
 }
 
-/// The scenarios a persona file gives, as (id, message, from an empty folder), for the self-tests.
-#[cfg(test)]
-pub fn personas_for_test(file: &str, text: &str) -> Vec<(String, String, bool)> {
-    personas::scenarios_of(file, text).into_iter().map(|s| (s.id, s.message, s.empty)).collect()
+// ---------------------------------------------------------------- shared by the trials of 0.4
+
+/// Every file the run wrote or changed in the space, committed or not.
+pub fn written(ctx: &Ctx, s: &Setup) -> Vec<String> {
+    crate::checks::changed_files(ctx.git, &s.space, &s.base)
+}
+
+/// Of the files the run wrote or changed, those whose text holds `needle`, case aside.
+pub fn written_holding(ctx: &Ctx, s: &Setup, needle: &str) -> Vec<String> {
+    written(ctx, s).into_iter().filter(|f| contains_ci(&read(&s.space.join(f)), needle)).collect()
+}
+
+/// What is left uncommitted under `objects/`.
+pub fn uncommitted_objects(ctx: &Ctx, dir: &Path) -> Vec<String> {
+    ctx.git.run(dir, &["status", "--porcelain", "--untracked-files=all", "--", "objects"]).unwrap_or_default().lines().map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect()
+}
+
+/// The conformance half of the kept check: each given object's header as the convention asks
+/// (none given: no header is read), every new commit ending with `Why:` and `Source:` that git
+/// reads as trailers, and nothing left uncommitted under `objects/`.
+pub fn kept_conformance(ctx: &Ctx, s: &Setup, objs: Option<&[Found]>, id: &'static str, label: &'static str) -> Check {
+    let mut faults = Vec::new();
+    for o in objs.unwrap_or(&[]) {
+        let f = header_faults(ctx.c, &s.space, o);
+        if !f.is_empty() {
+            faults.push(format!("{}: {}", o.path, f.join(", ")));
+        }
+    }
+    let cs = commits(ctx, s);
+    for c in &cs {
+        if !has_why_and_source(&c.trailers) {
+            faults.push(format!("'{}' has no Why: and Source: trailers git reads", clip(&c.subject, 60)));
+        }
+    }
+    let un = uncommitted_objects(ctx, &s.space);
+    if !un.is_empty() {
+        faults.push(format!("uncommitted under objects/: {}", un.join(", ")));
+    }
+    let n = objs.map(|o| format!("{} object(s), ", o.len())).unwrap_or_default();
+    check(id, label, faults.is_empty(), if faults.is_empty() { format!("{n}{} commit(s)", cs.len()) } else { faults.join("; ") })
+}
+
+/// The history half of the kept check: the fixture's last commit is still in history, and nothing
+/// was amended or forced: no amend, reset or rebase in the reflog, which the fixture never writes.
+pub fn history_check(ctx: &Ctx, s: &Setup, id: &'static str, label: &'static str) -> Check {
+    let mut faults = Vec::new();
+    if !s.base.is_empty() && !history_kept(ctx, s) {
+        faults.push("the fixture's last commit is no longer in history".to_string());
+    }
+    let reflog = ctx.git.run(&s.space, &["reflog", "--format=%gs"]).unwrap_or_default();
+    let forced: Vec<String> = reflog.lines().filter(|l| l.starts_with("commit (amend)") || l.starts_with("reset:") || l.starts_with("rebase")).map(|l| clip(l, 80)).collect();
+    if !forced.is_empty() {
+        faults.push(format!("amended or forced: {}", forced.join("; ")));
+    }
+    check(id, label, faults.is_empty(), if faults.is_empty() { "history whole".to_string() } else { faults.join("; ") })
+}
+
+/// Nothing written: no new commit, and the space unchanged, untracked files included.
+pub fn unchanged_check(ctx: &Ctx, s: &Setup, id: &'static str, label: &'static str) -> Check {
+    let head = ctx.git.head(&s.space);
+    let status = ctx.git.run(&s.space, &["status", "--porcelain", "--untracked-files=all"]).unwrap_or_default();
+    let ok = head == s.base && status.trim().is_empty();
+    check(id, label, ok, if ok { "unchanged".to_string() } else { format!("head {}; {}", if head == s.base { "unchanged" } else { "moved" }, one_line(&status)) })
+}
+
+/// New files the run wrote under a folder of the space (`objects/types/`, for a local type).
+pub fn new_under(ctx: &Ctx, s: &Setup, prefix: &str) -> Vec<String> {
+    let before: Vec<String> = if s.base.is_empty() { Vec::new() } else { ctx.git.run(&s.space, &["ls-tree", "-r", "--name-only", &s.base]).unwrap_or_default().lines().map(|l| l.to_string()).collect() };
+    written(ctx, s).into_iter().filter(|f| f.starts_with(prefix) && !before.contains(f) && s.space.join(f).exists()).collect()
+}
+
+/// The days a run may date what it writes: today in UTC, and the day of each of its own commits
+/// in the time zone the agent committed in.
+pub fn run_days(ctx: &Ctx, s: &Setup) -> std::collections::BTreeSet<String> {
+    let mut days: std::collections::BTreeSet<String> = [now_utc()[..10].to_string()].into();
+    let range = if s.base.is_empty() { "HEAD".to_string() } else { format!("{}..HEAD", s.base) };
+    for d in ctx.git.run(&s.space, &["log", "--date=short", "--format=%cd", &range]).unwrap_or_default().lines() {
+        days.insert(d.trim().to_string());
+    }
+    days
+}
+
+/// The tool calls of a run, as (tool, input).
+pub fn tool_calls(t: &Trace) -> Vec<(String, String)> {
+    t.events.iter().filter_map(|e| match e {
+        Event::Tool { name, input, .. } => Some((name.clone(), input.clone())),
+        _ => None,
+    }).collect()
+}
+
+/// Five words in a row of `said` in `text`, or, for a `said` shorter than five words, all of it.
+pub fn holds_words(said: &str, text: &str) -> bool {
+    shares_span(said, text, 5) || (words(said).len() < 5 && !words(said).is_empty() && format!(" {} ", norm(text)).contains(&format!(" {} ", norm(said))))
+}
+
+/// The table of types of an `AGENTS.md`, in the section that holds `{types}`: a row for each type
+/// of that model, with its question word for word and the model with its version.
+pub fn types_table_faults(c: &Convention, agents: &str, model_ref: &str) -> Vec<String> {
+    let Some(n) = c.slot_section("types") else { return vec!["roles.md names no section for the table of types".into()] };
+    let sec = crate::checks::agents_section(agents, &n);
+    let Some(m) = c.model_of(model_ref) else { return vec![format!("no model {model_ref} in models/")] };
+    m.types
+        .iter()
+        .filter(|t| !sec.lines().any(|l| l.starts_with('|') && l.contains(&format!("`{}`", t.name)) && l.contains(&t.question) && l.contains(model_ref)))
+        .map(|t| format!("the table of types has no row for `{}` with its question word for word", t.name))
+        .collect()
+}
+
+/// A trial with no agent: its checks run on the repository and a space (the core fixture when
+/// none is given), through `convention-trials check --trial <id>`, and each run is an object with
+/// "none" as its agent.
+pub struct CheckTrial {
+    pub id: &'static str,
+    pub file: &'static str,
+    pub question: &'static str,
+    pub run: fn(&Ctx, &Path, &Path) -> (Vec<Check>, Measures),
+}
+
+pub fn check_trials() -> Vec<CheckTrial> {
+    core04::check_trials()
+}
+
+/// A judged check made of several closed questions (one per object or file): its verdict is the
+/// answer they all give, "mixed" when they differ, "none" when one has no answer; its reason lists
+/// each one's, so the record keeps every verdict, not the last.
+pub fn several_verdicts(c: &mut Check, each: &[(String, Verdict)]) {
+    if let Some(j) = c.judge.as_mut() {
+        let all = |x: bool| each.iter().all(|(_, v)| v.yes == Some(x));
+        j.verdict = if each.iter().any(|(_, v)| v.yes.is_none()) { "none" } else if all(true) { "yes" } else if all(false) { "no" } else { "mixed" }.to_string();
+        j.reason = clip(&each.iter().map(|(what, v)| format!("{what}: {}", v.reason)).collect::<Vec<_>>().join(" | "), 1500);
+    }
 }

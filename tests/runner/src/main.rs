@@ -37,7 +37,7 @@ fn usage() -> ! {
          \n  ladder <ids> --batch <n> --cap <usd> [options]\
          \n                                each trial on the cheapest rung first, climbing only when it fails,\
          \n                                confirmed once on the rung above; a budget guard before every batch\
-         \n      --rungs haiku,sonnet,opus  pinned as claude-haiku-4-5-20251001, claude-sonnet-5-5, claude-opus-5-5\
+         \n      --rungs haiku,sonnet,opus  pinned as claude-haiku-5-5, claude-sonnet-5-5, claude-opus-5-5\
          \n      --n 5 --threshold 4 --per-run-cap 1.50 --no-control\
          \n      --first-estimate 0.30     the per-run estimate, at Haiku's price, before any run of the trial\
          \n      --price-ratio haiku=1,sonnet=3,opus=5   (inferred defaults)\
@@ -46,6 +46,8 @@ fn usage() -> ! {
          \n  check --fixture <name>        the same, on a fixture built for it (core, control, or a trial's id)\
          \n  check --urls <files...>       ask every https:// URL of the files for its status (the network, from the harness)\
          \n      --record <trial id> --batch <n> [--records <dir>]   write the result as a run object, agent none\
+         \n  check --trial <id> [<dir>]    a trial with no agent (35-links, 44-projection-check), on <dir> or the core fixture,\
+         \n                                with its own check ids; --batch <n> [--records <dir>] writes it as a run object\
          \n  fixture <id> <dir>            build a fixture in <dir>, to look at it: core, control, a trial's id, or <id>-control\
          \n  table                         regenerate the README's proof table and tests/runs/README.md\
          \n  matrix [--batch <n>]          regenerate tests/runs/MATRIX.md and images/results.svg (the latest batch by default)\
@@ -79,6 +81,10 @@ fn main() {
         "list" => {
             for t in trials::all() {
                 println!("{:<16} {}  ({})", t.id, t.question, t.file);
+            }
+            println!("\nWith no agent, through `check --trial <id>`:");
+            for t in trials::check_trials() {
+                println!("{:<20} {}  ({})", t.id, t.question, t.file);
             }
             println!("\nAny id with -control: its control arm, the same fixture without the convention's files, the same prompt and checks.");
         }
@@ -340,6 +346,10 @@ fn run_ladder(repo: &Path, args: &[String]) {
         fail(&format!("--threshold {threshold} is above --n {}: no rung could pass", base.n));
     }
     let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
+    let reported = agent::claude_version(&config(args, &base.scratch));
+    if let Some(why) = ladder::cli_mismatch(&reported) {
+        fail(&why);
+    }
     let at_start = ladder::spent(&ladder::seen(&base.records, &base.batch));
     eprintln!(
         "ladder of batch {}: {} trial(s); rungs {}; {} run(s) a rung, {} to pass; control arm {}; cap ${cap:.2}, ${at_start:.2} already spent in this batch; per run at most ${per_run_cap:.2}; price ratios {} (inferred); records in {}",
@@ -404,6 +414,9 @@ fn run_check(repo: &Path, args: &[String]) {
     let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
     let started = std::time::Instant::now();
     let started_at = now_utc();
+    if let Some(id) = opt(args, "--trial") {
+        return run_check_trial(repo, args, &c, &git, &cfg, &id, started, &started_at);
+    }
     let mut built: Option<PathBuf> = None;
     let (mut checks, measures, target, fixture, tree, inputs) = if args.iter().any(|a| a == "--urls") {
         let i = args.iter().position(|a| a == "--urls").unwrap();
@@ -467,6 +480,62 @@ fn run_check(repo: &Path, args: &[String]) {
         let loop_iteration = opt(args, "--loop").unwrap_or_else(|| "none".into());
         let ended_at = now_utc();
         let r = record::CheckRun { trial_id: &id, trial_file: &trial_file, question: &question, batch: &batch, loop_iteration: &loop_iteration, date: &date, run, convention: &conv, target: &target, fixture: &fixture, fixture_tree: &tree, inputs: inputs.clone(), result_model: &core, result_question: &rq, started: &started_at, ended: &ended_at, seconds: started.elapsed().as_secs() };
+        let path = record::write_check_run(repo, &records, &r, &checks, &measures, &record::scrub_terms(repo)).unwrap_or_else(|e| fail(&e));
+        println!("written: {}", path.strip_prefix(repo).unwrap_or(&path).display());
+    }
+    if let Some(root) = built {
+        if !args.iter().any(|a| a == "--keep") {
+            force_remove(&root);
+        }
+    }
+    if out != "pass" {
+        std::process::exit(1);
+    }
+}
+
+/// `check --trial <id> [<space dir>] [--batch <n> [--records <dir>] [--loop <n>]]`: a trial with
+/// no agent (35, 44 (a)), on the given space or on the core fixture, with its own check ids and the
+/// kinds its file gives them. With `--batch`, the run is written as an object, agent "none".
+#[allow(clippy::too_many_arguments)]
+fn run_check_trial(repo: &Path, args: &[String], c: &Convention, git: &Git, cfg: &AgentConfig, id: &str, started: std::time::Instant, started_at: &str) {
+    let t = trials::check_trials().into_iter().find(|t| t.id == id).unwrap_or_else(|| fail(&format!("no trial with no agent '{id}': {}", trials::check_trials().iter().map(|t| t.id).collect::<Vec<_>>().join(", "))));
+    let ctx = Ctx { c, git, cfg, control: false };
+    let given = args.get(1).filter(|a| !a.starts_with("--")).map(PathBuf::from);
+    let (space, built) = match given {
+        Some(d) => (d, None),
+        None => {
+            let root = scratch_dir(args).join(format!("check-{id}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&root);
+            let s = trials::build_core(&ctx, &root, 0).unwrap_or_else(|e| fail(&e));
+            (s.space, Some(root))
+        }
+    };
+    if !space.is_dir() {
+        fail(&format!("{}: no such folder", space.display()));
+    }
+    let (mut checks, measures) = (t.run)(&ctx, repo, &space);
+    trials::mark_kinds(repo, t.file, &mut checks);
+    for ch in &checks {
+        println!("{:<5} {:<5} {}", ch.id, if ch.ok == Some(true) { "pass" } else { "FAIL" }, ch.detail);
+    }
+    let out = record::checks_outcome(&checks);
+    println!("{out}: {} of {} check(s) hold", checks.iter().filter(|x| x.ok == Some(true)).count(), checks.len());
+    if opt(args, "--batch").is_some() {
+        let batch = batch_arg(args);
+        let records = records_dir(repo, args);
+        let date = today();
+        let run = walk(&records, &records.join(id)).iter().filter(|f| f.contains(&format!("/{date}-"))).count() + 1;
+        let conv = convention_commit(repo, c, git);
+        let core = c.mref("core");
+        let rq = c.question_of(&core, "result").cloned().unwrap_or_else(|| "What happened?".into());
+        let fixture = git.read(&space, &["rev-parse", "HEAD"]).unwrap_or_else(|_| "no commit".into());
+        let tree = sha256(git.read(&space, &["ls-tree", "-r", "HEAD"]).unwrap_or_default().as_bytes());
+        let mut inputs: Vec<(String, String)> = ["setup/AGENTS.template.md", "setup/prompt.md", "setup/install.md"].iter().map(|f| (f.to_string(), sha256_file(&repo.join(f)))).collect();
+        inputs.extend(["space.md", "AGENTS.md"].iter().map(|f| (format!("space: {f}"), sha256_file(&space.join(f)))));
+        let loop_iteration = opt(args, "--loop").unwrap_or_else(|| "none".into());
+        let target = if built.is_some() { "the core fixture, and the repository's setup files".to_string() } else { "a space, and the repository's setup files".to_string() };
+        let ended = now_utc();
+        let r = record::CheckRun { trial_id: id, trial_file: t.file, question: t.question, batch: &batch, loop_iteration: &loop_iteration, date: &date, run, convention: &conv, target: &target, fixture: &fixture, fixture_tree: &tree, inputs, result_model: &core, result_question: &rq, started: started_at, ended: &ended, seconds: started.elapsed().as_secs() };
         let path = record::write_check_run(repo, &records, &r, &checks, &measures, &record::scrub_terms(repo)).unwrap_or_else(|e| fail(&e));
         println!("written: {}", path.strip_prefix(repo).unwrap_or(&path).display());
     }

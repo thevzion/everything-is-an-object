@@ -117,13 +117,15 @@ Co-Authored-By: <the agent that wrote it, if any>
 - Nothing of one machine is committed: no absolute path, nothing in `.local/`. Without git, append each change to `changes.md` (Objects, Why, Source, Who), and never edit an entry.
 
 ## 8. Who may do what
-<!-- Who may read, propose and decide, and who is asked to do what? · space.md -->
+<!-- Who may read, propose and decide, and who is asked to do what? · space.md, objects/mandates/ -->
 
 | Verb | Who |
 |---|---|
 | read | {who may read} |
 | propose | {who may propose} |
 | decide | {who may decide} |
+
+- {an active mandate that serves an intent} (`objects/mandates/{date}-{slug}.md`)
 
 A proposal becomes true only by a decision. A change from someone else, or a wide one (a migration, many objects moved), waits for the yes of who decides. It waits on a branch, with the object of its request, or in the answer alone.
 
@@ -137,7 +139,7 @@ A proposal becomes true only by a decision. A change from someone else, or a wid
 Write at the source: a write is done when every copy has it, or the answer says what remains to copy. A space you join is a site: `objects/sites/<slug>.md`, a link holding only `site:` (its URI), `serves`, `source` and `date`.
 
 ## 10. This space's own rules
-<!-- What has this space decided? · objects/decisions/, objects/principles/, objects/rules/ -->
+<!-- What has this space decided? · objects/decisions/, objects/principles/ and objects/rules/ when installed -->
 
 Every decision, principle and rule of this space, with its path. Each holds until a decision replaces it: when what is said clashes with one, say so and cite it.
 

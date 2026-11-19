@@ -91,6 +91,16 @@ impl Git {
         self.run(dir, &["rev-parse", "HEAD"])
     }
 
+    /// Commits everything at a given day (09:00 UTC), so a fixture with a dated history has the
+    /// same commit ids every time.
+    pub fn commit_at(&self, dir: &Path, message: &str, day: &str) -> Res<String> {
+        self.run(dir, &["add", "-A"])?;
+        let when = format!("{day}T09:00:00+00:00");
+        let env = [("GIT_AUTHOR_DATE", when.as_str()), ("GIT_COMMITTER_DATE", when.as_str())];
+        self.run_env(dir, &["commit", "-q", "--no-verify", "--allow-empty", "-m", message], &env)?;
+        self.run(dir, &["rev-parse", "HEAD"])
+    }
+
     pub fn head(&self, dir: &Path) -> String {
         self.run(dir, &["rev-parse", "HEAD"]).unwrap_or_default()
     }

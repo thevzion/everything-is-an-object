@@ -23,26 +23,192 @@ pub struct RunLine {
     pub outcome: String,
     pub outcome_checks: String,
     pub cost: f64,
+    /// The trial file the run serves.
+    pub serves: String,
+    /// Each check of the run, with its result and its kind, from its `checks:` and `kinds:` lines.
+    pub checks: Vec<(String, String, String)>,
 }
 
-/// What a trial file or a persona file says about its row.
-#[derive(Debug, Clone, Default)]
+/// What a trial file or a persona file says about one of its runner ids. The held-out list stays
+/// secret until the final run, so nothing here reads it: a trial with no run says "not run".
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct RowInfo {
-    pub area: String,
+    pub id: String,
+    pub file: String,
+    /// The `areas:` of the file, or of the id's form or scenario when they are given by key.
+    pub areas: Vec<String>,
+    /// "1", "2", or empty when the file does not say.
     pub wave: String,
-    pub held_out: bool,
     /// The persona's slug, for a scenario of `tests/personas/`.
     pub persona: Option<String>,
 }
 
+/// An inline map of a header, `{a: 1, b: [x, y]}`, as key to values.
+fn inline_map(v: &str) -> Option<BTreeMap<String, Vec<String>>> {
+    let inner = v.trim().strip_prefix('{')?.strip_suffix('}')?;
+    let mut parts = Vec::new();
+    let (mut depth, mut cur) = (0, String::new());
+    for ch in inner.chars() {
+        match ch {
+            '[' => depth += 1,
+            ']' => depth -= 1,
+            ',' if depth == 0 => {
+                parts.push(std::mem::take(&mut cur));
+                continue;
+            }
+            _ => {}
+        }
+        cur.push(ch);
+    }
+    parts.push(cur);
+    let mut m = BTreeMap::new();
+    for p in parts {
+        let Some((k, val)) = p.split_once(':') else { continue };
+        let val = val.trim();
+        let vals = match val.strip_prefix('[').and_then(|x| x.strip_suffix(']')) {
+            Some(list) => list.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect(),
+            None => vec![val.to_string()],
+        };
+        m.insert(k.trim().to_string(), vals);
+    }
+    Some(m)
+}
+
+/// A header value read for one key: a plain value or list holds for every key; a map gives the
+/// key's own.
+fn keyed(h: &BTreeMap<String, Vec<String>>, field: &str, key: &str) -> Vec<String> {
+    let v = h.get(field).cloned().unwrap_or_default();
+    match v.first().and_then(|x| inline_map(x)) {
+        Some(m) => m.get(key).cloned().unwrap_or_default(),
+        None => v,
+    }
+}
+
+fn is_runner_id(s: &str) -> bool {
+    let ok_chars = s.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+    let numbered = s.chars().next().map_or(false, |c| c.is_ascii_digit()) && s.contains('-');
+    ok_chars && (numbered || s.starts_with("p-")) && !s.ends_with("-control") && !s.ends_with('-')
+}
+
+fn ticked(text: &str) -> Vec<String> {
+    text.split('`').skip(1).step_by(2).map(|s| s.trim().to_string()).filter(|s| is_runner_id(s)).collect()
+}
+
+/// Every runner id a trial or persona file names, with its areas and wave: the persona header's
+/// `scenarios:`, the Runner id column of a table of forms (with its Form and Wave columns), and the
+/// lines that say "Runner id" or "Implemented in". A control arm is not a row: it is a column.
+pub fn ids_of(file: &str, text: &str) -> Vec<RowInfo> {
+    let (h, body) = parse_header(text).unwrap_or_default();
+    let persona = file.strip_prefix("tests/personas/").map(|f| Some(first(&h, "persona")).filter(|p| !p.is_empty()).unwrap_or_else(|| f.trim_end_matches(".md").to_string()));
+    let mut found: Vec<(String, String, String)> = Vec::new();
+    let push = |id: String, key: String, wave: String, found: &mut Vec<(String, String, String)>| {
+        if !found.iter().any(|(i, _, _)| *i == id) {
+            found.push((id, key, wave));
+        }
+    };
+    for id in h.get("scenarios").cloned().unwrap_or_default() {
+        if is_runner_id(&id) {
+            let key = id.rsplit('-').next().unwrap_or("").to_string();
+            push(id, key, String::new(), &mut found);
+        }
+    }
+    let mut cols: Option<(usize, Option<usize>, Option<usize>)> = None;
+    for line in body.lines() {
+        let t = line.trim();
+        if t.starts_with('|') {
+            let cells: Vec<String> = t.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect();
+            match cols {
+                None => {
+                    let lower: Vec<String> = cells.iter().map(|c| c.to_lowercase()).collect();
+                    if let Some(r) = lower.iter().position(|c| c.starts_with("runner id")) {
+                        cols = Some((r, lower.iter().position(|c| c == "form"), lower.iter().position(|c| c == "wave")));
+                    }
+                }
+                Some((r, f, w)) => {
+                    let key = f.and_then(|i| cells.get(i)).and_then(|c| c.split_once('(').and_then(|(_, x)| x.split_once(')')).map(|(k, _)| k.to_string())).unwrap_or_default();
+                    let wave = w.and_then(|i| cells.get(i)).and_then(|c| c.chars().find(|ch| ch.is_ascii_digit())).map(|d| d.to_string()).unwrap_or_default();
+                    for id in ticked(cells.get(r).map(|s| s.as_str()).unwrap_or("")) {
+                        push(id, key.clone(), wave.clone(), &mut found);
+                    }
+                }
+            }
+            continue;
+        }
+        cols = None;
+        if t.starts_with("Runner id") || t.contains("Implemented in") {
+            for id in ticked(t) {
+                push(id, String::new(), String::new(), &mut found);
+            }
+        }
+    }
+    found
+        .into_iter()
+        .map(|(id, key, wave)| {
+            let wave = if !wave.is_empty() { wave } else { keyed(&h, "wave", &key).first().cloned().unwrap_or_default() };
+            RowInfo { id, file: file.to_string(), areas: keyed(&h, "areas", &key), wave, persona: persona.clone() }
+        })
+        .collect()
+}
+
+/// The whole scope: every runner id of every trial and persona file, in the order of the files.
+pub fn scope(repo: &Path) -> Vec<RowInfo> {
+    let read_dir = |dir: &str| -> Vec<RowInfo> { walk(repo, &repo.join(dir)).into_iter().filter(|f| f.ends_with(".md") && !f.ends_with("README.md")).flat_map(|f| ids_of(&f, &read(&repo.join(&f)))).collect() };
+    // A persona's scenario belongs to its persona file, even when a trial names it too.
+    let personas = read_dir("tests/personas");
+    let mut out: Vec<RowInfo> = Vec::new();
+    for r in read_dir("tests/trials").into_iter().chain(personas.iter().cloned()) {
+        let owner_is_persona = personas.iter().any(|p| p.id == r.id);
+        if out.iter().any(|x| x.id == r.id) || (owner_is_persona && r.persona.is_none()) {
+            continue;
+        }
+        out.push(r);
+    }
+    out
+}
+
+/// What a registry trial's file says, for an id the files do not list.
 pub fn row_info(repo: &Path, t: &Trial) -> RowInfo {
     let (h, _) = parse_header(&read(&repo.join(t.file))).unwrap_or_default();
-    let persona = t.file.strip_prefix("tests/personas/").map(|f| {
-        let p = first(&h, "persona");
-        if p.is_empty() { f.trim_end_matches(".md").to_string() } else { p }
-    });
-    let held = first(&h, "held-out").to_lowercase();
-    RowInfo { area: first(&h, "area"), wave: first(&h, "wave"), held_out: held == "yes" || held == "true", persona }
+    let persona = t.file.strip_prefix("tests/personas/").map(|f| Some(first(&h, "persona")).filter(|p| !p.is_empty()).unwrap_or_else(|| f.trim_end_matches(".md").to_string()));
+    RowInfo { id: t.id.to_string(), file: t.file.to_string(), areas: keyed(&h, "areas", ""), wave: keyed(&h, "wave", "").first().cloned().unwrap_or_default(), persona }
+}
+
+/// The checks of a run object: (id, result, kind), from `checks: V1 pass, …` and `kinds: V1 outcome, …`.
+fn checks_of(h: &BTreeMap<String, Vec<String>>) -> Vec<(String, String, String)> {
+    let pairs = |k: &str| -> Vec<(String, String)> { first(h, k).split(", ").filter_map(|x| x.split_once(' ').map(|(a, b)| (a.to_string(), b.to_string()))).collect() };
+    let kinds = pairs("kinds");
+    pairs("checks").into_iter().map(|(id, res)| {
+        let kind = kinds.iter().find(|(k, _)| *k == id).map(|(_, v)| v.clone()).unwrap_or_else(|| "unmarked".into());
+        (id, res, kind)
+    }).collect()
+}
+
+/// Trial 41's Z2 for each outcome check alone: on each rung where both arms ran, the share of
+/// runs that pass that check with the convention, less the share in the control.
+fn effect_by_check(id: &str, conv: &[&RunLine], ctrl: &[&RunLine]) -> Vec<String> {
+    let mut out = Vec::new();
+    for f in FAMILIES {
+        let c: Vec<&&RunLine> = conv.iter().filter(|r| r.family == f && (r.outcome == "pass" || r.outcome == "fail")).collect();
+        let k: Vec<&&RunLine> = ctrl.iter().filter(|r| r.family == f && (r.outcome == "pass" || r.outcome == "fail")).collect();
+        if c.is_empty() || k.is_empty() {
+            continue;
+        }
+        let mut ids: Vec<String> = Vec::new();
+        for r in c.iter().chain(k.iter()) {
+            for (cid, _, kind) in &r.checks {
+                if kind == "outcome" && !ids.contains(cid) {
+                    ids.push(cid.clone());
+                }
+            }
+        }
+        for cid in ids {
+            let pass = |rs: &[&&RunLine]| rs.iter().filter(|r| r.checks.iter().any(|(i, res, _)| *i == cid && res == "pass")).count();
+            let (a, b) = (pass(&c), pass(&k));
+            let e = effect((a, c.len()), (b, k.len())).map(points).unwrap_or_default();
+            out.push(format!("| [{id}]({id}/) | {} | {cid} | {} | {} | {e} |", capitalize(f), count_ci(a, c.len()), count_ci(b, k.len())));
+        }
+    }
+    out
 }
 
 /// Every run object of `tests/runs/`, but those marked as not counted.
@@ -61,7 +227,7 @@ pub fn load(repo: &Path) -> Vec<RunLine> {
         let agent = first(&h, "agent");
         let family = FAMILIES.iter().find(|f| if rung.is_empty() { agent.contains(**f) } else { rung.contains(**f) }).map(|f| f.to_string()).unwrap_or_else(|| if rung.is_empty() { agent.clone() } else { rung.clone() });
         let num = |k: &str| first(&h, k).parse::<f64>().unwrap_or(0.0);
-        out.push(RunLine { trial: first(&h, "trial"), batch: first(&h, "batch"), family, outcome: first(&h, "outcome"), outcome_checks: first(&h, "outcome-checks"), cost: num("cost-usd") + num("judge-cost-usd") });
+        out.push(RunLine { trial: first(&h, "trial"), batch: first(&h, "batch"), family, outcome: first(&h, "outcome"), outcome_checks: first(&h, "outcome-checks"), cost: num("cost-usd") + num("judge-cost-usd"), serves: first(&h, "serves"), checks: checks_of(&h) });
     }
     out
 }
@@ -90,15 +256,10 @@ fn points(e: i64) -> String {
     if e > 0 { format!("+{e} pts") } else { format!("{e} pts") }
 }
 
-/// What a cell says when nothing ran: held out, wave 2, or not run.
+/// What a cell says when nothing ran: wave 2 when its file says so, else not run. The held-out
+/// list is secret until the final run: a held-out trial with no run says not run too.
 fn empty(info: &RowInfo) -> String {
-    if info.held_out {
-        "held out".into()
-    } else if info.wave.trim() == "2" {
-        "wave 2".into()
-    } else {
-        "not run".into()
-    }
+    if info.wave.trim() == "2" { "wave 2".into() } else { "not run".into() }
 }
 
 fn not_set(s: &str) -> String {
@@ -181,7 +342,7 @@ pub fn matrix(repo: &Path, trials: &[Trial], batch: Option<&str>) -> Res<(String
     let of = |id: &str| -> Vec<&RunLine> { runs.iter().copied().filter(|r| r.trial == id).collect() };
     let mut md = String::from("# Matrix\n\n");
     md.push_str(&format!(
-        "A view of the run objects of this folder, generated by `convention-trials matrix`; never edited by hand. Batch {}. Each count is the runs that passed over the runs that finished, with its 95% Wilson interval; errors are said apart, and every count links to the folder of the run objects it is read from. The convention arm passes when every check of the trial holds; the control arm (the same fixture without the convention's files) and the effect read the **outcome** checks only, as each trial file marks them; conformance checks fail in the control by construction. The effect is the convention arm's rate on outcome checks less the control's, in points. A rung passes at {THRESHOLD} of 5. \"Held out\" and \"wave 2\" are what the trial's file says, for a trial with no run.\n\n",
+        "A view of the run objects of this folder, generated by `convention-trials matrix`; never edited by hand. Batch {}. Each count is the runs that passed over the runs that finished, with its 95% Wilson interval; errors are said apart, and every count links to the folder of the run objects it is read from. The convention arm passes when every check of the trial holds; the control arm (the same fixture without the convention's files) and the effect read the **outcome** checks only, as each trial file marks them; conformance checks fail in the control by construction. The effect is the convention arm's rate on outcome checks less the control's, in points. A rung passes at {THRESHOLD} of 5. Every runner id of every trial and persona file is a row, run or not; an id with no run links to its file and says \"wave 2\" when its file says so, else \"not run\" (the held-out list stays secret until the final run). The area of the summary is the first of its `areas:`.\n\n",
         if batch.is_empty() { "none yet".to_string() } else { batch.clone() }
     ));
     md.push_str(&format!("{} run objects in this batch, ${:.2} spent, the agents' and the decision model's, at API prices as the CLI reports them.\n\n", runs.len(), runs.iter().map(|r| r.cost).sum::<f64>()));
@@ -198,15 +359,33 @@ pub fn matrix(repo: &Path, trials: &[Trial], batch: Option<&str>) -> Res<(String
     let mut by_area: BTreeMap<String, (usize, Pooled, BTreeMap<String, usize>)> = BTreeMap::new();
     let mut by_persona: BTreeMap<String, (usize, Pooled)> = BTreeMap::new();
     let mut statuses: BTreeMap<String, usize> = BTreeMap::new();
+    let mut by_check: Vec<String> = Vec::new();
+    // The whole scope, from the files; then any id of the registry the files do not list.
+    let mut rows = scope(repo);
     for t in trials {
-        let info = row_info(repo, t);
-        let conv = of(t.id);
-        let ctrl_id = format!("{}-control", t.id);
+        if !rows.iter().any(|r| r.id == t.id) {
+            rows.push(row_info(repo, t));
+        }
+    }
+    // An id with runs in this batch that no file lists (a trial with no agent, such as part (a) of
+    // 44): its row, from the file its runs serve.
+    for r in &runs {
+        if !r.trial.ends_with("-control") && !r.trial.is_empty() && !rows.iter().any(|x| x.id == r.trial) {
+            let (h, _) = parse_header(&read(&repo.join(&r.serves))).unwrap_or_default();
+            rows.push(RowInfo { id: r.trial.clone(), file: r.serves.clone(), areas: keyed(&h, "areas", ""), wave: keyed(&h, "wave", "").first().cloned().unwrap_or_default(), persona: None });
+        }
+    }
+    for info in &rows {
+        let id = info.id.as_str();
+        let conv = of(id);
+        let ctrl_id = format!("{id}-control");
         let ctrl = of(&ctrl_id);
-        let st = status(&conv, &info);
+        by_check.extend(effect_by_check(id, &conv, &ctrl));
+        let st = status(&conv, info);
         let st_key = if st.starts_with("passed") { "passed".to_string() } else { st.clone() };
         *statuses.entry(st_key.clone()).or_default() += 1;
-        md.push_str(&format!("| [{}]({}/) | {} | {} | {} |", t.id, t.id, cell(&not_set(&info.area)), cell(&not_set(&info.wave)), st));
+        let link = if conv.is_empty() && ctrl.is_empty() { format!("[{id}](../../{})", info.file) } else { format!("[{id}]({id}/)") };
+        md.push_str(&format!("| {link} | {} | {} | {} |", cell(&not_set(&info.areas.join(", "))), cell(&not_set(&info.wave)), st));
         let mut pooled = Pooled { conv: (0, 0), conv_outcome: (0, 0), ctrl_outcome: (0, 0) };
         for f in FAMILIES {
             let c: Vec<&RunLine> = conv.iter().copied().filter(|r| r.family == f).collect();
@@ -218,17 +397,17 @@ pub fn matrix(repo: &Path, trials: &[Trial], batch: Option<&str>) -> Res<(String
             pooled.conv = (pooled.conv.0 + a, pooled.conv.1 + n);
             pooled.conv_outcome = (pooled.conv_outcome.0 + ao, pooled.conv_outcome.1 + no);
             pooled.ctrl_outcome = (pooled.ctrl_outcome.0 + ko, pooled.ctrl_outcome.1 + nk);
-            let conv_cell = if c.is_empty() { empty(&info) } else { format!("[{}]({}/)", shown(a, n, e), t.id) };
-            let ctrl_cell = if k.is_empty() { if c.is_empty() { empty(&info) } else { "not run".into() } } else if !marked { format!("[kinds not marked]({ctrl_id}/)") } else { format!("[{}]({ctrl_id}/)", shown(ko, nk, ek)) };
+            let conv_cell = if c.is_empty() { empty(info) } else { format!("[{}]({id}/)", shown(a, n, e)) };
+            let ctrl_cell = if k.is_empty() { if c.is_empty() { empty(info) } else { "not run".into() } } else if !marked { format!("[kinds not marked]({ctrl_id}/)") } else { format!("[{}]({ctrl_id}/)", shown(ko, nk, ek)) };
             let eff = match effect((ao, no), (ko, nk)) {
                 Some(x) if marked => format!("{} ({}/{} vs {}/{})", points(x), ao, no, ko, nk),
-                _ if c.is_empty() => empty(&info),
+                _ if c.is_empty() => empty(info),
                 _ => "not run".into(),
             };
             md.push_str(&format!(" {conv_cell} | {ctrl_cell} | {eff} |"));
         }
         md.push('\n');
-        let area = not_set(&info.area);
+        let area = not_set(info.areas.first().map(|s| s.as_str()).unwrap_or(""));
         let e = by_area.entry(area).or_insert_with(|| (0, Pooled { conv: (0, 0), conv_outcome: (0, 0), ctrl_outcome: (0, 0) }, BTreeMap::new()));
         e.0 += 1;
         add(&mut e.1, &pooled);
@@ -239,7 +418,17 @@ pub fn matrix(repo: &Path, trials: &[Trial], batch: Option<&str>) -> Res<(String
             add(&mut e.1, &pooled);
         }
     }
-    md.push_str("\n## By area\n\nThe sums of the rows above, every rung pooled.\n\n| Area | Trials | Passed on a rung | Failed | Not run, held out or wave 2 | Convention | Convention, outcome checks | Control, outcome checks | Effect |\n|---|---|---|---|---|---|---|---|---|\n");
+    md.push_str("\n## The effect, check by check\n\nFor each outcome check of a trial whose two arms ran on the same rung: the runs that pass that check with the convention, and in the control, and the difference in points (trial 41, Z2).\n\n");
+    if by_check.is_empty() {
+        md.push_str("No trial has run both arms on one rung yet.\n");
+    } else {
+        md.push_str("| Trial | Rung | Check | Convention | Control | Effect |\n|---|---|---|---|---|---|\n");
+        for l in &by_check {
+            md.push_str(l);
+            md.push('\n');
+        }
+    }
+    md.push_str("\n## By area\n\nThe sums of the rows above, every rung pooled.\n\n| Area | Runner ids | Passed on a rung | Failed | Not run or wave 2 | Convention | Convention, outcome checks | Control, outcome checks | Effect |\n|---|---|---|---|---|---|---|---|---|\n");
     for (area, (n, p, st)) in &by_area {
         let passed = st.get("passed").copied().unwrap_or(0);
         let failed = st.get("failed").copied().unwrap_or(0);
@@ -344,7 +533,7 @@ pub fn results_svg(batch: &str, areas: &[(String, (usize, usize))], statuses: &B
         s.push_str(&format!("  <text x=\"{}\" y=\"{}\" class=\"mono\" font-size=\"14\" fill=\"#4a453c\">{}</text>\n", bx + bw + 16, y + 18, esc(&label)));
     }
     let y = top + row * areas.len().max(1) as i32 + 30;
-    let order = ["passed", "failed", "not run", "held out", "wave 2"];
+    let order = ["passed", "failed", "not run", "wave 2"];
     let mut parts: Vec<String> = order.iter().filter_map(|k| statuses.get(*k).map(|n| format!("{n} {k}"))).collect();
     parts.extend(statuses.iter().filter(|(k, _)| !order.contains(&k.as_str())).map(|(k, n)| format!("{n} {k}")));
     s.push_str(&format!("  <text x=\"40\" y=\"{y}\" class=\"mono\" font-size=\"13\" letter-spacing=\"1.6\" fill=\"#1a1814\">TRIALS: {}</text>\n", esc(&parts.join(" · ").to_uppercase())));

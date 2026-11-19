@@ -390,7 +390,7 @@ fn section_specs(roles: &str, norms: &BTreeMap<String, String>) -> Res<Vec<Secti
             continue;
         }
         let get = |name: &str| cs.iter().position(|c| c == name).and_then(|i| cells.get(i)).cloned().unwrap_or_default();
-        let (n, heading, question, origin) = (get("#"), get("heading"), get("question"), get("origin"));
+        let (n, heading, question, origin, source_cell) = (get("#"), get("heading"), get("question"), get("origin"), get("source"));
         if n.is_empty() || heading.is_empty() {
             continue;
         }
@@ -411,6 +411,7 @@ fn section_specs(roles: &str, norms: &BTreeMap<String, String>) -> Res<Vec<Secti
             return Err(format!("section {n} of roles.md has no norm text '{exact}' and its Origin names no slot"));
         }
         let source = match (&norm, named_slot) {
+            _ if !source_cell.trim().is_empty() => source_cell.clone(),
             (Some(_), _) if origin.trim().eq_ignore_ascii_case("convention") => "convention".to_string(),
             (_, Some(x)) => slot_source(x).to_string(),
             _ => plain_origin(&origin, slot.as_deref()),
@@ -493,12 +494,39 @@ fn plain_origin(origin: &str, slot: Option<&str>) -> String {
 
 /// The source a section's comment names when its Origin names its slot in braces: where the slot
 /// reads, as the contract of the slots says.
+/// Written as a Source cell would be: backticked paths, a clause ending "when installed" kept only
+/// when an installed type has that folder. As the prose of `roles.md` gives them; a Source column
+/// in the section table, when there is one, takes precedence.
 pub fn slot_source(slot: &str) -> &'static str {
     match slot {
-        "want" => "objects/intents/",
-        "rules" => "objects/decisions/, objects/principles/, objects/rules/",
-        _ => "space.md",
+        "want" => "`objects/intents/`",
+        "access" => "`space.md`, `objects/mandates/`",
+        "rules" => "`objects/decisions/`, `objects/principles/` and `objects/rules/` when installed",
+        _ => "`space.md`",
     }
+}
+
+/// A Source cell for one space: its backticked paths, those of a clause that ends "when installed"
+/// kept only when an installed type has that folder; with no space (the template), the cell as
+/// plain text. A cell with no backticks is returned as it is.
+pub fn render_source(cell: &str, installed: Option<&BTreeSet<String>>) -> String {
+    if !cell.contains('`') {
+        return cell.trim().to_string();
+    }
+    let Some(folders) = installed else {
+        return one_line(&cell.replace('`', ""));
+    };
+    let norm = |p: &str| p.trim().trim_end_matches('/').to_string();
+    let mut kept: Vec<String> = Vec::new();
+    for clause in cell.split([',', ';']) {
+        let conditional = clause.contains("when installed") || clause.contains("when their models are installed");
+        for (i, part) in clause.split('`').enumerate() {
+            if i % 2 == 1 && !part.trim().is_empty() && (!conditional || folders.contains(&norm(part))) && !kept.contains(&part.to_string()) {
+                kept.push(part.to_string());
+            }
+        }
+    }
+    kept.join(", ")
 }
 
 /// Where a norm text goes.
@@ -557,6 +585,11 @@ pub struct Obj<'a> {
 
 impl Convention {
     pub fn render(&self, o: &Obj) -> String {
+        self.render_at(o, "2026-11-01", "")
+    }
+
+    /// As `render`, dated, with extra header lines (a pointer, `draws-on`) right after `serves`.
+    pub fn render_at(&self, o: &Obj, date: &str, extra: &str) -> String {
         let model = if o.model == "local" || o.model.contains('@') { o.model.to_string() } else { self.mref(o.model) };
         let q = if model == "local" {
             String::new()
@@ -575,7 +608,7 @@ impl Convention {
             }
         }
         s.push_str(&format!(
-            "source: {}\nlifecycle: {}\nevidence: {}\ndate: 2026-11-01\n---\n\n{}\n",
+            "{extra}source: {}\nlifecycle: {}\nevidence: {}\ndate: {date}\n---\n\n{}\n",
             o.source, o.lifecycle, o.evidence, o.body.trim()
         ));
         s
@@ -643,6 +676,8 @@ impl Convention {
             }
             "want" => list(s.intents.iter().map(|(t, p)| format!("- Intent: {t} (`{p}`)")).chain(s.goals.iter().map(|(t, p)| format!("- Goal: {t} (`{p}`)"))).collect()),
             "types" => table.trim_end().to_string(),
+            // The active mandates `{access}` also lists are not yet part of `SpaceInfo`, which other
+            // modules build by hand: no fixture has one, and the template shows the line.
             "access" => access_table(s).trim_end().to_string(),
             "where" => {
                 let mut v = vec!["- Source: this folder, `space.md` and `objects/`.".to_string(), "- Projection: this file.".to_string()];
@@ -659,10 +694,12 @@ impl Convention {
     /// text where its name places it.
     pub fn agents_md(&self, s: &SpaceInfo) -> String {
         let table = self.types_table(&self.installed_types(&s.models), &s.local);
-        self.agents_md_with(s, &table)
+        let mut folders: BTreeSet<String> = self.installed_types(&s.models).iter().map(|(_, t)| t.folder.trim_end_matches('/').to_string()).collect();
+        folders.extend(s.local.iter().map(|t| t.folder.trim_end_matches('/').to_string()));
+        self.agents_md_with(s, &table, Some(&folders))
     }
 
-    fn agents_md_with(&self, s: &SpaceInfo, table: &str) -> String {
+    fn agents_md_with(&self, s: &SpaceInfo, table: &str, installed: Option<&BTreeSet<String>>) -> String {
         let placed = |p: &Place| -> Vec<String> { self.norm_order.iter().filter(|k| placement(k, &self.sections).as_ref() == Some(p)).filter_map(|k| self.norms.get(k).cloned()).collect() };
         // What a slot renders, followed by the norm texts placed after it.
         let slot_block = |x: &str, under_title: bool| -> String {
@@ -696,7 +733,7 @@ impl Convention {
             }
             parts.extend(placed(&Place::Last(sec.n.clone())));
             let body = parts.iter().map(|p| p.trim()).filter(|p| !p.is_empty()).collect::<Vec<_>>().join("\n\n");
-            a.push_str(&format!("## {}. {}\n<!-- {} · {} -->\n\n{}\n\n", sec.n, sec.heading, sec.question, sec.source, body));
+            a.push_str(&format!("## {}. {}\n<!-- {} · {} -->\n\n{}\n\n", sec.n, sec.heading, sec.question, render_source(&sec.source, installed), body));
         }
         format!("{}\n", a.trim_end())
     }
@@ -740,7 +777,10 @@ impl Convention {
         let mut rows: Vec<(String, TypeInfo)> = self.models.get("core").map(|m| m.types.iter().map(|t| (m.reference(), t.clone())).collect()).unwrap_or_default();
         rows.push(("{model@version}".into(), TypeInfo { name: "{a type of another installed model}".into(), question: "{its question}".into(), folder: "{its folder}".into(), identity: "{its identity}".into(), serves: String::new() }));
         let table = self.types_table(&rows, &s.local);
-        self.agents_md_with(&s, &table).replacen(" · 2026-11-01 -->", " · {date} -->", 1)
+        let a = self.agents_md_with(&s, &table, None).replacen(" · 2026-11-01 -->", " · {date} -->", 1);
+        // `{access}` also lists each active mandate that serves an intent, after its table.
+        let last_row = format!("| decide | {} |\n", s.deciders);
+        a.replacen(&last_row, &format!("{last_row}\n- {{an active mandate that serves an intent}} (`objects/mandates/{{date}}-{{slug}}.md`)\n"), 1)
     }
 
     pub fn write_space_files(&self, dir: &Path, s: &SpaceInfo) -> Res<()> {

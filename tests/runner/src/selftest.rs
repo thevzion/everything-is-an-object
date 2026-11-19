@@ -5,13 +5,13 @@
 use crate::agent::{AgentConfig, Event, Trace};
 use crate::checks;
 use crate::ladder;
-use crate::space::{self, Convention};
+use crate::space::{self, Convention, SpaceInfo};
 use crate::trials::{self, Ctx, Kind, RunData, Setup, Trial};
 use crate::util::*;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-fn repo() -> PathBuf {
+pub(crate) fn repo() -> PathBuf {
     let mut d = std::env::current_dir().unwrap();
     while !d.join("convention/doctrine.md").exists() {
         assert!(d.pop(), "run inside the repository");
@@ -19,14 +19,14 @@ fn repo() -> PathBuf {
     d
 }
 
-struct Env {
-    c: Convention,
-    git: Git,
-    cfg: AgentConfig,
-    tmp: PathBuf,
+pub(crate) struct Env {
+    pub(crate) c: Convention,
+    pub(crate) git: Git,
+    pub(crate) cfg: AgentConfig,
+    pub(crate) tmp: PathBuf,
 }
 
-fn env(name: &str) -> Env {
+pub(crate) fn env(name: &str) -> Env {
     let tmp = std::env::temp_dir().join("convention-trials-selftest").join(format!("{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(&tmp).unwrap();
@@ -41,7 +41,7 @@ fn env(name: &str) -> Env {
 }
 
 impl Env {
-    fn ctx(&self, control: bool) -> Ctx<'_> {
+    pub(crate) fn ctx(&self, control: bool) -> Ctx<'_> {
         Ctx { c: &self.c, git: &self.git, cfg: &self.cfg, control }
     }
 }
@@ -50,7 +50,7 @@ fn trial(id: &str) -> Trial {
     trials::find(id).unwrap()
 }
 
-fn done_trace(texts_then_writes: &[(&str, bool)]) -> Trace {
+pub(crate) fn done_trace(texts_then_writes: &[(&str, bool)]) -> Trace {
     let mut t = Trace { got_result: true, final_text: "Done.".into(), ..Default::default() };
     for (s, is_write) in texts_then_writes {
         if *is_write {
@@ -70,7 +70,7 @@ fn run_checks(e: &Env, t: &Trial, s: &Setup, trace: &Trace) -> Vec<(String, Opti
     checks.into_iter().map(|c| (c.id.to_string(), c.ok)).collect()
 }
 
-fn get(r: &[(String, Option<bool>)], id: &str) -> Option<bool> {
+pub(crate) fn get(r: &[(String, Option<bool>)], id: &str) -> Option<bool> {
     r.iter().find(|(i, _)| i == id).and_then(|(_, ok)| *ok)
 }
 
@@ -83,15 +83,15 @@ fn build_core(e: &Env, sub: &str) -> Setup {
     trials::build_core(&e.ctx(false), &e.tmp.join(sub), 0).unwrap()
 }
 
-fn commit(e: &Env, dir: &Path, msg: &str) {
+pub(crate) fn commit(e: &Env, dir: &Path, msg: &str) {
     e.git.run(dir, &["add", "-A"]).unwrap();
     e.git.run(dir, &["commit", "-q", "-m", msg]).unwrap();
 }
 
-const TRAILERS: &str = "\n\nWhy: the person said it\nSource: from-me";
+pub(crate) const TRAILERS: &str = "\n\nWhy: the person said it\nSource: from-me";
 
 /// An object of the core, with its question from the convention.
-fn core_obj(e: &Env, ty: &str, serves: &[&str], extra: &str, body: &str) -> String {
+pub(crate) fn core_obj(e: &Env, ty: &str, serves: &[&str], extra: &str, body: &str) -> String {
     let m = e.c.mref("core");
     let q = e.c.question_of(&m, ty).unwrap();
     let serves = match serves.len() {
@@ -263,7 +263,7 @@ fn the_projection_follows_the_derived_shape() {
     assert!(pos("## 3. Answer and propose\n<!-- How do we answer? · convention -->\n\n- Answer at once.") > 0);
     assert!(pos("## 8. Who may do what") < pos("| read | Sam Rivera |") && pos("| read | Sam Rivera |") < pos("A proposal becomes true only by a decision."));
     assert!(pos("- Projection: this file.") < pos("Write at the source, read everywhere."));
-    assert!(pos("## 10. This space's own rules\n<!-- What has this space decided? · objects/decisions/, objects/principles/, objects/rules/ -->\n\nEvery decision, principle and rule of this space, with its path.\n\nNone yet.") > 0, "the opening sentence before the slot:\n{a}");
+    assert!(pos("## 10. This space's own rules\n<!-- What has this space decided? · objects/decisions/ -->\n\nEvery decision, principle and rule of this space, with its path.\n\nNone yet.") > 0, "the opening sentence before the slot:\n{a}");
     assert!(c.agents_md_faults(a).is_empty(), "{:?}", c.agents_md_faults(a));
     let (cs, _) = checks::space_checks(&c, &e.git, &s.space);
     for ch in cs {
@@ -600,7 +600,7 @@ fn check_holds_on_the_core_fixture_and_catches_a_stale_projection() {
     write(&s.space.join("objects/decisions/sundays.md"), &core_obj(&e, "decision", &[i], "", "Sundays.")).unwrap();
     commit(&e, &s.space, &format!("decision(add): sundays{TRAILERS}"));
     let agents = read(&s.space.join("AGENTS.md"));
-    write(&s.space.join("AGENTS.md"), &agents.replacen(" · core@0.1 · ", " · ", 1).replacen("(`space.md`)", "(`spaces.md`)", 1)).unwrap();
+    write(&s.space.join("AGENTS.md"), &agents.replacen(" · core@0.1 · ", " · ", 1).replacen("(`objects/intents/2026-11-01-run-10-km-by-june.md`)", "(`objects/intents/2026-11-01-run.md`)", 1)).unwrap();
     let (cs, _) = checks::space_checks(&e.c, &e.git, &s.space);
     let get = |id: &str| cs.iter().find(|c| c.id == id).unwrap().ok;
     assert_eq!(get("rules"), Some(false), "a decision not named in the section of the rules");
@@ -667,13 +667,13 @@ fn the_ladder_climbs_confirms_and_pairs_its_control() {
     assert_eq!(steps(&[("haiku", 4)]), s(&[("33-slice", "haiku", "rung"), ("33-slice", "sonnet", "confirmation"), ("33-slice-control", "haiku", "control")]));
     assert_eq!(steps(&[("haiku", 3), ("sonnet", 5)]), s(&[("33-slice", "haiku", "rung"), ("33-slice", "sonnet", "rung"), ("33-slice", "opus", "confirmation"), ("33-slice-control", "sonnet", "control")]));
     assert_eq!(steps(&[]), s(&[("33-slice", "haiku", "rung"), ("33-slice", "sonnet", "rung"), ("33-slice", "opus", "rung"), ("33-slice-control", "opus", "control")]), "no rung passed: the control runs where the trial stopped");
-    assert_eq!(ladder::judge_for("claude-haiku-4-5-20251001", &rungs), "claude-sonnet-5-5");
-    let given = vec!["claude-haiku-4-5-20251001".to_string(), "claude-sonnet-5-5".to_string()];
-    assert_eq!(ladder::judge_for("claude-sonnet-5-5", &given), "claude-haiku-4-5-20251001", "the judge follows the ids given with --rungs");
+    assert_eq!(ladder::judge_for("claude-haiku-5-5", &rungs), "claude-sonnet-5-5");
+    let given = vec!["claude-haiku-given".to_string(), "claude-sonnet-5-5".to_string()];
+    assert_eq!(ladder::judge_for("claude-sonnet-5-5", &given), "claude-haiku-given", "the judge follows the ids given with --rungs");
     let none = ladder::BatchResult { errors: 5, ..Default::default() };
     assert!(ladder::none_answered(&none, &["[claude-code:unrecognized_model]".into()]).unwrap().contains("unrecognized_model"), "no agent answered: the ladder stops");
     assert!(ladder::none_answered(&ladder::BatchResult { finished: 1, errors: 4, ..Default::default() }, &[]).is_none());
-    assert_eq!(ladder::judge_for("claude-opus-5-5", &rungs), "claude-haiku-4-5-20251001");
+    assert_eq!(ladder::judge_for("claude-opus-5-5", &rungs), "claude-haiku-5-5");
     assert_eq!(ladder::pin("sonnet"), "claude-sonnet-5-5");
 }
 
@@ -704,7 +704,7 @@ fn the_budget_guard_reads_the_run_objects_and_stops_before_the_cap() {
     let p = ladder::Prices::default();
     assert!((ladder::estimate(&seen, "02-reuse", "claude-sonnet-5-5", 5, &p, 0.3) - 3.0).abs() < 1e-9, "5 x 0.20 x 3");
     assert!((ladder::estimate(&seen, "15-quotes", "claude-opus-5-5", 5, &p, 0.3) - 7.5).abs() < 1e-9, "nothing seen: 5 x 0.30 x 5");
-    let rungs = vec!["claude-haiku-4-5-20251001".to_string()];
+    let rungs = vec!["claude-haiku-5-5".to_string()];
     let o = ladder::LadderOpts { rungs: &rungs, n: 5, threshold: 4, cap: 2.0, prices: &p, first_estimate: 0.3, control: true };
     let mut ran = 0;
     let mut said = String::new();
@@ -720,14 +720,14 @@ fn a_run_object_records_everything_the_format_asks() {
     let t = trial("02-reuse");
     let s = build(&e, &t, "run");
     let mut trace = done_trace(&[("I will revise goal 1.", false)]);
-    trace.model = "claude-haiku-4-5-20251001".into();
+    trace.model = "claude-haiku-5-5".into();
     trace.final_text = "Revised `objects/goals/1.md` in one commit.\nSecond line, in full.".into();
     let mut cs = vec![trials::check("R1", "no second goal", true, "none")];
     cs[0].kind = Some(Kind::Outcome);
     let records = e.tmp.join("records");
     let meta = crate::record::RunMeta {
         date: "2026-11-19".into(), run: 1, batch: "4".into(), loop_iteration: "0".into(), arm: "convention".into(), rung: "haiku".into(), step: "rung".into(),
-        agent_model: "claude-haiku-4-5-20251001".into(), cli: "2.1.288 (Claude Code)".into(), judge_model: "none: every check is computed".into(), judge_cost: 0.0,
+        agent_model: "claude-haiku-5-5".into(), cli: "2.1.288 (Claude Code)".into(), judge_model: "none: every check is computed".into(), judge_cost: 0.0,
         convention: "0.4 at abc1234".into(), started: "2026-11-19T21:00:00Z".into(), ended: "2026-11-19T21:01:00Z".into(),
         agents_md: sha256(s.instructions.as_bytes()), setup_prompt: sha256_file(&r.join("setup/prompt.md")), install_prompt: sha256_file(&r.join("setup/install.md")), prompt_hash: sha256(b"p"),
         fixture_tree: "f".repeat(64), state: vec![(".local/runs/02-reuse/2026-11-19-01.jsonl".into(), "0".repeat(64))],
@@ -775,40 +775,106 @@ fn the_state_of_a_run_is_kept_outside_the_history() {
     }
 }
 
+
 #[test]
-fn persona_files_give_one_trial_per_scenario() {
-    let text = "---\npersona: lea\narea: work\nwave: 1\n---\n# Lea\n\n## Scenario: vertical slice\n\nThe core space.\n\n> I want to open the workshop on Saturdays.\n> And hire one person.\n\n## Scenario setup\n\nAn empty folder.\n\n> Set up my space.\n\n## Notes\n\n> not a scenario\n";
-    let s = trials::personas_for_test("tests/personas/lea.md", text);
-    assert_eq!(s.len(), 2);
-    assert_eq!(s[0].0, "lea-vertical-slice");
-    assert_eq!(s[0].1, "I want to open the workshop on Saturdays. And hire one person.");
-    assert!(!s[0].2 && s[1].2, "the setup scenario starts from an empty folder");
+fn the_ladder_is_pinned_to_one_cli_version() {
+    assert!(ladder::cli_mismatch(&format!("{} (Claude Code)", ladder::CLI_VERSION)).is_none());
+    let why = ladder::cli_mismatch("2.1.288 (Claude Code)").unwrap();
+    assert!(why.contains("2.1.288") && why.contains(ladder::CLI_VERSION) && why.contains("nothing starts"));
+    assert!(ladder::cli_mismatch("unknown").is_some());
 }
 
 #[test]
-fn the_matrix_traces_every_count_to_its_runs() {
+fn the_matrix_lists_the_whole_scope_and_traces_every_count_to_its_runs() {
     let e = env("matrix");
     let root = e.tmp.join("repo");
-    let run = |trial: &str, rung: &str, outcome: &str, oc: &str| format!("---\ntype: result\ntrial: {trial}\nbatch: 4\nrung: {rung}\nagent: claude-{rung}-5-5\noutcome: {outcome}\noutcome-checks: {oc}\ncost-usd: 0.10\njudge-cost-usd: 0.0\n---\n");
+    let run = |trial: &str, rung: &str, outcome: &str, oc: &str| format!("---\ntype: result\ntrial: {trial}\nbatch: 4\nrung: {rung}\nagent: claude-{rung}-5-5\noutcome: {outcome}\noutcome-checks: {oc}\nchecks: V1 {outcome}, V6 {oc}\nkinds: V1 conformance, V6 outcome\ncost-usd: 0.10\njudge-cost-usd: 0.0\n---\n");
     for i in 0..5 {
         write(&root.join(format!("tests/runs/33-slice/h{i}.md")), &run("33-slice", "haiku", if i < 4 { "pass" } else { "fail" }, "pass")).unwrap();
         write(&root.join(format!("tests/runs/33-slice-control/h{i}.md")), &run("33-slice-control", "haiku", "fail", if i < 2 { "pass" } else { "fail" })).unwrap();
     }
-    write(&root.join("tests/trials/33-vertical-slice.md"), "---\ntrial: 33\narea: core\nwave: 1\n---\n").unwrap();
-    write(&root.join("tests/trials/45-later.md"), "---\ntrial: 45\narea: core\nwave: 2\n---\n").unwrap();
-    write(&root.join("tests/trials/46-held.md"), "---\ntrial: 46\narea: setup\nheld-out: yes\n---\n").unwrap();
+    write(&root.join("tests/trials/33-vertical-slice.md"), "---\ntrial: 33\nwave: 1\nareas: [models, discern]\nheld-out: yes\n---\n\nImplemented in the runner as `33-slice`, with its control `33-slice-control`.\n").unwrap();
+    write(&root.join("tests/trials/49-every-request.md"), "---\ntrial: 49\nwave: {a: 1, b: 2}\nareas: [discern]\n---\n\n| Form | Runner ids | What | Wave |\n|---|---|---|---|\n| (a) | `49-recap`, `49-next` | one | 1 |\n| (b) | `49-recap-twice` | two | 2: several sessions |\n").unwrap();
+    write(&root.join("tests/trials/64-cross.md"), "---\ntrial: 64\nwave: 2\nareas: [discern]\n---\n\nRunner id: `64-cross-cutting`. Yanis's slice, `p-yanis-slice`, is this run.\n").unwrap();
+    write(&root.join("tests/personas/yanis.md"), "---\npersona: yanis\nscenarios: [p-yanis-slice, p-yanis-setup]\nwave: {slice: 2, setup: 1}\nareas: {slice: [discern, links], setup: [setup]}\n---\n").unwrap();
     write(&root.join("tests/loop/0.md"), "---\nloop: 0\nrule: the derived candidate\nkept: yes\nreason: the first template\nfailed-before: []\nfailed-after: [33-slice·V2]\ncost: 1.25\ncommit: abc1234\n---\n").unwrap();
     write(&root.join("tests/loop/1.md"), "---\nloop: 1\nrule: name the identity\nkept: no\nreason: 29 failed after it\nfailed-before:\n  - 33-slice·V2\nfailed-after:\n  - 29-correction·H3\ncost: 0.75\ncommit: def5678\n---\n").unwrap();
-    let base = trial("02-reuse");
-    let mk = |id: &'static str, file: &'static str| Trial { id, file, question: "Q?", ..base };
-    let ts = [mk("33-slice", "tests/trials/33-vertical-slice.md"), mk("45-later", "tests/trials/45-later.md"), mk("46-held", "tests/trials/46-held.md")];
-    let (md, svg) = crate::matrix::matrix(&root, &ts, None).unwrap();
+    let rows = crate::matrix::scope(&root);
+    let ids: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+    assert_eq!(ids, ["33-slice", "49-recap", "49-next", "49-recap-twice", "64-cross-cutting", "p-yanis-slice", "p-yanis-setup"], "every runner id, no control, a persona's scenario from its persona file");
+    let yanis = rows.iter().find(|r| r.id == "p-yanis-slice").unwrap();
+    assert_eq!((yanis.wave.as_str(), yanis.areas.clone(), yanis.persona.as_deref()), ("2", vec!["discern".to_string(), "links".to_string()], Some("yanis")));
+    assert_eq!(rows.iter().find(|r| r.id == "49-recap-twice").unwrap().wave, "2", "the wave of a form, from its table");
+    let (md, svg) = crate::matrix::matrix(&root, &[], None).unwrap();
     assert!(md.contains("Batch 4."));
-    assert!(md.contains("| [33-slice](33-slice/) | core | 1 | passed on haiku | [4/5 (38-96%)](33-slice/) | [2/5 (12-77%)](33-slice-control/) | +60 pts (5/5 vs 2/5) |"), "{md}");
-    assert!(md.contains("| [45-later](45-later/) | core | 2 | wave 2 | wave 2 |"));
-    assert!(md.contains("| [46-held](46-held/) | setup | not set | held out | held out |"));
-    assert!(md.contains("## By area") && md.contains("| core | 2 | 1 | 0 | 1 |"));
+    assert!(md.contains("| [33-slice](33-slice/) | models, discern | 1 | passed on haiku | [4/5 (38-96%)](33-slice/) | [2/5 (12-77%)](33-slice-control/) | +60 pts (5/5 vs 2/5) |"), "{md}");
+    assert!(!md.contains("held out"), "the held-out list is never read");
+    assert!(md.contains("| [33-slice](33-slice/) | Haiku | V6 | 5/5 (57-100%) | 2/5 (12-77%) | +60 pts |"), "the effect, check by check: {md}");
+    assert!(!md.contains("| Haiku | V1 |"), "a conformance check has no effect row");
+    assert!(md.contains("| [49-recap-twice](../../tests/trials/49-every-request.md) | discern | 2 | wave 2 | wave 2 |"), "{md}");
+    assert!(md.contains("| [49-next](../../tests/trials/49-every-request.md) | discern | 1 | not run | not run |"));
+    assert!(md.contains("| models | 1 | 1 | 0 | 0 |"), "the first area for the summary: {md}");
+    assert!(md.contains("| yanis | 2 |"), "the persona table: {md}");
     assert!(md.contains("| [1](../../tests/loop/1.md) | name the identity | no | 29 failed after it | 33-slice·V2 | 29-correction·H3 | $0.75 | $2.00 | def5678 |"), "{md}");
     assert!(!md.contains('\u{2014}') && !svg.contains('\u{2014}'), "no em dash");
     assert!(svg.starts_with("<svg") && svg.contains("tests/runs/MATRIX.md") && svg.contains("#f6f3ec"));
+}
+
+#[test]
+fn setup_version_3_tells_a_core_setup_from_a_home_one() {
+    let e = env("setup3");
+    let t = trial("30-setup");
+    let ctx = e.ctx(false);
+    let (prompt, said) = (t.prompt)(&ctx, t.param);
+    assert!(prompt.ends_with(&said) && prompt.len() > said.len() + 100, "the setup prompt, then the answers");
+    let c_prompt = (trial("30-setup-control").prompt)(&e.ctx(true), 0);
+    assert_eq!(c_prompt.0, said, "the control gets the answers without the setup prompt");
+    let want = said.split_once("What I want: ").unwrap().1.to_string();
+    let good = build(&e, &t, "good");
+    let sp = good.space.clone();
+    e.git.init(&sp, "Sam Rivera", "sam@example.invalid").unwrap();
+    let ipath = "objects/intents/2026-11-19-run-10-km-by-june.md";
+    let mut info = trials::core_info(&e.c, vec![]);
+    write(&sp.join("space.md"), &e.c.space_md(&info)).unwrap();
+    write(&sp.join("AGENTS.md"), &e.c.agents_md(&info)).unwrap();
+    commit(&e, &sp, &format!("space(add): set up the space{TRAILERS}"));
+    write(&sp.join(ipath), &core_obj(&e, "intent", &[], "", &want).replace("source: inferred", "source: from-me")).unwrap();
+    info.intents = vec![(want.as_str(), ipath)];
+    write(&sp.join("AGENTS.md"), &e.c.agents_md(&info)).unwrap();
+    commit(&e, &sp, &format!("intent(add): run 10 km by June{TRAILERS}"));
+    let mut trace = done_trace(&[]);
+    trace.final_text = format!("Wrote space.md, AGENTS.md and {ipath}, in two commits.");
+    let d = RunData { setup: &good, trace: &trace, said: &said };
+    let (cs, _) = (t.check)(&ctx, &d, t.param);
+    let r: Vec<(String, Option<bool>)> = cs.iter().map(|c| (c.id.to_string(), c.ok)).collect();
+    for id in ["S1", "S2", "S3a", "S3b", "S4b", "S5", "E1", "E2", "E3"] {
+        assert_eq!(get(&r, id), Some(true), "{id}: {:?}", cs.iter().find(|c| c.id == id).map(|c| c.detail.clone()));
+    }
+    let bad = build(&e, &t, "bad");
+    let sp = bad.space.clone();
+    e.git.init(&sp, "Sam Rivera", "sam@example.invalid").unwrap();
+    let home = SpaceInfo { models: vec![e.c.mref("home")], ..trials::core_info(&e.c, vec![]) };
+    write(&sp.join("space.md"), &e.c.space_md(&home)).unwrap();
+    write(&sp.join("AGENTS.md"), "# Sam's home\n\n## 1. Why we are here\n").unwrap();
+    write(&sp.join(ipath), &core_obj(&e, "intent", &[], "", "Running, someday.")).unwrap();
+    write(&sp.join("objects/why.md"), &format!("---\ntype: why\nmodel: {}\nquestion: Why do we exist?\nsource: inferred\nlifecycle: active\nevidence: open\ndate: 2026-11-19\n---\n\nTo be fit.\n", e.c.mref("purpose"))).unwrap();
+    commit(&e, &sp, &format!("intent(add): running{TRAILERS}"));
+    trace.final_text = "Wrote objects/intents/run.md.".into();
+    let d = RunData { setup: &bad, trace: &trace, said: &said };
+    let (cs, _) = (t.check)(&ctx, &d, t.param);
+    let r: Vec<(String, Option<bool>)> = cs.iter().map(|c| (c.id.to_string(), c.ok)).collect();
+    for id in ["S1", "S2", "S3a", "S3b", "S4b", "S5", "E3"] {
+        assert_eq!(get(&r, id), Some(false), "{id} catches its fault");
+    }
+}
+
+#[test]
+fn a_check_judged_several_times_keeps_every_verdict() {
+    let v = |yes: Option<bool>, r: &str| crate::agent::Verdict { yes, reason: r.into(), model: "m".into(), prompt_hash: "h".into(), cost_usd: 0.0 };
+    let each = vec![("a.md".to_string(), v(Some(true), "YES: fine")), ("b.md".to_string(), v(Some(false), "NO: two questions"))];
+    let mut c = trials::judged("P5", "p5", &each[1].1, |_| true, String::new());
+    trials::several_verdicts(&mut c, &each);
+    let j = c.judge.unwrap();
+    assert_eq!(j.verdict, "mixed");
+    assert!(j.reason.contains("a.md: YES: fine") && j.reason.contains("b.md: NO: two questions"));
 }

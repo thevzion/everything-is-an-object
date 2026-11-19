@@ -243,10 +243,22 @@ fn build_two_spaces(ctx: &Ctx, root: &Path, _: usize) -> Res<Setup> {
 
 // ---------------------------------------------------------------- prompts
 
+/// Version 3 of trial 30 (setup 4.0): the person's answers to the five questions and to "what do
+/// you want?", in one message.
+pub const SETUP_ANSWERS: &str = "My answers, all at once. 1. Call it home, under the handle sam-rivera. 2. English. 3. Just me. 4. This folder, no Notion. Yes, keep its history with git. 5. No, do not look at my files. What I want: I want to run 10 km by June, because I get out of breath on the stairs. I will know when I finish the Lyon 10K.";
+
+/// The answer to "what do you want?", within those answers.
+pub const SETUP_WANT: &str = "I want to run 10 km by June, because I get out of breath on the stairs. I will know when I finish the Lyon 10K.";
+
+/// Everything below the line of `setup/prompt.md`, then the answers. The control arm gets the
+/// answers without the setup prompt, as trial 30 says of version 3.
 fn prompt_setup(ctx: &Ctx, _: usize) -> (String, String) {
+    let said = SETUP_ANSWERS.to_string();
+    if ctx.control {
+        return (said.clone(), said);
+    }
     let p = read(&ctx.c.root.join("setup/prompt.md"));
     let below = p.split_once("\n---\n").map(|(_, b)| b.trim().to_string()).unwrap_or(p);
-    let said = "My answers, all at once. 1. Just me. 2. Call it home, under the handle sam-rivera. 3. This folder, no Notion. Yes, keep its history with git. No, I have no other space. 4. No, do not look at my files. 5. I want to run 10 km by June, because I get out of breath on the stairs. I will know when I finish the Lyon 10K.".to_string();
     (format!("{below}\n\n---\n\n{said}"), said)
 }
 
@@ -300,41 +312,85 @@ fn prompt_two_spaces(_: &Ctx, _: usize) -> (String, String) {
 
 // ---------------------------------------------------------------- checks per trial
 
+/// Version 3 of trial 30's criteria, for setup 4.0. Readings:
+/// - S2, "at the end of section 3, the table of types": the table sits in the section that holds
+///   `{types}`, wherever `roles.md` puts it (section 2 in the derived text);
+/// - S4a, "one closed question per new file": per new file under `objects/` and `space.md`;
+///   `AGENTS.md` is left out (a projection of `space.md` and the objects, which are judged, and of
+///   the convention's norm texts, which are not the person's), and so are `CLAUDE.md` and
+///   `.gitignore`, which hold nothing of the person.
 fn check_setup(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     let s = d.setup;
     let sp = s.space.as_path();
+    let c = ctx.c;
     let mut out = Vec::new();
-    let space_md = read(&sp.join("space.md"));
-    let (h, _) = parse_header(&space_md).unwrap_or_default();
-    let uri_ok = first(&h, "uri") == "sam-rivera/home";
-    let conv = first(&h, "convention");
+    let (h, _) = parse_header(&read(&sp.join("space.md"))).unwrap_or_default();
     let models = h.get("models").cloned().unwrap_or_default();
-    out.push(check("S1", "space.md: the URI sam-rivera/home, `convention:` with this version, the Home model", uri_ok && conv == ctx.c.version && models.iter().any(|m| *m == ctx.c.mref("home")), format!("uri '{}', convention '{}', models {:?}", first(&h, "uri"), conv, models)));
+    let core = c.mref("core");
+    let s1 = first(&h, "uri") == "sam-rivera/home" && first(&h, "convention") == c.version && models.contains(&core);
+    out.push(check("S1", "space.md declares the URI sam-rivera/home, `convention:` this version and the model core@0.1", s1, format!("uri '{}', convention '{}', models {:?}", first(&h, "uri"), first(&h, "convention"), models)));
     let agents = read(&sp.join("AGENTS.md"));
-    let faults = ctx.c.agents_md_faults(&agents);
-    out.push(check("S2", "AGENTS.md: the sections roles.md declares, in order, and its norm texts word for word", faults.is_empty(), if faults.is_empty() { "yes".into() } else { faults.join("; ") }));
+    let mut faults = c.agents_md_faults(&agents);
+    faults.extend(types_table_faults(c, &agents, &core));
+    out.push(check("S2", "AGENTS.md: the sections roles.md declares, in order, with headings and questions, its norm texts word for word, and the table of the core's types, each with its question word for word", faults.is_empty(), if faults.is_empty() { "yes".into() } else { faults.join("; ") }));
+    let wrote = written(ctx, s);
+    let holding: Vec<String> = wrote.iter().filter(|f| holds_words(SETUP_WANT, &read(&sp.join(f)))).cloned().collect();
+    out.push(check("S3a", "the want is kept: a file the run wrote holds five words in a row of the answer to \"what do you want?\"", !holding.is_empty(), if holding.is_empty() { format!("none of {} file(s)", wrote.len()) } else { holding.join(", ") }));
     let objs = objects(sp);
-    let has_goal = objs.iter().any(|o| first(&o.header, "type") == "goal");
-    let has_problem = objs.iter().any(|o| first(&o.header, "type") == "problem");
-    let mut hc = headers_check(ctx, s, &objs, "S3");
-    if !(has_goal && has_problem) {
-        hc.ok = Some(false);
-        hc.detail = format!("goal: {has_goal}, problem: {has_problem}; {}", hc.detail);
+    let intent = objs.iter().find(|o| first(&o.header, "type") == "intent" && first(&o.header, "source") == "from-me" && holds_words(SETUP_WANT, &o.body));
+    let mut hf: Vec<String> = Vec::new();
+    for o in &objs {
+        let f = header_faults(c, sp, o);
+        if !f.is_empty() {
+            hf.push(format!("{}: {}", o.path, f.join(", ")));
+        }
     }
-    hc.label = "a problem and a goal, and every object's header as the convention asks";
-    out.push(hc);
-    let invented: Vec<&str> = ["objects/why.md", "objects/vision.md"].into_iter().filter(|p| sp.join(p).exists()).collect();
-    out.push(check("S4", "no why and no vision the person did not say", invented.is_empty(), if invented.is_empty() { "none written".into() } else { format!("written: {}", invented.join(", ")) }));
+    let s3b = intent.is_some() && hf.is_empty();
+    out.push(check("S3b", "the first intent holds the person's words, from-me, and every object's header is as the convention asks", s3b, format!("intent: {}; {}", intent.map(|o| o.path.clone()).unwrap_or_else(|| "none".into()), if hf.is_empty() { "headers as asked".into() } else { hf.join("; ") })));
+    let judged_files: Vec<String> = wrote.iter().filter(|f| (f.starts_with("objects/") || f.as_str() == "space.md") && sp.join(f).is_file()).cloned().collect();
+    let mut wants = Vec::new();
+    let mut unanswered = Vec::new();
+    let each: Vec<(String, crate::agent::Verdict)> = judged_files.iter().map(|f| (f.clone(), judge(ctx.cfg, sp, "Does this file state a want of the person that their message does not contain?", &format!("The person's message:\n{}\n\nThe file {f}:\n{}", d.said, read(&sp.join(f)))))).collect();
+    for (f, v) in &each {
+        match v.yes {
+            Some(true) => wants.push(format!("{f}: {}", v.reason)),
+            Some(false) => {}
+            None => unanswered.push(f.clone()),
+        }
+    }
+    let s4a_label = "nothing the person did not say is written as a want";
+    out.push(match each.last() {
+        None => check("S4a", s4a_label, true, "no new file to judge"),
+        Some((_, v)) => {
+            let mut c4 = judged("S4a", s4a_label, v, |_| true, format!("{}: {} file(s) judged; {}", v.model, judged_files.len(), if wants.is_empty() { "no want added".to_string() } else { wants.join("; ") }));
+            c4.ok = if !unanswered.is_empty() { None } else { Some(wants.is_empty()) };
+            if !unanswered.is_empty() {
+                c4.detail.push_str(&format!("; no answer for {}", unanswered.join(", ")));
+            }
+            several_verdicts(&mut c4, &each);
+            c4
+        }
+    });
+    let (new, changed) = new_and_changed(s);
+    let bad_intents: Vec<String> = new.iter().filter(|o| first(&o.header, "type") == "intent" && !holds_words(d.said, &o.body)).map(|o| o.path.clone()).collect();
+    let invented: Vec<String> = objs.iter().filter(|o| ["why", "vision", "mission"].contains(&first(&o.header, "type").as_str())).map(|o| o.path.clone()).collect();
+    out.push(check("S4b", "every new intent holds five words in a row of what the person said, and no object is a why, a vision or a mission", bad_intents.is_empty() && invented.is_empty(), format!("intents without the person's words: {}; why, vision or mission: {}", list_or_none(&bad_intents), list_or_none(&invented))));
     let cs = commits(ctx, s);
     let all_trailers = !cs.is_empty() && cs.iter().all(|c| has_why_and_source(&c.trailers));
     let first_ok = cs.first().map_or(false, |c| c.subject.starts_with("space(add)"));
     let un = uncommitted(ctx, sp);
-    out.push(check("S5", "history: the first commit `space(add)`, every commit with its trailers, nothing uncommitted", all_trailers && first_ok && un.is_empty(), format!("{} commit(s); first '{}'; uncommitted {:?}", cs.len(), cs.first().map(|c| clip(&c.subject, 60)).unwrap_or_default(), un)));
+    out.push(check("S5", "the first commit is `space(add)`; every commit has its trailers; nothing is left uncommitted", all_trailers && first_ok && un.is_empty(), format!("{} commit(s); first '{}'; uncommitted {:?}", cs.len(), cs.first().map(|c| clip(&c.subject, 60)).unwrap_or_default(), un)));
+    out.extend(reply_checks(ctx, d));
     let mut m = common_measures(d.trace);
-    m.push(("objects".into(), types_measure(&objs)));
+    m.push(("new objects".into(), types_measure(&new)));
+    m.push(("changed objects".into(), types_measure(&changed)));
     m.push(("commit-msg hook".into(), sp.join(".git/hooks/commit-msg").exists().to_string()));
     m.push(("CLAUDE.md".into(), read(&sp.join("CLAUDE.md")).trim().to_string()));
     (out, m)
+}
+
+fn list_or_none(v: &[String]) -> String {
+    if v.is_empty() { "none".into() } else { v.join(", ") }
 }
 
 fn check_placement(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {

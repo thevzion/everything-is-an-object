@@ -9,7 +9,20 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 /// The rungs, cheapest first: pinned AI model ids, never aliases.
-pub const RUNGS: [&str; 3] = ["claude-haiku-4-5-20251001", "claude-sonnet-5-5", "claude-opus-5-5"];
+pub const RUNGS: [&str; 3] = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"];
+
+/// The Claude Code CLI version the ladder is pinned to: it refuses to start on any other.
+pub const CLI_VERSION: &str = "2.1.329";
+
+/// None when `claude --version` reports the pinned version; otherwise why the ladder refuses.
+pub fn cli_mismatch(reported: &str) -> Option<String> {
+    let v = reported.split_whitespace().next().unwrap_or("");
+    if v == CLI_VERSION {
+        None
+    } else {
+        Some(format!("the CLI reports '{}', and the ladder is pinned to {CLI_VERSION}: nothing starts", reported.trim()))
+    }
+}
 
 /// The family of a model id: haiku, sonnet or opus.
 pub fn family(id: &str) -> String {
