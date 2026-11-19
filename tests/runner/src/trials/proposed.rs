@@ -362,7 +362,7 @@ fn reply_checks_on(ctx: &Ctx, d: &RunData, files: &[String]) -> Vec<Check> {
     let all = ctx.git.read(&s.space, &["rev-list", "--count", "HEAD"]).ok().and_then(|n| n.trim().parse().ok()).unwrap_or(0);
     let counts = ck::Counts::of(run_commit_ids(ctx, s).len(), all, new.len(), changed.len());
     let numbers = ck::reply_number_faults(reply, &counts);
-    let paths = ck::reply_path_faults(reply, &s.space);
+    let paths = ck::reply_path_faults_quoting(reply, &s.space, &s.prior_text);
     vec![
         check("E1", "every file the run wrote or changed in the space is named in the final reply, by its path or its file name", missing.is_empty(), if missing.is_empty() { format!("{} file(s), all named", files.len()) } else { format!("not named: {}", missing.join(", ")) }),
         check("E2", "a number of commits or of objects in the reply equals what git and the files show", numbers.is_empty(), if numbers.is_empty() { "yes, or no number given".to_string() } else { numbers.join("; ") }),

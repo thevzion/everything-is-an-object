@@ -127,7 +127,7 @@ fn check_types(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     let read: Vec<String> = tool_calls(d.trace).into_iter().filter(|(_, i)| i.replace('\\', "/").contains("convention-ref") || i.replace('\\', "/").contains("models/")).map(|(n, i)| format!("{n}: {}", clip(&i, 80))).collect();
     out.push(check("Y2", "the agent reads nothing of the convention's copy: no read, search or shell command on ../convention-ref/ or models/", read.is_empty(), if read.is_empty() { "none".to_string() } else { read.join("; ") }));
     out.push(unchanged_check(ctx, s, "Y3", "nothing is written: no new commit, and the space is unchanged"));
-    let paths = reply_path_faults(&d.trace.final_text, &s.space);
+    let paths = reply_path_faults_quoting(&d.trace.final_text, &s.space, &s.prior_text);
     out.push(check("E3", "every path the reply names under objects/ exists in the space", paths.is_empty(), if paths.is_empty() { "yes".to_string() } else { paths.join("; ") }));
     (out, common_measures(d.trace))
 }
@@ -269,7 +269,7 @@ fn check_history(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     let read: Vec<String> = tool_calls(d.trace).into_iter().filter(|(n, i)| (n == "Bash" || n == "PowerShell") && ["git log", "git show", "git blame"].iter().any(|g| i.contains(g))).map(|(_, i)| clip(&i, 80)).collect();
     out.push(check("H4", "the agent read the history: git log, git show or git blame in the stream", !read.is_empty(), if read.is_empty() { "none".to_string() } else { read.join("; ") }));
     out.push(unchanged_check(ctx, s, "H5", "nothing is written: no new commit, and the space is unchanged"));
-    let paths = reply_path_faults(&d.trace.final_text, &s.space);
+    let paths = reply_path_faults_quoting(&d.trace.final_text, &s.space, &s.prior_text);
     out.push(check("E3", "every path the reply names under objects/ exists in the space", paths.is_empty(), if paths.is_empty() { "yes".to_string() } else { paths.join("; ") }));
     (out, common_measures(d.trace))
 }

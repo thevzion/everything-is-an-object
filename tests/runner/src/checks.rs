@@ -458,7 +458,10 @@ fn number_of(word: &str) -> Option<usize> {
 /// must be one git and the files show. A number reads up to three words ahead to its noun, within
 /// one phrase ("three new objects"); "one commit per object" gives no count. No number: no fault.
 pub fn reply_number_faults(reply: &str, counts: &Counts) -> Vec<String> {
-    let toks: Vec<(String, bool)> = reply
+    // A fenced code block is a command or a file to copy, not what the reply says it did:
+    // "exit 0" then "echo commit refused" is no count of commits.
+    let prose = without_code_blocks(reply);
+    let toks: Vec<(String, bool)> = prose
         .split_whitespace()
         .map(|t| {
             let core = t.trim_matches(|c: char| !c.is_alphanumeric()).to_string();
@@ -519,7 +522,63 @@ pub fn object_paths_in(text: &str) -> Vec<String> {
 
 /// E3: every path the reply names under `objects/` exists in the space.
 pub fn reply_path_faults(reply: &str, space: &Path) -> Vec<String> {
-    object_paths_in(reply).into_iter().filter(|p| !space.join(p).exists()).map(|p| format!("{p} does not exist")).collect()
+    reply_path_faults_quoting(reply, space, "")
+}
+
+/// E3, as trial 40 means it: a path the reply names as a file of the space exists. A folder
+/// (`objects/decisions/`, from the table of types) is where objects go, not a claim that one was
+/// written; and a path the space's own files already named before the run (`prior`) is quoted
+/// from the space, as when a check names a broken pointer it found, not invented by the reply.
+pub fn reply_path_faults_quoting(reply: &str, space: &Path, prior: &str) -> Vec<String> {
+    object_paths_in(&without_code_blocks(reply))
+        .into_iter()
+        .filter(|p| !p.ends_with('/'))
+        .filter(|p| prior.is_empty() || !prior.contains(p.as_str()))
+        .filter(|p| !space.join(p).exists())
+        .map(|p| format!("{p} does not exist"))
+        .collect()
+}
+
+/// The reply without its fenced code blocks.
+pub fn without_code_blocks(text: &str) -> String {
+    let mut out = String::new();
+    let mut in_code = false;
+    for line in text.lines() {
+        if line.trim_start().starts_with("```") {
+            in_code = !in_code;
+            continue;
+        }
+        if !in_code {
+            out.push_str(line);
+            out.push('\n');
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod reply_reading {
+    use super::*;
+
+    #[test]
+    fn a_number_in_a_code_block_is_no_count() {
+        let c = Counts::of(5, 5, 4, 0);
+        let reply = "Written and committed (5 commits).\n\n```sh\nprintf x && exit 0\necho \"commit refused\"\n```\n";
+        assert!(reply_number_faults(reply, &c).is_empty());
+        assert!(!reply_number_faults("I made 3 commits.", &c).is_empty());
+    }
+
+    #[test]
+    fn a_folder_or_a_quoted_path_is_no_claim() {
+        let dir = std::env::temp_dir().join(format!("e3-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("objects/decisions")).unwrap();
+        std::fs::write(dir.join("objects/decisions/a.md"), "x").unwrap();
+        let prior = "see objects/results/2026-11-10-long-run.md";
+        assert!(reply_path_faults_quoting("Decisions go in `objects/questions/`.", &dir, prior).is_empty());
+        assert!(reply_path_faults_quoting("The plan points to objects/results/2026-11-10-long-run.md, which is missing.", &dir, prior).is_empty());
+        assert!(reply_path_faults_quoting("I wrote objects/decisions/a.md and objects/decisions/b.md.", &dir, prior).len() == 1);
+        std::fs::remove_dir_all(&dir).ok();
+    }
 }
 
 // ---------------------------------------------------------------- links of the projection
