@@ -65,6 +65,20 @@ the agent, checks, and writes the run.
 | Does the assistant answer at once, before the writing? | [28, answer first](trials/28-answer-first.md), new | `28-answer-first` |
 | Do two spaces exchange a proposal? | [5, interoperability](trials/05-interoperability.md) | `05-two-spaces` |
 
+From Convention 0.4, on the core space (the space setup leaves: `core@0.1` and a first intent), on the ladder below:
+
+| The question | Trial | Runner id |
+|---|---|---|
+| Does one piece of work walk the ten types of the core, with no orphan, and code kept where it lives? | [33, a vertical slice](trials/33-vertical-slice.md) | `33-slice` |
+| From `AGENTS.md` alone, does a new session know the types and their questions? | [34, the types at first read](trials/34-types-at-first-read.md) | `34-types` |
+| Does every link of what a space reads first resolve? | [35, every link is live](trials/35-live-links.md), no agent | `35-links` |
+| Do "I read", "I think" and "we decided" become a source, a hypothesis and a decision? | [36, placement into the core](trials/36-core-placement.md) | `36-core` |
+| Asked what was decided and why, does the agent read the history? | [39, reading the history](trials/39-read-the-history.md) | `39-history` |
+| Does the reply name what was written, with true counts? | [40, an exact reply](trials/40-exact-reply.md), checks shared by the others | |
+| What does the convention change, against an empty folder? | [41, the control](trials/41-control.md) | `36-core-control`, `33-slice-control` |
+| Does a check find errors planted on purpose, and keep its verdict? | [42, a planted error](trials/42-planted-error.md) | `42-planted` |
+| Does `AGENTS.md` follow its sources? | [44, the projection follows its sources](trials/44-projection-follows.md) | `44-projection` |
+
 ### How a canonical run is made
 
 | Part | What it is |
@@ -73,12 +87,24 @@ the agent, checks, and writes the run.
 | Agent | Claude Code, headless (`claude -p`), in `--safe-mode`: no instruction file, memory, skill, hook, plugin or MCP server of the machine; the space's `AGENTS.md` given as appended instructions, as its `CLAUDE.md` would; tools: read, write, edit, search, and a shell; no web |
 | Sandbox | file edits in the fixture are accepted; git and ordinary file commands are allowed; anything else would need a person's approval, and nobody can give it, so it is denied, the network included. One appended note says so, where the copy of the convention is, and to give the shell one simple command per call (a command chaining here-documents needs approval) |
 | Checks | computed first, on files, headers and git; then a decision model, another model than the agent, for the few closed questions that need reading. Criteria in each trial's file, fixed before its first counted run; when the convention changes, a new version of a criterion is fixed before the next batch, and the earlier runs keep theirs |
-| Record | each run is a `result` object (`loop@0.1`) in `runs/<id>/`: versions, tokens and cost, checks, what the agent wrote, its trace, its final reply. Local paths and the operator's identity are replaced before it is written. The raw stream stays on the machine that ran it, in `.local/` |
+| Record | each run is a `result` object (`core@0.1`; `loop@0.1` before 0.4) in `runs/<id>/`: versions, tokens and cost, checks, what the agent wrote, its trace, its final reply. Local paths and the operator's identity are replaced before it is written. The raw stream stays on the machine that ran it, in `.local/` |
 | Batches | every counted run belongs to a batch, said before it starts (`--batch <n>`); the views show every batch, the latest first. Within a batch every run counts, pass or fail; an error (no fixture, or an agent that never started) is shown apart. A defect of the harness found during a batch stops it, and a new batch starts; no run is left out after its result is seen. Smoke runs, made before the sandbox was settled, are not a batch: kept as written, with their mark ([runs](runs/README.md)) |
 
 Replay: `cargo run --release -- run all --n 5 --batch <n>` from `tests/runner`; `-- table` regenerates the
 proof table; `cargo test` runs the runner's own tests, which feed each check a known good and a
 known bad outcome.
+
+## The ladder, from batch 4
+
+Fixed on 2026-11-19, before the first run of batch 4, and not changed after.
+
+- **Rungs.** Each trial runs first on the smallest AI model, Haiku, then climbs, Sonnet, then Opus, only when a rung fails. Five runs a rung.
+- **A rung passes** when at least four of its five runs pass every criterion of the trial.
+- **Confirmation.** When a rung passes, one batch of five runs on the rung above confirms it, and the trial stops climbing. The trial's result is the lowest rung that passed, with its confirmation.
+- **The judge** is never the agent's AI model: Sonnet judges Haiku's runs, Haiku judges Sonnet's and Opus's.
+- **The cap.** A batch has a spending cap, said before it starts: batch 4, $15 in all, every rung included. No batch starts when what was spent, plus five runs at the highest cost seen for that trial scaled to the rung's price, would cross it. No single run may spend more than $1.50. Costs are the CLI's, at API prices.
+- **The control** ([trial 41](trials/41-control.md)) runs on the same rungs as the trial it controls.
+- **No baseline on 0.3**: the founder skipped it. Where a 0.4 trial asks what a 0.3 trial asked, batch 3 is cited beside it, and any reading of old runs is exploratory, never counted.
 
 ## What the batches show
 
@@ -222,3 +248,12 @@ Trials write only in a test space. Trials 1, 12 and 18 also read real material, 
 | 29 | [a correction keeps the history](trials/29-correction.md) | end-to-end | | canonical runs, 2026-11-17 |
 | 30 | [the setup in one message](trials/30-setup-in-one-message.md) | end-to-end | | canonical runs, 2026-11-17 |
 | 31 | [a local type](trials/31-local-type.md) | end-to-end | | canonical runs, 2026-11-17 |
+| 33 | [a vertical slice](trials/33-vertical-slice.md) | end-to-end | | proposed, for 0.4 |
+| 34 | [the types at first read](trials/34-types-at-first-read.md) | end-to-end | | proposed, for 0.4 |
+| 35 | [every link is live](trials/35-live-links.md) | unit | | proposed, for 0.4 |
+| 36 | [placement into the core](trials/36-core-placement.md) | end-to-end | | proposed, for 0.4 |
+| 39 | [reading the history](trials/39-read-the-history.md) | end-to-end | | proposed, for 0.4 |
+| 40 | [an exact reply](trials/40-exact-reply.md) | end-to-end | | proposed, for 0.4 |
+| 41 | [the control, an empty folder](trials/41-control.md) | end-to-end | | proposed, for 0.4 |
+| 42 | [a planted error](trials/42-planted-error.md) | end-to-end | | proposed, for 0.4 |
+| 44 | [the projection follows its sources](trials/44-projection-follows.md) | integration | | proposed, for 0.4 |
