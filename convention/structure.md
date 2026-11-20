@@ -25,7 +25,7 @@ A space is the unit: a folder or a page, with its `space.md`. An organization is
 | a shared vocabulary (schema.org) | a model |
 | GET, POST | read, propose, decide |
 | the browser | intelligence |
-| the W3C | TheVZion, which holds the protocol, not the network |
+| the W3C | TheVZion, which would hold the protocol, not the network |
 
 What it adds to the web: **meaning** (types that each ask a question), **time** (a loop, and changes that carry a why) and **the human** (who wants, who answers, and what stays with the person).
 

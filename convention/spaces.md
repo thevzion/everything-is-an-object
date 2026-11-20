@@ -53,7 +53,7 @@ Leak paths, to observe:
 ## Federation and identity
 
 - **One authority per space**, no central authority, like email, the web and git. TheVZion is the authority only on the structure. A directory is possible, never an authority over others.
-- **The convention is a protocol**: it is to organizations what HTTP is to servers. To interoperate is to speak the same protocol, in a compatible version ([trial 05](../tests/trials/05-interoperability.md)).
+- **A protocol, in ambition**: the convention would be to organizations what HTTP is to servers. To interoperate is to speak the same convention, in a compatible version ([trial 05](../tests/trials/05-interoperability.md)).
 
 Three questions of authority:
 
