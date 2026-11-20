@@ -243,7 +243,7 @@ A model is a set of types, each a question ([models](models/README.md)).
 
 - **The core.** Every space starts with it: eleven types, the path of a piece of work, from what
   someone wants to what was learned ([the Core model](models/core/model.md)).
-- **Add when you need it.** TheVZion's models, each added with [`setup/install.md`](setup/install.md):
+- **Add when you need it.** The VZion's models, each added with [`setup/install.md`](setup/install.md):
   - [Purpose](models/purpose/model.md): "Why, and toward what?"
   - [Goals](models/goals/model.md): "What do we want to make true, and how will we know?"
   - [Agreements](models/agreements/model.md): "Who may do what, and what have we promised?"
@@ -311,7 +311,7 @@ It is a testbed that already works: [try it](#try-it), break it, and [propose wh
 | [`CHANGELOG.md`](CHANGELOG.md) | what changed, version by version |
 | `git log` | every change, with its `Why:` and `Source:` |
 
-Around it: [TheVZion's source](https://github.com/thevzion/source), the first space written with the
+Around it: [The VZion's source](https://github.com/thevzion/source), the first space written with the
 convention, with its problem, why, goals, decisions, hypotheses and open questions; and
 [thevzion.com](https://thevzion.com), the organization's site.
 
@@ -324,15 +324,15 @@ Everything here is a candidate. Open an issue, and leave out anything private:
 - [Propose a type or a model](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-type-or-model.md): a question no installed type asks.
 - [Report an ambiguous question](https://github.com/thevzion/everything-is-an-object/issues/new?template=ambiguous-question.md): a type's question reads two ways.
 
-Issues are the inbox: a proposal becomes true only by a decision. TheVZion records the decision in
+Issues are the inbox: a proposal becomes true only by a decision. The VZion records the decision in
 [its source](https://github.com/thevzion/source/tree/main/objects/decisions), then it lands here as
 a commit. For an assistant working on this repository: [`AGENTS.md`](AGENTS.md).
 
 ## License
 
-Text, images and models, the run objects of [`tests/runs/`](tests/runs/README.md) included: [CC BY 4.0](LICENSE) · Code, including the runner in [`tests/runner/`](tests/runner/): [Apache 2.0](LICENSE-CODE) · Attribution: TheVZion contributors
+Text, images and models, the run objects of [`tests/runs/`](tests/runs/README.md) included: [CC BY 4.0](LICENSE) · Code, including the runner in [`tests/runner/`](tests/runner/): [Apache 2.0](LICENSE-CODE) · Attribution: The VZion contributors
 
-The decision is in TheVZion's source, not published yet.
+The decision is in The VZion's source, not published yet.
 
 ---
 

@@ -139,7 +139,7 @@ Mira's bike workshop: what we want, and what comes of it.
 | decide | me, my partner |
 ```
 
-- `uri` is the space's address: unique, and it never changes. Write it `<handle>/<name>`, as TheVZion's is `thevzion/source`. A bare folder name (`home`, `workshop`) is unique for no one. In Notion, the URI is the page URL.
+- `uri` is the space's address: unique, and it never changes. Write it `<handle>/<name>`, as The VZion's is `thevzion/source`. A bare folder name (`home`, `workshop`) is unique for no one. In Notion, the URI is the page URL.
 - The line under the title says what the space is for, in one sentence; section 1 of `AGENTS.md` quotes it.
 - For me alone: `space: home`, `uri: <handle>/home`, and Access names only me unless I say otherwise.
 - Access has three verbs: read, propose, decide.

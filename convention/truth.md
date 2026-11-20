@@ -17,11 +17,11 @@ Each place plays one role for each type of object.
 - When a space lives in a folder and in Notion, for each type one side is the Source and the other a Projection ([layout](structure.md#layout-one-object-one-file-one-page)).
 - A git clone is a working copy of the source, which git brings back to it: a repository and its clones count as one source.
 
-## Example: TheVZion
+## Example: The VZion
 
 | Place | Role |
 |---|---|
-| [thevzion/source](https://github.com/thevzion/source): TheVZion's space | Source |
+| [thevzion/source](https://github.com/thevzion/source): The VZion's space | Source |
 | [thevzion/everything-is-an-object](https://github.com/thevzion/everything-is-an-object), this repository: the convention and the models | Source |
 | the collective's workspace, for operations (members only) | Source |
 | thevzion.com, `llms.txt`, `structure.json`, the public Notion template | Projections |

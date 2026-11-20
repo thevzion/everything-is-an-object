@@ -1,6 +1,6 @@
 # Models
 
-Status: candidate. The core is at version `0.1`, TheVZion's other models at `0.2`. The trials of
+Status: candidate. The core is at version `0.1`, The VZion's other models at `0.2`. The trials of
 Convention 0.4 start from the core alone and have not run yet
 ([trial 33](../tests/trials/33-vertical-slice.md)); [trial 9](../tests/trials/09-placement.md)
 tested the seven types `organization@0.1` started with.
@@ -60,7 +60,7 @@ each header, and moves `schedule` to `goals@0.2`.
 
 ## Add when you need it
 
-TheVZion's models. A model is installed by asking for it: [`setup/install.md`](../setup/install.md)
+The VZion's models. A model is installed by asking for it: [`setup/install.md`](../setup/install.md)
 is the prompt that does it, and regenerates the table of types in `AGENTS.md`. These families were
 first found in a real workspace built by intuition, before any of this was written down.
 
@@ -72,7 +72,7 @@ first found in a real workspace built by intuition, before any of this was writt
 | [Knowledge](knowledge/model.md) | What do we know, and what do we keep? | `document`, `material`, `person`, `journal`, `term` | the space keeps writings, things collected, contacts, a journal or its own words |
 | [Capital](capital/model.md) | What can the person do now that they couldn't before? | `capability` (private) | a person wants to see what they can now do; in a home only |
 
-Two assemblies, TheVZion's distribution:
+Two assemblies, The VZion's distribution:
 
 | Model | Includes | For |
 |---|---|---|
@@ -138,7 +138,7 @@ questions such a model might ask. Game has a first sketch, and other seeds are l
 - **Writing**: What is the piece about, in one sentence? Who reads it? What is each part for?
 - **Brainstorm**: What are we looking for? Which ideas came? Which do we keep, and why?
 
-Open, in TheVZion's source: where a model lives and how a space references it
+Open, in The VZion's source: where a model lives and how a space references it
 ([where-a-model-lives](https://github.com/thevzion/source/blob/main/objects/questions/where-a-model-lives.md)),
 the format of a model and of a seed
 ([model-and-seed-format](https://github.com/thevzion/source/blob/main/objects/questions/model-and-seed-format.md)),

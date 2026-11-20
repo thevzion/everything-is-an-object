@@ -21,7 +21,7 @@ The first trial, proposed. At a small scale, it exercises placement ([trial 9](0
 ## Setting
 
 - A test space with the Organization model ([organization](../../models/organization/model.md)).
-- The intents: the real messages that produced the architecture of the convention and of TheVZion's source, about fifteen, used with their author's consent. The messages themselves are in neither repository.
+- The intents: the real messages that produced the architecture of the convention and of The VZion's source, about fifteen, used with their author's consent. The messages themselves are in neither repository.
 - Two turns.
 - Read capture on: the agent's adapter records what it reads.
 - Those messages already produced a long document, written without the convention. It is the long-document condition of [trial 14](14-review.md), on real data.

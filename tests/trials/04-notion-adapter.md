@@ -272,7 +272,7 @@ ceilings, signatures, anonymous access or template distribution. Notion's
 last editor identity was not available in these reads; the simulated edits were
 made and attributed locally to the trial operator, not a real person.
 
-TheVZion's task tracker was searched read-only. No task names this trial. An
+The VZion's task tracker was searched read-only. No task names this trial. An
 earlier template project has tasks for installation testing, correction,
 measurement and publication preparation; they concern a different kit and were
 not changed.

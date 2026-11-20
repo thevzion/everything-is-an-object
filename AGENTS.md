@@ -43,7 +43,7 @@ Make it explicit.
 | a maintainer | revise `tests/` and `setup/`, fix links and wording that change no rule, marked `Source: inferred` | changes to `convention/` or `models/` (every space conforms to them), migrations, anything that comes from elsewhere | decide what the convention says; push, publish or post |
 | a contributor | | everything: your fork, then a pull request or an issue | the same |
 
-Decisions about the convention are TheVZion's. They are recorded in its source
+Decisions about the convention are The VZion's. They are recorded in its source
 ([objects/decisions/](https://github.com/thevzion/source/tree/main/objects/decisions)), then
 land here as a commit.
 
@@ -57,7 +57,7 @@ private names, no links to private workspaces, in files, commits or issues.
 
 ## Writing
 
-- Links inside this repository are relative paths. A link to TheVZion's source is a full URL
+- Links inside this repository are relative paths. A link to The VZion's source is a full URL
   (`https://github.com/thevzion/source/...`).
 - Revise before you add: change a file or add a link before adding a model or a type.
 - One change per commit, where `<object>` names the part that changes (`doctrine`, `primitives`,

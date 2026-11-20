@@ -48,7 +48,7 @@ Why now: each time the executor grew more capable, the source moved closer to pe
 | **0. Doctrine** (convention) | how intelligence behaves | make explicit, discern, link, commit rather than wait, mark the inferred, correct precisely |
 | **1. Structure** (convention) | independent of any domain | objects, links, changes; URI, truth, access; adapters |
 | **2. Models** | a pluggable, versioned library of types, each with its question | the core, in every space; the models added when a space needs them, Organization and Home among them; ideas and seeds ([models](../models/README.md)) |
-| **3. Spaces** | real spaces, each its own authority, each with its models | TheVZion, a home, a company |
+| **3. Spaces** | real spaces, each its own authority, each with its models | The VZion, a home, a company |
 
 - Content depends on the convention and the models, never the reverse.
 - The core is the default: every space starts with its eleven types. Organization is an assembly a group adds, not the foundation. The center stays the person.
@@ -103,7 +103,7 @@ Three doors, one convention:
 | **home** | a person's own space: the root of their tree, and the space of their organization of one |
 | **intelligence** | the capacity to understand and to produce: what writes, links, marks and responds, whatever runs it |
 | **holder** | what holds a role and acts in it: a person, a model, a rule, a machine ([roles](roles.md)) |
-| **agent** | only in its technical sense (an AI agent working in a folder, an agent over MCP) and in the W3C PROV mapping, where an agent includes people (decision in TheVZion's source, not published yet) |
+| **agent** | only in its technical sense (an AI agent working in a folder, an agent over MCP) and in the W3C PROV mapping, where an agent includes people (decision in The VZion's source, not published yet) |
 
 ## Prior art
 

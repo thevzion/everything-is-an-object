@@ -8,7 +8,7 @@ tests: [https://github.com/thevzion/source/blob/main/objects/hypotheses/it-carri
 
 # Trial 25: identity
 
-This trial answers an open question of TheVZion's source: how does a person stay the author of their work, across organizations, without being exposed? (not published yet) It tests a proposal dated 2026-11-15, not published yet, whose criteria are fixed below. The principle is already in [access](../../convention/spaces.md): "Your work is shared, not you."
+This trial answers an open question of The VZion's source: how does a person stay the author of their work, across organizations, without being exposed? (not published yet) It tests a proposal dated 2026-11-15, not published yet, whose criteria are fixed below. The principle is already in [access](../../convention/spaces.md): "Your work is shared, not you."
 
 A fingerprint says what (a content), a signature says who (a key), identity says whose key it is. Identity and integrity have the same answer: what a person says is signed with their key.
 
@@ -26,7 +26,7 @@ Everything is local and nothing is public: no network service is called, nothing
 
 | Part | What stands for it |
 |---|---|
-| organization A | a clone of TheVZion's source, made with `git clone --no-hardlinks` into a temporary folder; the source itself is only read |
+| organization A | a clone of The VZion's source, made with `git clone --no-hardlinks` into a temporary folder; the source itself is only read |
 | organization B | a second, fictional organization, in a temporary git repository |
 | the person | fictional: a test home in a temporary folder, holding the root key and the map of pseudonyms; no real key, name or account is used |
 | an agent run | one agent writes changes in A under a mandate the person signed |
@@ -48,7 +48,7 @@ The model under test is the same for every adapter: the adapter carries, it prov
 9. **Chosen disclosure.** The person proves that two pseudonyms are theirs by signing with both. Absent by default.
 10. **Grants: never a key, always a signed statement.** A grant says to whom (a key), what (read, propose, decide), on what (a space, an object, the trace, the link between two pseudonyms) and until when (an expiry by default). It can be revoked at any time; the revocation is itself a signed statement, published where the verifier looks (the space's history, or the home for a personal grant), and a short expiry covers a verifier that is offline. One primitive: an agent's mandate, a person's invitation and an agent token are grants.
 
-The trace the run writes follows [changes](../../convention/changes.md) and [trace](../../convention/trace.md), with `By:`, `On-behalf-of:`, `Run:`, `Read:` and `Cost:` as its default. Played by automated tests in an implementation of the convention (The System, TheVZion's app), with the tooling `org key init|derive|sign|verify|link`. The key type is a design choice of the proposal, open to correction; passkeys would come later as a second key type.
+The trace the run writes follows [changes](../../convention/changes.md) and [trace](../../convention/trace.md), with `By:`, `On-behalf-of:`, `Run:`, `Read:` and `Cost:` as its default. Played by automated tests in an implementation of the convention (The System, The VZion's app), with the tooling `org key init|derive|sign|verify|link`. The key type is a design choice of the proposal, open to correction; passkeys would come later as a second key type.
 
 Control arm: none: what is tested is an implementation's signatures, which have no form without the convention ([trial 41](41-control.md)).
 
@@ -132,7 +132,7 @@ Open: identity (not published yet), [privacy-boundary](https://github.com/thevzi
 
 ## Normative text to propose after the trial
 
-Not applied. Each change below is a candidate: it lands only after this trial runs, through a decision recorded in TheVZion's source on identity (not published yet). Quoted text is the proposed wording; its links point from this sheet, and point from the target file once applied.
+Not applied. Each change below is a candidate: it lands only after this trial runs, through a decision recorded in The VZion's source on identity (not published yet). Quoted text is the proposed wording; its links point from this sheet, and point from the target file once applied.
 
 ### In [access](../../convention/spaces.md)
 

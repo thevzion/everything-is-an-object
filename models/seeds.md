@@ -4,7 +4,7 @@ Status: candidate, untested. Ideas, not models ([models](README.md#ideas-not-mod
 
 ## Game
 
-Game describes the thing made, when it is a game. It is an idea, not one of TheVZion's models: not
+Game describes the thing made, when it is a game. It is an idea, not one of The VZion's models: not
 every space makes a game. A space that makes one takes the Organization model to make it, and the
 Game model for the thing made. Neither owns the other: a game can be designed without an
 organization, and an organization can exist without a game.

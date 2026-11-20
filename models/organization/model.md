@@ -12,7 +12,7 @@ includes: [core@0.1, purpose@0.2, goals@0.2, agreements@0.2]   # knowledge@0.2 w
 An organization is an intent made explicit enough that others, people or intelligences, act on
 it. The Organization model is not the foundation, and not the default: every space starts with the
 core, and Organization adds what a group needs to act on what it wants, its purpose, its goals and
-its agreements. With Home, it is TheVZion's distribution. The center stays the person. An
+its agreements. With Home, it is The VZion's distribution. The center stays the person. An
 organization is a space that follows this model; the structure's rules, written for organizations,
 hold for any space.
 
