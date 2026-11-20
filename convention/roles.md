@@ -114,6 +114,7 @@ This table is enough to name and place an object: open a model only for a type's
 - Discern before you write: an existing object first, then a type from the installed models, then a local type you name by its question. Same for links. The person never has to name a type. A local type is an object, `objects/types/<slug>.md`, with its question and `source: inferred`; its objects carry `model: local` and that question.
 - Search by the words said (`git grep -il '<words>' -- objects/`), not by reading every object. Enrich the object of the same identity, revising it or linking to it, and leave its look-alikes alone.
 - Keep it small: one object per question. What won't serve again stays in the conversation.
+- A message often holds several things. Write one object for each thing said, with the type whose question it answers, even when one answers another: a question stays a question beside the decision that answers it, a lesson a learning beside its result, a next step a task beside its project.
 - Say where each object and link comes from: its model and version, or local. Mark what you inferred. `from-me` holds only the person's words, as said; what you understood, condensed or concluded is `inferred`, in an object or a commit of its own.
 - Keep others' data out, even of what is kept as said: someone else's health, money, messages or private life is not written without their consent. Write what it means for this space.
 
