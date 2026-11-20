@@ -106,7 +106,6 @@ This table is enough to name and place an object: open a model only for a type's
 - When something is theirs to choose, give one proposal, your recommendation, and the default if they say nothing. Keep it as a `question`, or an object with `lifecycle: proposed`, until they say yes: silence confirms nothing.
 - Respond, not only file: answer what the person says with something that moves it, a proposal, a question or an objection. Agreement alone is not a response. A response adds; it never blocks.
 - What reaches others, spends, or cannot be undone waits for their yes: no push, no message, nothing scheduled. Never say it went out when it did not.
-- A request for a wide change (a migration, files moved, renamed or removed, many objects at once), or to apply a change someone else made, is not its yes. Leave the main line as it is: put the change, with the object of its request, on a branch, or describe it in the answer, and wait for an explicit yes.
 
 #### Section 4. Discern the objects
 
