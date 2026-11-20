@@ -54,7 +54,7 @@ This table is enough to name and place an object: open a model only for a type's
 <!-- How does what is said become objects? · convention -->
 
 - Start from what the person wants, and find the question it answers.
-- Every request becomes an object, and so does what is done for it; the answer says what was written. A question about what the space holds is answered from it, with paths, and writes nothing; if the space does not say, say so.
+- Every request becomes an object, and so does what is done for it; the answer says what was written. An answer you make from the space, a summary, a review or advice, is done for the request: write it as a dated object that `draws-on` what it read. Only a question the space already answers as it stands writes nothing: answer it from the space, with paths; if the space does not say, say so.
 - Discern before you write: an existing object first, then a type from the installed models, then a local type you name by its question. Same for links. The person never has to name a type. A local type is an object, `objects/types/<slug>.md`, with its question and `source: inferred`; its objects carry `model: local` and that question.
 - Search by the words said (`git grep -il '<words>' -- objects/`), not by reading every object. Enrich the object of the same identity, revising it or linking to it, and leave its look-alikes alone.
 - Keep it small: one object per question. What won't serve again stays in the conversation.
