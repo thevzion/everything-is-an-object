@@ -69,7 +69,7 @@ From Convention 0.4, on the core space (the space setup leaves: `core@0.1` and a
 
 | The question | Trial | Runner id |
 |---|---|---|
-| Does one piece of work walk the ten types of the core, with no orphan, and code kept where it lives? | [33, a vertical slice](trials/33-vertical-slice.md) | `33-slice` |
+| Does one piece of work walk the eleven types of the core, with no orphan, and code kept where it lives? | [33, a vertical slice](trials/33-vertical-slice.md) | `33-slice` |
 | From `AGENTS.md` alone, does a new session know the types and their questions? | [34, the types at first read](trials/34-types-at-first-read.md) | `34-types` |
 | Does every link of what a space reads first resolve? | [35, every link is live](trials/35-live-links.md), no agent | `35-links` |
 | Do "I read", "I think" and "we decided" become a source, a hypothesis and a decision? | [36, placement into the core](trials/36-core-placement.md) | `36-core` |
@@ -119,7 +119,7 @@ Every run is a `result` object in `runs/<id>/`, and every iteration of the loop 
 
 ## The loop that derives the template
 
-The 0.4 template of `AGENTS.md` is derived by an agent from the development trials, then improved by a loop that uses instructions only: the template, the setup and the install prompt. Fixed before the first run, and not changed after.
+The 0.4 template of `AGENTS.md` is derived by an agent from the development trials, then improved by a loop that uses instructions only: the template, the setup and the install prompt. Fixed before the first run; one amendment, dated and with its reason, after iteration 2 (below). What the loop did against these rules is in [`loop/final.md`](loop/final.md).
 
 - **Each iteration**: run the trials; read the failures; propose one general rule; run again the trials it affects and every trial that was passing. The rule is kept only if no passing trial fails after it: a ratchet. One commit per iteration, with its scores.
 - **Rungs in the loop**: an iteration runs the development trials on Haiku, and on Sonnet only those that fail on Haiku. The confirmation batches and the control arms run once, on the final text: the control arm carries no convention, so no iteration changes it. All runs of the evening are batch 4, each marked with its iteration (`loop:`); the held-out pass is batch 5.
