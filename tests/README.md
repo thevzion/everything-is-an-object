@@ -136,7 +136,7 @@ The 0.4 template of `AGENTS.md` is derived by an agent from the development tria
 
 Fixed on 2026-11-20, before batch 6 started, and not changed after.
 
-- **What it measures**: the exact text that is published. Every trial the runner can run with an agent (79 ids), five runs each, on Haiku, the convention arm only. The control arm carries no convention, so its runs of batches 4 and 5 still hold, and the effect is read against them.
+- **What it measures**: the exact text that is published. Every trial the runner can run with an agent (77 ids), five runs each, on Haiku, the convention arm only. The control arm carries no convention, so its runs of batches 4 and 5 still hold, and the effect is read against them.
 - **A regression**: an id that passed, 4 of 5 or better, in its last counted batch, and falls below 4 of 5. It runs five more times on the same text, and is a regression only if its ten runs pooled pass fewer than eight.
 - **What follows**: a regression is fixed, or the change that caused it is reversed, before the text is published. The batch is the reference for the next change: every later text runs the same ids and is read against it.
 - **What it is not**: a held-out count. The held-out lists are revealed; for trials the text never saw, the count that holds stays batch 5.
