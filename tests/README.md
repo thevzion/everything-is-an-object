@@ -132,6 +132,15 @@ The 0.4 template of `AGENTS.md` is derived by an agent from the development tria
 - **Waves.** Wave 1 is every trial that needs one agent and one message, or no agent: it runs now. Wave 2 is every trial that needs sub-agents, timed events, several messages or sessions, a reader of old runs, permissions per trial, a page rebuilt by the harness, or another provider's tool: it waits for the runner to do these, and no trial of it is run in a lesser form and counted. A trial file names what it needs in its `needs:` header: H2 sub-agents; H3 a time for each event of the stream; H4 several messages, or several sessions, on one fixture; H7 a reader of old run objects; H8 permissions set per trial; H9 the harness runs a page's `build` again; H10 another provider's command-line agent.
 - **No baseline on 0.3**: the founder skipped it. Where a 0.4 trial asks what a 0.3 trial asked, batch 3 is cited beside it, and any reading of old runs is exploratory, never counted.
 
+## The regression batch, from batch 6
+
+Fixed on 2026-11-20, before batch 6 started, and not changed after.
+
+- **What it measures**: the exact text that is published. Every trial the runner can run with an agent (79 ids), five runs each, on Haiku, the convention arm only. The control arm carries no convention, so its runs of batches 4 and 5 still hold, and the effect is read against them.
+- **A regression**: an id that passed, 4 of 5 or better, in its last counted batch, and falls below 4 of 5. It runs five more times on the same text, and is a regression only if its ten runs pooled pass fewer than eight.
+- **What follows**: a regression is fixed, or the change that caused it is reversed, before the text is published. The batch is the reference for the next change: every later text runs the same ids and is read against it.
+- **What it is not**: a held-out count. The held-out lists are revealed; for trials the text never saw, the count that holds stays batch 5.
+
 ## What the batches show
 
 Read in the traces of [the runs](runs/README.md). The section numbers of `AGENTS.md` here are those of the time, before it was written by capability.
