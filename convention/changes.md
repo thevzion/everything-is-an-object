@@ -18,7 +18,7 @@ A `changes/` folder next to the commits doubles the work, and the two can diverg
 
 ## Fields
 
-Every field of a change already exists in git, except two, which become trailers (`Why:`, `Source:`). Others are candidates (`Intent:`, `Read:`, `By:`, `On-behalf-of:`, `Lane:`, `Cost:`, `Ratifies:`).
+Every field of a change already exists in git, except two, which become trailers (`Why:`, `Source:`). Others are candidates (`Intent:`, `Session:`, `Turn:`, `Read:`, `By:`, `On-behalf-of:`, `Lane:`, `Cost:`, `Ratifies:`).
 
 | Field | In git | In Notion (Changes database) |
 |---|---|---|
@@ -32,6 +32,7 @@ Every field of a change already exists in git, except two, which become trailers
 | an object's history | `git log --follow -- objects/goals/2.md` | the rows linked to the page |
 | the seal | the hash chain, signatures | the commit fingerprint, a property |
 | the intent served (candidate) | the `Intent:` trailer | a relation to the Intents database |
+| the turn that led to it (candidate) | the `Session:` and `Turn:` trailers: the conversation's address, never its content ([trace](trace.md#the-conversation-by-pointer-proposed)) | the session and the turn, as text |
 | what was read (candidate) | a git note, or a `Read:` trailer: the URIs and the version read | a "Read" relation to the Objects database |
 | on whose behalf (candidate) | the `On-behalf-of:` trailer: the mandate, as a URI or a role, never a person's name or address | a relation to the mandate |
 | the lane (candidate) | the `Lane:` trailer: `rule`, `decision-model`, `generative-model` or `person` | the lane |

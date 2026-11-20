@@ -17,7 +17,7 @@ The structure makes explicit what is written: the object, its type, its links, t
 | the model and type it used | `model@version`, in the header | the [object header](structure.md#the-object-header) |
 | the doctrine it followed | the version of the projection read (`AGENTS.md`) | the [doctrine](doctrine.md) and its projections |
 | what it read outside: a page, documentation | a Pointer: the address and the date | the Pointer role ([truth](truth.md)) |
-| the conversation | nothing: the trace points, it does not copy; what counts in the person's words is already the intent | |
+| the conversation | its address, the session and the turn ([proposed](#the-conversation-by-pointer-proposed)); the trace points, it does not copy, and what counts in the person's words is already the intent | |
 
 ## Two links, and no new kind
 
@@ -25,7 +25,7 @@ The Change gains one relation, and the Link one kind.
 
 | Link | Carried by | How it is obtained | Quality |
 |---|---|---|---|
-| **`read`**: what the agent read | the change, with the version read | **observed**: the agent's adapter records it from its tool calls (files opened, pages read) | complete and free, but noisy: an agent reads more than it uses |
+| **`read`**: what the agent read | the change, with the version read | **observed**: the agent's adapter records it from its tool calls (files opened, pages read) | free, but noisy: an agent reads more than it uses; and complete only for what goes through the client's tools, as a read made by a shell command escapes it |
 | **`draws on`**: what the object rests on | the object, like `serves` | **declared** by intelligence | precise, and fallible |
 
 **The gap between the two is a signal.**
@@ -40,6 +40,22 @@ The Change gains one relation, and the Link one kind.
 | Notion | a "Read" relation from the Changes database to the Objects database |
 
 Open: [where `read` lives](https://github.com/thevzion/source/blob/main/objects/questions/where-read-lives.md), [the unit of `draws on`](https://github.com/thevzion/source/blob/main/objects/questions/draws-on-unit.md).
+
+## The conversation, by pointer (proposed)
+
+The conversation is a source like a repository or a page: it lives outside the space, and the space keeps its address, never its content.
+
+- **The address.** A turn is named by its session and its place in it: `Session: <client>:<session id>` and `Turn: <message id>`, as the client gives them, two trailers on each change the turn led to. They are written when the change is made: a link guessed afterwards, from the time, misses the cause.
+- **Where the conversation lives.** With its author, outside every space, never pushed: one file per session, in the author's local data folder. A session can touch several spaces, so it belongs to the person who spoke, not to a space. It holds what no space should: tool output, machine paths, other people's data.
+- **The format.** Each client keeps its own transcript, which stays as the evidence. Its adapter writes beside it one neutral line per turn (JSON Lines): the session, the turn, who spoke, when, the words, and what the turn read, wrote and committed. Tools read the neutral file; an index of the turns is derived from it and from git, and can be rebuilt at any time.
+- **Who sees what.** The author follows any object back to the message that asked for it. Anyone else sees the pointer, the person's words in the intent, and the why; for more, they ask the author.
+- **What it makes measurable.** The space holds the turns that left a change; only the conversation holds every turn. A check run where the conversation is counts the turns that left nothing, and writes its result in the space, not the conversation.
+
+Found on a first index of a real session (2026-11-20), joining its transcript to git with no AI model:
+
+- a decision relayed at night and committed hours later was placed, by time, under an automatic trigger that had nothing to do with it;
+- the client's tool calls missed the reads and writes made by shell commands: what changed is read from git, and who asked and when from the conversation;
+- work not yet committed was invisible to both.
 
 ## What it closes
 
