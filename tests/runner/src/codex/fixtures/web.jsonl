@@ -1,0 +1,5 @@
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"a","type":"web_search","query":"synthetic query","action":{"type":"search"},"results":[]}}
+{"type":"item.completed","item":{"id":"a","type":"web_search","query":"synthetic query","action":{"type":"search"},"results":[]}}
+{"type":"item.completed","item":{"id":"b","type":"agent_message","text":"Done."}}
+{"type":"turn.completed","usage":{"input_tokens":10,"output_tokens":5}}

@@ -94,6 +94,85 @@ Replay: `cargo run --release -- run all --n 5 --batch <n>` from `tests/runner`; 
 proof table; `cargo test` runs the runner's own tests, which feed each check a known good and a
 known bad outcome.
 
+### Codex as an alternative CLI
+
+`run` accepts `--backend claude|codex`, `--judge-backend claude|codex`,
+`--codex <executable>`, `--model <id>` and `--judge <id>`. With no backend flags,
+Claude, Sonnet and Haiku remain the defaults. The judge backend follows the agent
+backend unless selected explicitly. Codex defaults to `gpt-6.1-sol` for the agent,
+`gpt-6-astra` for the judge, and one job. These are requested ids, not verified
+account capabilities. Equal requested agent and judge ids on the same backend
+are rejected; alias resolution is not available from the Codex stream.
+
+For one smoke run, from the repository root, after building the runner:
+
+```powershell
+tests/runner/target-codex/release/convention-trials.exe run 02-reuse --batch 7 --n 1 --jobs 1 --backend codex --judge-backend codex --codex codex --model gpt-6.1-sol --judge gpt-6-astra --records .local/codex-smoke --keep
+```
+
+Use a fresh batch number and the actual Codex executable path when `codex` is not
+on PATH. This command is an example, not a recorded trial. No real Codex trial
+was run to qualify this backend. A coordinator must first check the installed
+CLI's real stream, instruction isolation, tool controls and Git writes in a smoke
+run with fictional material, including the control arm and an empty setup.
+
+The command is built as separate arguments to `std::process::Command`:
+
+```text
+codex exec --json -m <model> -C <space> --skip-git-repo-check -s workspace-write -o <last-message-file> --ignore-user-config --ignore-rules --ephemeral -c web_search="disabled" -c features.multi_agent=false [--add-dir <fixture>] -
+```
+
+The prompt goes to stdin as UTF-8, then stdin closes. Codex reads the fixture's
+`AGENTS.md` natively; it is not appended to the prompt. The existing `CLAUDE.md`
+wrapper stays in the common fixture. Empty and control fixtures gain no instruction
+file. The transport note describes the same fixture boundary in either arm, with
+the convention reference only in the convention arm. Inherited `CODEX_*` and
+`CLAUDE*` session variables are removed. The runner neither sets `CODEX_HOME` nor
+reads or copies credentials. The two ignore flags request isolation from personal
+configuration and rules; synthetic tests cannot establish their live scope.
+
+The Codex judge uses a separate empty workspace, `read-only`,
+`project_doc_max_bytes=0`, `features.shell_tool=false`, and
+`features.apply_patch_freeform=false`. Its fixed question and material prompt keeps
+the existing hash. Any tool item, unknown item, failed process or incomplete trace
+rejects the verdict. The CLI's enforcement of these configuration switches still
+needs a live check; a rejected tool-using answer does not prove that no tool ran.
+
+Each new run records both backends, requested models and CLI versions. The public
+record carries the executable name; its full invocation and prompt hash stay in
+private process state. JSONL, stderr, last reply, process status and judge streams
+are kept outside the evaluated space and hashed with the run's other state.
+Item ids merge started, updated and completed snapshots without moving their first
+appearance. Native item types, statuses, results, file-change kinds, raw usage and
+unknown events remain inspectable. A valid result requires a successful final turn,
+exit code zero and agreement with the last-message file. Timeouts kill and reap
+the CLI and request termination of its process tree, retaining the partial stream.
+Repeated terminal events without a new `turn.started` share one usage report;
+complete replayed turns cannot be distinguished without a reliable turn id.
+
+Codex input tokens already include cached input; cache writes and reasoning output
+are retained separately without inventing an addition rule. Dollar cost and quota
+utilization are not reported. Read/search counts and permission denials are not
+measured; turns are not comparable to Claude's. P3 and P4 of the notes comparison
+remain unanswered for Codex. A write first exposed only at completion makes the
+answer-before-write check unanswered. Shell access detection remains a heuristic,
+not a complete file-access audit; negative read-boundary checks remain unanswered.
+Receipt timestamps and resolved model identities are not measured by this backend.
+
+For a run using Codex, `--max-runs` defaults to 10 attempts per batch and
+`--max-invocations` to 60 CLI attempts, including agent and judge calls, across
+restarts. Atomic reservations live beside the private state in
+`batch-<n>-attempts/`; failed and interrupted attempts consume their reservation.
+An explicit higher limit increases that batch's allowance. `--timeout-min` limits
+each Codex invocation. `--max-utilization` cannot guard Codex calls, and dollar
+`--per-run-cap` and `ladder` are rejected when either backend is Codex.
+
+Offline proof, from `tests/runner`, with `CARGO_TARGET_DIR=target-codex`:
+`cargo test --release` and `cargo build --release`. The new JSONL fixtures are
+handwritten examples of the reviewed event contract, including error forms not
+observed in its source stream. A compiled local fake CLI tests stdin, output files,
+exit failures, timeouts and judge rejection without a provider or network.
+
 ## The ladder, from batch 4
 
 Fixed on 2026-11-19, before the first run of batch 4, and not changed after.

@@ -115,8 +115,7 @@ pub fn seen(records: &Path, batch: &str) -> Vec<Seen> {
         if first(&h, "type") != "result" || first(&h, "batch") != batch {
             continue;
         }
-        let num = |k: &str| first(&h, k).parse::<f64>().unwrap_or(0.0);
-        out.push(Seen { trial: first(&h, "trial"), rung: rung_of(&h), cost: num("cost-usd") + num("judge-cost-usd") });
+        out.push(Seen { trial: first(&h, "trial"), rung: rung_of(&h), cost: crate::record::reported_cost(&h).unwrap_or(f64::INFINITY) });
     }
     out
 }

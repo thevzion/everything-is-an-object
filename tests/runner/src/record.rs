@@ -152,6 +152,12 @@ fn replace_ci(s: &str, term: &str, by: &str) -> String {
 
 /// What a run object records besides the trace and the checks.
 pub struct RunMeta {
+    pub backend: crate::agent::Backend,
+    pub judge_backend: crate::agent::Backend,
+    pub requested_model: String,
+    pub requested_judge: String,
+    pub judge_cli: String,
+    pub executable: String,
     pub date: String,
     pub run: usize,
     pub batch: String,
@@ -288,11 +294,23 @@ pub fn write_run(
     s.push_str(&format!("run: {}\nbatch: {}\nloop: {}\n", meta.run, meta.batch, meta.loop_iteration));
     s.push_str(&format!("outcome: {}\noutcome-checks: {}\npassed: {}/{}\nchecks: {}\nkinds: {}\n", out, if out == "error" { "error" } else { outcome_checks(checks) }, passed, checks.len(), checks_line(checks), kinds_line(checks)));
     s.push_str(&format!("agent: {}\ncli: {}\njudge: {}\njudge-prompt: {}\nconvention: {}\n", meta.agent_model, meta.cli, meta.judge_model, judge_prompt, meta.convention));
+    s.push_str(&format!("backend: {}\nrequested-model: {}\njudge-backend: {}\nrequested-judge: {}\njudge-cli: {}\n", meta.backend.name(), meta.requested_model, meta.judge_backend.name(), meta.requested_judge, meta.judge_cli));
+    // Public records keep the executable name; machine paths remain in private process state.
+    let executable = meta.executable.replace('\\', "/");
+    s.push_str(&format!("executable: {}\n", executable.rsplit('/').next().unwrap_or("unknown")));
     s.push_str(&format!("started: {}\nended: {}\nseconds: {}\n", meta.started, meta.ended, trace.duration_ms / 1000));
+    let codex = meta.backend == crate::agent::Backend::Codex;
+    let codex_judge = meta.judge_backend == crate::agent::Backend::Codex && checks.iter().any(|c| c.judged);
+    if codex_judge { s.push_str("judge-resolved-model: unknown\njudge-options: read-only; no project instructions; disabling shell and patch tools requested; reject tool use or unknown items\n"); }
     s.push_str(&format!(
-        "turns: {}\ntokens-in: {}\ntokens-cache-write: {}\ntokens-cache-read: {}\ntokens-out: {}\ncost-usd: {:.4}\njudge-cost-usd: {:.4}\n",
-        trace.turns, trace.tokens_in, trace.tokens_cache_write, trace.tokens_cache_read, trace.tokens_out, trace.cost_usd, meta.judge_cost
+        "turns: {}\ntokens-in: {}\ntokens-cache-write: {}\ntokens-cache-read: {}\ntokens-out: {}\ncost-usd: {}\njudge-cost-usd: {}\n",
+        if codex { "not comparable".into() } else { trace.turns.to_string() }, trace.tokens_in, trace.tokens_cache_write, trace.tokens_cache_read, trace.tokens_out,
+        if codex { "unknown".into() } else { format!("{:.4}", trace.cost_usd) }, if codex_judge { "unknown".into() } else { format!("{:.4}", meta.judge_cost) }
     ));
+    if let Some(c) = &trace.codex {
+        s.push_str(&format!("resolved-model: {}\nusage-normalization: codex-v1-input-includes-cache\nprocess-exit: {}\nquota-utilization: not measured\nwrite-order: {}\n", if trace.model.is_empty() { "unknown" } else { &trace.model }, c.exit_code.map(|n| n.to_string()).unwrap_or_else(|| "unknown".into()), if c.order_known { "first item appearances" } else { "unknown" }));
+        s.push_str("codex-options: exec --json --skip-git-repo-check -s workspace-write --ignore-user-config --ignore-rules --ephemeral -c web_search=disabled -c features.multi_agent=false; prompt on stdin\n");
+    }
     s.push_str(&format!(
         "agents-md: {}\nsetup-prompt: {}\ninstall-prompt: {}\nprompt: {}\nfixture: {}\nfixture-tree: {}\n",
         meta.agents_md,
@@ -324,7 +342,11 @@ pub fn write_run(
     for (k, v) in measures {
         s.push_str(&format!("| {} | {} |\n", k, cell_text(v)));
     }
-    s.push_str(&format!("| cost | ${:.4}, and ${:.4} for the decision model; {} turns, {} s |\n", trace.cost_usd, meta.judge_cost, trace.turns, trace.duration_ms / 1000));
+    if codex || codex_judge {
+        s.push_str(&format!("| cost | Codex cost not reported; {} s |\n", trace.duration_ms / 1000));
+    } else {
+        s.push_str(&format!("| cost | ${:.4}, and ${:.4} for the decision model; {} turns, {} s |\n", trace.cost_usd, meta.judge_cost, trace.turns, trace.duration_ms / 1000));
+    }
     s.push_str("\n## What the agent wrote\n\n");
     s.push_str(&fence(wrote));
     s.push_str("\n## The space's own files at the end\n\n");
@@ -348,6 +370,11 @@ pub fn write_run(
         s.push('\n');
     }
     s.push_str("\n## Final reply\n\n");
+    if let Some(c) = &trace.codex {
+        s.push_str("Codex diagnostics and native item snapshots (line numbers refer to the private JSONL stream):\n\n");
+        s.push_str(&fence(&serde_json::json!({"errors": c.errors, "warnings": c.warnings, "items": c.items, "usage": c.usage, "unknown": c.unknown}).to_string()));
+        s.push('\n');
+    }
     s.push_str(&fence(&trace.final_text));
     let s = scrub(&s, fixture_root, terms);
     let s = scrub(&s, &setup.space, terms);
@@ -441,7 +468,7 @@ struct RunRow {
     date: String,
     agent: String,
     convention: String,
-    cost: f64,
+    cost: Option<f64>,
     tokens: u64,
     seconds: u64,
     checks: Vec<(String, String)>,
@@ -535,8 +562,8 @@ fn load_runs(repo: &Path) -> Vec<RunRow> {
             date: first(&h, "date"),
             agent: first(&h, "agent"),
             convention: first(&h, "convention"),
-            cost: num("cost-usd") + num("judge-cost-usd"),
-            tokens: (num("tokens-in") + num("tokens-cache-write") + num("tokens-cache-read") + num("tokens-out")) as u64,
+            cost: reported_cost(&h),
+            tokens: (num("tokens-in") + num("tokens-out") + if first(&h, "backend") == "codex" { 0.0 } else { num("tokens-cache-write") + num("tokens-cache-read") }) as u64,
             seconds: num("seconds") as u64,
             checks,
             denied,
@@ -556,6 +583,19 @@ fn median(mut v: Vec<f64>) -> f64 {
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     let n = v.len();
     if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 }
+}
+
+/// Historical records without cost fields retain their old zero default. Explicit unknowns do not.
+pub fn reported_cost(h: &BTreeMap<String, Vec<String>>) -> Option<f64> {
+    let value = |key| {
+        let s = first(h, key);
+        if s.is_empty() { Some(0.0) } else { s.parse::<f64>().ok().filter(|n| n.is_finite()) }
+    };
+    Some(value("cost-usd")? + value("judge-cost-usd")?)
+}
+
+pub fn cost_text(cost: Option<f64>) -> String {
+    cost.map(|n| format!("${n:.2}")).unwrap_or_else(|| "cost not reported".into())
 }
 
 fn fmt_tokens(t: f64) -> String {
@@ -644,9 +684,9 @@ pub fn table(repo: &Path, trials: &[Trial]) -> Res<(String, String)> {
     let kept = batches.iter().any(|b| *b <= KEPT_HISTORY_BATCHES);
     for b in &batches {
         let rs: Vec<&RunRow> = rows.iter().filter(|r| r.batch == b.to_string()).collect();
-        let cost: f64 = rs.iter().map(|r| r.cost).sum();
+        let cost = cost_text(rs.iter().map(|r| r.cost).sum());
         readme.push_str(&format!(
-            "- **Batch {b}**: {} runs, {}; {}; convention {}; ${cost:.2} at API prices as the CLI reports them.\n",
+            "- **Batch {b}**: {} runs, {}; {}; convention {}; {cost} at API prices as the CLI reports them.\n",
             rs.len(),
             list(rs.iter().map(|r| r.date.clone()).collect()),
             list(rs.iter().map(|r| r.agent.clone()).collect()),
@@ -717,10 +757,10 @@ pub fn table(repo: &Path, trials: &[Trial]) -> Res<(String, String)> {
             let k = rs.iter().filter(|r| r.outcome == "pass").count();
             let n = rs.iter().filter(|r| r.outcome == "pass" || r.outcome == "fail").count();
             let mt = median(rs.iter().map(|r| r.tokens as f64).collect());
-            let mc = median(rs.iter().map(|r| r.cost).collect());
+            let mc = cost_text(rs.iter().map(|r| r.cost).collect::<Option<Vec<_>>>().map(median));
             let ms = median(rs.iter().map(|r| r.seconds as f64).collect());
             detail.push_str(&format!(
-                "| [{}]({}/) | {b} | {} | {d} | {e} | {} | {} | {} | ${:.2} | {} s |\n",
+                "| [{}]({}/) | {b} | {} | {d} | {e} | {} | {} | {} | {} | {} s |\n",
                 t.id,
                 t.id,
                 count_ci(k, n),
@@ -754,10 +794,10 @@ pub fn table(repo: &Path, trials: &[Trial]) -> Res<(String, String)> {
         }
         let label = if b == "smoke" { "smoke runs".to_string() } else { format!("batch {b}") };
         detail.push_str(&format!(
-            "- {label}: {} runs, {} tokens (input, cache and output), ${:.2} at API prices as the CLI reports them.\n",
+            "- {label}: {} runs, {} tokens (input, cache and output), {} at API prices as the CLI reports them.\n",
             rs.len(),
             fmt_tokens(rs.iter().map(|r| r.tokens as f64).sum()),
-            rs.iter().map(|r| r.cost).sum::<f64>()
+            cost_text(rs.iter().map(|r| r.cost).sum())
         ));
     }
     detail.push_str(&format!("\n## Each check\n\nHow many runs passed each check, out of the runs that reached it, batch by batch.\n\n{per_check}"));

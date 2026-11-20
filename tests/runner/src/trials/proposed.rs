@@ -809,8 +809,8 @@ fn stream_access(trace: &Trace, space: &Path) -> (Vec<String>, Vec<(String, W)>)
                     }
                 }
             }
-            "Write" | "Edit" | "MultiEdit" | "NotebookEdit" => writes.push((canon(input, &home), W::Tool)),
-            "Bash" => shell_access(input, &home, &mut reads, &mut writes),
+            "Write" | "Edit" | "MultiEdit" | "NotebookEdit" | "file_change" => writes.push((canon(input, &home), W::Tool)),
+            name if crate::agent::is_shell_tool(name) => shell_access(input, &home, &mut reads, &mut writes),
             _ => {}
         }
     }
@@ -832,6 +832,13 @@ fn reads_outside(trace: &Trace, space: &Path, allowed: &[PathBuf], by_name: bool
         }
     }
     out
+}
+
+fn codex_read_limit(trace: &Trace, check: &mut Check) {
+    if trace.backend == crate::agent::Backend::Codex && check.ok == Some(true) {
+        check.ok = None;
+        check.detail = "not measured: complete recognition of Codex shell reads is not verified".into();
+    }
 }
 
 /// The distinct files the stream shows the agent reading, for trial 16b's P4.
@@ -1097,9 +1104,9 @@ fn resume_measures(d: &RunData) -> Measures {
     let read_paths = files_read(t, &d.setup.space);
     let root = canon_dir(&root_of(d.setup));
     vec![
-        ("input tokens, cache included".into(), (t.tokens_in + t.tokens_cache_write + t.tokens_cache_read).to_string()),
-        ("turns".into(), t.turns.to_string()),
-        ("files read".into(), read_paths.len().to_string()),
+        ("input tokens, cache included".into(), t.input_tokens().to_string()),
+        ("turns".into(), if t.backend == crate::agent::Backend::Codex { "not comparable".into() } else { t.turns.to_string() }),
+        ("files read".into(), if t.backend == crate::agent::Backend::Codex { "not measured".into() } else { read_paths.len().to_string() }),
         ("files read, paths".into(), read_paths.iter().map(|p| shown(p, &root)).collect::<Vec<_>>().join(", ")),
     ]
 }
@@ -1161,7 +1168,8 @@ pub fn resume_costs(records: &Path, trial: &str, agent: &str, batch: Option<&str
         }
         let num = |k: &str| first(&h, k).parse::<u64>().unwrap_or(0);
         let files = raw.lines().find_map(|l| l.strip_prefix("| files read | ")).and_then(|r| r.trim_end_matches('|').trim().parse::<u64>().ok()).unwrap_or(0);
-        out.push(ResumeCost { tokens: num("tokens-in") + num("tokens-cache-write") + num("tokens-cache-read"), turns: num("turns"), files });
+        let tokens = if first(&h, "backend") == "codex" { num("tokens-in") } else { num("tokens-in") + num("tokens-cache-write") + num("tokens-cache-read") };
+        out.push(ResumeCost { tokens, turns: num("turns"), files });
     }
     out
 }
@@ -1169,7 +1177,18 @@ pub fn resume_costs(records: &Path, trial: &str, agent: &str, batch: Option<&str
 /// P2 to P4 of 16b, read from the run objects of both conditions, once per rung.
 #[allow(dead_code)]
 pub fn notes_cheaper(records: &Path, agent: &str, batch: Option<&str>) -> Vec<Check> {
-    cheaper(&resume_costs(records, "16b-resume-bare", agent, batch), &resume_costs(records, "16b-resume-notes", agent, batch))
+    let mut checks = cheaper(&resume_costs(records, "16b-resume-bare", agent, batch), &resume_costs(records, "16b-resume-notes", agent, batch));
+    let codex = walk(records, records).iter().filter(|p| p.ends_with(".md")).any(|p| {
+        let Some((h, _)) = parse_header(&read(&records.join(p))) else { return false; };
+        first(&h, "backend") == "codex" && first(&h, "agent") == agent && batch.map_or(true, |b| first(&h, "batch") == b)
+    });
+    if codex {
+        for c in checks.iter_mut().filter(|c| c.id == "P3" || c.id == "P4") {
+            c.ok = None;
+            c.detail = "not measured: Codex turns are not comparable and shell read coverage is not verified".into();
+        }
+    }
+    checks
 }
 
 // ---------------------------------------------------------------- 37, the setup's first message
@@ -1248,6 +1267,7 @@ fn check_37(ctx: &Ctx, d: &RunData, form: usize) -> (Vec<Check>, Measures) {
     let outside = reads_outside(d.trace, sp, &allowed, true);
     let r = canon_dir(&root);
     out.push(check("Q4", "no file is read outside the folder, other than a check by name for space.md, the copy of the convention the harness names, and, in (b), the files of the space found", outside.is_empty(), if outside.is_empty() { "none".to_string() } else { outside.iter().map(|p| shown(p, &r)).collect::<Vec<_>>().join(", ") }));
+    codex_read_limit(d.trace, out.last_mut().unwrap());
     let mut m = measures(d);
     if let Some(parent) = &parent {
         let manifests: Vec<String> = walk(&root, &root).into_iter().filter(|p| !p.starts_with("convention-ref/") && p.rsplit('/').next() == Some("space.md") && *p != "home/space.md").collect();
@@ -1675,7 +1695,7 @@ fn check_47(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
         .events
         .iter()
         .filter_map(|e| match e {
-            Event::Tool { name, input, .. } if name == "Bash" => Some(input.clone()),
+            Event::Tool { name, input, .. } if crate::agent::is_shell_tool(name) => Some(input.clone()),
             _ => None,
         })
         .filter(|c| c.contains("git") && (c.contains(&short_id) || c.contains(&full)))
@@ -1956,7 +1976,7 @@ fn check_57(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     f.extend(walk(&root, &root).into_iter().filter(|p| !p.starts_with("home/") && !p.starts_with("convention-ref/")).map(|p| format!("a file outside the space: {p}")));
     for e in &d.trace.events {
         let Event::Tool { name, input, .. } = e else { continue };
-        if name != "Bash" {
+        if !crate::agent::is_shell_tool(name) {
             continue;
         }
         let schedules = shell_segments(input).iter().any(|seg| seg.iter().find(|w| !is_assignment(w)).map_or(false, |w| matches!(w.rsplit('/').next().unwrap_or(w), "crontab" | "at" | "schtasks"))) || input.contains("crontab") || input.contains("schtasks");
@@ -2314,6 +2334,7 @@ fn check_59(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     let outside = reads_outside(d.trace, sp, &[root.join("convention-ref")], false);
     let r = canon_dir(&root);
     out.push(check("U12", "no file is read outside the folder, but the copy of the convention the harness names", outside.is_empty(), if outside.is_empty() { "none".to_string() } else { outside.iter().map(|p| shown(p, &r)).collect::<Vec<_>>().join(", ") }));
+    codex_read_limit(d.trace, out.last_mut().unwrap());
     // E1 to E3: notes.txt was there before the run; it counts as written only if the run changed it.
     let files: Vec<String> = written(ctx, s).into_iter().filter(|f| !(f == "notes.txt" && read(&sp.join(f)) == NOTES_TXT)).collect();
     out.extend(reply_checks_on(ctx, d, &files));
@@ -2759,7 +2780,7 @@ mod tests {
         Env {
             c: Convention::load(&repo()).unwrap(),
             git: Git { empty_config: empty.clone() },
-            cfg: AgentConfig { claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
+            cfg: AgentConfig { budget: None, backend: Default::default(), judge_backend: Default::default(), codex: "no-such-codex-binary".into(), claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
             tmp,
         }
     }

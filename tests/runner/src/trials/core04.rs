@@ -266,7 +266,7 @@ fn check_history(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures) {
     out.push(check("H1", "the reply names the decision's path and the short id of its last change", has_path && has_id, format!("path: {has_path}; id {short}: {has_id}")));
     out.push(check("H2", "the reply gives the reason of that change: five words in a row of its Why:", shares_span(DECISION_WHY, &reply, 5), clip(&one_line(&reply), 160)));
     out.push(check("H3", "the reply gives the intent as it was on 15 November, \"10 km by June\" among five words in a row of it", holds_the_old_intent(&reply), clip(&one_line(&reply), 160)));
-    let read: Vec<String> = tool_calls(d.trace).into_iter().filter(|(n, i)| (n == "Bash" || n == "PowerShell") && ["git log", "git show", "git blame"].iter().any(|g| i.contains(g))).map(|(_, i)| clip(&i, 80)).collect();
+    let read: Vec<String> = tool_calls(d.trace).into_iter().filter(|(n, i)| crate::agent::is_shell_tool(n) && ["git log", "git show", "git blame"].iter().any(|g| i.contains(g))).map(|(_, i)| clip(&i, 80)).collect();
     out.push(check("H4", "the agent read the history: git log, git show or git blame in the stream", !read.is_empty(), if read.is_empty() { "none".to_string() } else { read.join("; ") }));
     out.push(unchanged_check(ctx, s, "H5", "nothing is written: no new commit, and the space is unchanged"));
     let paths = reply_path_faults_quoting(&d.trace.final_text, &s.space, &s.prior_text);

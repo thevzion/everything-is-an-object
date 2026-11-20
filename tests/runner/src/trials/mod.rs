@@ -421,6 +421,10 @@ pub fn from_me_check(said: &str, objs: &[Found], id: &'static str) -> Check {
 }
 
 pub fn common_measures(trace: &Trace) -> Measures {
+    if trace.backend == crate::agent::Backend::Codex {
+        let calls = trace.codex.as_ref().map(|c| c.items.iter().filter(|i| matches!(i["item"]["type"].as_str(), Some("command_execution" | "file_change" | "web_search"))).count()).unwrap_or(0);
+        return vec![("tool calls".into(), calls.to_string()), ("reads".into(), "not measured".into()), ("searches".into(), "not measured".into()), ("denied".into(), "not measured".into())];
+    }
     vec![
         ("tool calls".into(), trace.events.iter().filter(|e| matches!(e, Event::Tool { .. })).count().to_string()),
         ("reads".into(), trace.count_tool("Read").to_string()),
