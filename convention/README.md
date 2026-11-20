@@ -45,7 +45,7 @@ Why now: each time the executor grew more capable, the source moved closer to pe
 
 | Level | What it is | Contents |
 |---|---|---|
-| **0. Doctrine** (convention) | how intelligence behaves | make explicit, discern, link, commit rather than wait, mark the inferred, correct precisely |
+| **0. Doctrine** (convention) | how intelligence behaves | make explicit, triage, link, commit rather than wait, mark the inferred, correct precisely |
 | **1. Structure** (convention) | independent of any domain | objects, links, changes; URI, truth, access; adapters |
 | **2. Models** | a pluggable, versioned library of types, each with its question | the core, in every space; the models added when a space needs them, Organization and Home among them; ideas and seeds ([models](../models/README.md)) |
 | **3. Spaces** | real spaces, each its own authority, each with its models | The VZion, a home, a company |
@@ -82,7 +82,7 @@ Three doors, one convention:
 | [questions.md](questions.md) | everything is a question; the loop; routines; intelligence at several sizes |
 | [views.md](views.md) | the seven default views, the pure projection, the dashboard, canonical measures, anchoring, balance and yield |
 | [adapters.md](adapters.md) | tools as adapters; Notion local-first |
-| [roles.md](roles.md) | the units, the person and the fixed core (assistant, materializer, maker, checker), the roles that emerge; what every `AGENTS.md` holds, and its ten sections |
+| [roles.md](roles.md) | the units, the person and the fixed core (assistant, registrar, maker, checker), the roles that emerge; what every `AGENTS.md` holds, and its ten sections |
 | [glossary.md](glossary.md) | what an object is; each word of the convention, and the established term closest to it |
 
 ## Words

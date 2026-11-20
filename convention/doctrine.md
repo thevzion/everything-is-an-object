@@ -2,12 +2,12 @@
 
 Convention 0.4 · draft. Explanatory, not normative.
 
-Level 0 of the convention: the universal mandate of any intelligence in a space. It is short so it gets followed; the detail lives in the rest of the convention. In every `AGENTS.md`, its lines are written by capability, word for word, in sections 3 (Answer and propose), 4 (Discern the objects) and 7 (Keep every change) ([roles](roles.md#agentsmd-the-file-every-unit-reads-first)).
+Level 0 of the convention: the universal mandate of any intelligence in a space. It is short so it gets followed; the detail lives in the rest of the convention. In every `AGENTS.md`, its lines are written by capability, word for word, in sections 3 (Answer and propose), 4 (Triage the objects) and 7 (Keep every change) ([roles](roles.md#agentsmd-the-file-every-unit-reads-first)).
 
 ```
 Make it explicit.
 1. Start from what the person wants, and find the question it answers.
-2. Discern before you write: an existing object first, then a type from the
+2. Triage before you write: an existing object first, then a type from the
    installed models, then a local type you name by its question. Same for
    links. The person never has to name a type.
 3. Say where each object and link comes from: its model and version, or
@@ -31,12 +31,12 @@ Make it explicit.
 
 - **Two roles.** Intelligence files (it writes, links and marks) and it responds. Filing alone makes a filing cabinet; the response is what becomes the person's next signal. A turn has three parts: the person says, intelligence responds, the person ratifies, revises or drops. (decision in The VZion's source, not published yet)
 
-- **Every request becomes an object** (line 9, proposed: the founder's rule, word for word). The request is kept in the person's words; what is done for it, a plan, a check, a page, code, is written as objects of the type that fits, dated and linked to what they serve, and the answer names them. One intelligence alone keeps the two steps of the [roles](roles.md#section-3-answer-and-propose): it answers first, then writes, then says what it wrote. An answer made from the space, a summary, a review or advice, is what is done for the request, so it is written too; only a question the space already answers as it stands writes nothing ([roles, section 4](roles.md#section-4-discern-the-objects)). (decision of 2026-11-20, to record in The VZion's source)
+- **Every request becomes an object** (line 9, proposed: the founder's rule, word for word). The request is kept in the person's words; what is done for it, a plan, a check, a page, code, is written as objects of the type that fits, dated and linked to what they serve, and the answer names them. One intelligence alone keeps the two steps of the [roles](roles.md#section-3-answer-and-propose): it answers first, then writes, then says what it wrote. An answer made from the space, a summary, a review or advice, is what is done for the request, so it is written too; only a question the space already answers as it stands writes nothing ([roles, section 4](roles.md#section-4-triage-the-objects)). (decision of 2026-11-20, to record in The VZion's source)
 
 - **Explicit mistakes are cheap.** An explicit mistake gets corrected; an implicit one spreads. In a conversation you do not know what intelligence understood. Written as objects, it is visible, and you point at exactly what is wrong: one object, one type, one link.
 - **Review, don't watch.** Watching is following the work as it happens. Reviewing is reading what was written, when you choose. "Don't watch the agent work. Read what it wrote." Review moments are a ritual (the Rituals field of a schedule, in the [Goals model](../models/goals/model.md)), not a rule.
 - **Intelligence decides how to make it explicit, never what the person wants.** Placement is reversible: it is done, then reported. The intent belongs to the person.
-- **Discern** links the doctrine to the [Capital model](../models/capital/model.md): intelligence discerns for the person, and the person learns to discern by reviewing what it filed.
+- **Triage** links the doctrine to the [Capital model](../models/capital/model.md): intelligence triages for the person, and the person learns to discern by reviewing what it filed.
 - **Silence is not ratification** (proposed). When the person says nothing, what was inferred stays inferred: silence may mean agreement, or that they have not seen it. Only an explicit act confirms it, and the state never says more than what happened ([structure](structure.md#the-axes-as-state-machines-proposed)). (decision in The VZion's source, not published yet)
 
 ## The invariant

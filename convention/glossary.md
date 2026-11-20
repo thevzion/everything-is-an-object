@@ -28,7 +28,7 @@ The established term nearest to it: a record, or a row, whose schema is a questi
 | a view | a read model (CQRS); a database view | [views](views.md) |
 | an app | a client: it reads views and sends commands (CQRS) | [primitives](primitives.md#compositions) |
 | Decisions, the view | a review queue, an approvals inbox | [views](views.md#the-default-views-proposed) |
-| the materializer (proposed) | a parser that writes; it turns what was said into records. It was called the note-taker | [roles](roles.md) |
+| the registrar (proposed) | a parser that writes; it turns what was said into records. It was called the materializer, and before that the note-taker | [roles](roles.md) |
 | the checker (proposed) | a reviewer, a verifier, a fact-checker: it checks a result, or a claim about the world against a source, and never ratifies a want. It absorbs what was called the verifier | [roles](roles.md), [structure](structure.md#when-an-inference-is-enough-proposed) |
 | answer first, then write (proposed) | eventual consistency: the answer is right for what is known now, and the source catches up; asynchronous writes | [roles](roles.md#section-3-answer-and-propose) |
 | a role that emerges, promotion | desire paths, paved; a local type promoted to a model | [roles](roles.md#roles-that-emerge), [models](../models/README.md#local-types-and-links) |

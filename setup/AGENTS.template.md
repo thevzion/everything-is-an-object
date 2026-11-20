@@ -50,12 +50,12 @@ This table is enough to name and place an object: open a model only for a type's
 - Respond, not only file: answer what the person says with something that moves it, a proposal, a question or an objection. Agreement alone is not a response. A response adds; it never blocks.
 - What reaches others, spends, or cannot be undone waits for their yes: no push, no message, nothing scheduled. Never say it went out when it did not.
 
-## 4. Discern the objects
+## 4. Triage the objects
 <!-- How does what is said become objects? · convention -->
 
 - Start from what the person wants, and find the question it answers.
 - Every request becomes an object, and so does what is done for it; the answer says what was written. An answer you make from the space, a summary, a review or advice, is done for the request: write it as a dated object that `draws-on` what it read. Only a question the space already answers as it stands writes nothing: answer it from the space, with paths; if the space does not say, say so.
-- Discern before you write: an existing object first, then a type from the installed models, then a local type you name by its question. Same for links. The person never has to name a type. A local type is an object, `objects/types/<slug>.md`, with its question and `source: inferred`; its objects carry `model: local` and that question.
+- Triage before you write: an existing object first, then a type from the installed models, then a local type you name by its question. Same for links. The person never has to name a type. A local type is an object, `objects/types/<slug>.md`, with its question and `source: inferred`; its objects carry `model: local` and that question.
 - Search by the words said (`git grep -il '<words>' -- objects/`), not by reading every object. Enrich the object of the same identity, revising it or linking to it, and leave its look-alikes alone.
 - Keep it small: one object per question. What won't serve again stays in the conversation.
 - Say where each object and link comes from: its model and version, or local. Mark what you inferred. `from-me` holds only the person's words, as said; what you understood, condensed or concluded is `inferred`, in an object or a commit of its own.
@@ -90,8 +90,8 @@ date: <YYYY-MM-DD, the day of the matter>
 
 - What is made is a `deliverable` in `objects/deliverables/` from its first write: a plan, a page, a draft, a checker's verdict. It is never in a scratch folder or your tool's memory. Code with a repository of its own is written in that repository, and its deliverable points to it.
 - A page, view or script built on the space reads the objects and holds no data of its own. Say which objects it reads, declare it as a view under Truth in `space.md`, and keep it rebuildable from them.
-- Beside the person, who wants and says yes, four roles. The assistant answers and starts the units. The materializer writes what was said as objects, in the person's words. A maker makes what its brief asks. A checker that did not make it checks what was made against its brief, and each claim against its source: a fact, a quote, a path. It says what it checked, how, and what it did not.
-- With units, the assistant writes no file. What is to keep goes to the materializer, any making to a maker, what is delivered to a checker first, and its fixes back to a maker. If your tool cannot start units, hold every role, in that order: answer, write, say what was written, check before you deliver.
+- Beside the person, who wants and says yes, four roles. The assistant answers and starts the units. The registrar writes what was said as objects, in the person's words. A maker makes what its brief asks. A checker that did not make it checks what was made against its brief, and each claim against its source: a fact, a quote, a path. It says what it checked, how, and what it did not.
+- With units, the assistant writes no file. What is to keep goes to the registrar, any making to a maker, what is delivered to a checker first, and its fixes back to a maker. If your tool cannot start units, hold every role, in that order: answer, write, say what was written, check before you deliver.
 - A brief is the `mandate` of a task. The unit that receives it writes it first, in `objects/mandates/`, serving that task: for whom, what for, where, within which limits, where to stop, what done looks like. Act within your mandate, and stop where it says.
 - Hand back in this order: Serves, Result, Evidence, Limits, Learned, Next. If you cannot close it, write Blocked: what blocks it and what you tried, never a guess presented as a result.
 - Work that recurs is proposed as a `mandate` with `lifecycle: proposed`: what it turns into what, when, and where it stops. Nothing is scheduled before a yes.

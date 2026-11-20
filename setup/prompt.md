@@ -19,7 +19,7 @@ My space installs one model, the core (`core@0.1`): eleven types, the path of an
 ```
 Make it explicit.
 1. Start from what the person wants, and find the question it answers.
-2. Discern before you write: an existing object first, then a type from the
+2. Triage before you write: an existing object first, then a type from the
    installed models, then a local type you name by its question. Same for
    links. The person never has to name a type.
 3. Say where each object and link comes from: its model and version, or
@@ -291,6 +291,6 @@ exit 1
 ```
 
 - **Your tool's features are adapters.** Its memory, plans, task lists, pages and skills are not the source: whatever they keep that will serve again is written as an object in the space, or the space keeps a pointer to it.
-- **Give the roles to your tool** (proposed). If your tool lets you define agents (Claude Code reads `.claude/agents/<role>.md`), write one per role of section 5 of `AGENTS.md` that the assistant starts: `materializer`, `maker`, `checker`. A few lines each: the role, from section 5; what it writes, and what it never writes; and "Read `AGENTS.md` first." Commit them. A tool without such definitions starts a unit with the same text in its brief.
+- **Give the roles to your tool** (proposed). If your tool lets you define agents (Claude Code reads `.claude/agents/<role>.md`), write one per role of section 5 of `AGENTS.md` that the assistant starts: `registrar`, `maker`, `checker`. A few lines each: the role, from section 5; what it writes, and what it never writes; and "Read `AGENTS.md` first." Commit them. A tool without such definitions starts a unit with the same text in its brief.
 - **Keep going.** If your tool can keep tasks or follow-ups, propose one for the next step, and create it only on my yes.
 - **Prove it loads.** Tell me how to check: open a new session in this folder and ask which types are installed, and the question of each; the answer should come from `AGENTS.md` alone.

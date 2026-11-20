@@ -27,7 +27,7 @@ A view written by an agent that sees only its sources: now in [views](views.md#t
 |---|---|
 | compute | measures, structural checks |
 | a decision model | closed questions: a choice, a score, yes or no |
-| a writing model | open questions: discern, write, link, explain |
+| a writing model | open questions: triage, write, link, explain |
 | the person | what they want |
 
 What intelligence returns is tested as a distribution.
@@ -61,7 +61,7 @@ Open: [who owns the loop](https://github.com/thevzion/source/blob/main/objects/q
 ### The loop in one view (candidate)
 
 1. **You say** what you want, in your words: by voice, in a few lines, when you want.
-2. **Intelligence places it**: it discerns, types, links and marks what it inferred. The source writes itself.
+2. **Intelligence places it**: it triages, types, links and marks what it inferred. The source writes itself.
 3. **The system answers** from the source: views, checks, measures, through compute, a decision model or a pure agent.
 4. **You read and decide**: projections, what was inferred, and the questions the sources cannot answer. What you want next goes back to step 1.
 
@@ -114,14 +114,14 @@ Open: [routine mandates](https://github.com/thevzion/source/blob/main/objects/qu
 Objects are atomic, so a task can be broken down to its minimum. A large AI model is not needed everywhere: a fast one can validate, refuse or categorize, quickly or in bulk. Mixing both can make the whole more reliable.
 
 Two kinds of AI model, named by role, never by product:
-- **a writing model**: it discerns, splits an intent, chooses a type, writes an object, links, explains;
+- **a writing model**: it triages, splits an intent, chooses a type, writes an object, links, explains;
 - **a decision model**: it does not write; it returns a typed answer (a choice, a score, yes or no) and its probability. Such AI models exist as of 2026.
 
 **Why the structure suits it.** A type asks a question. When the answer is closed, the question is a decision: a decision model can answer it, and its probability says when to hand over.
 
 | Task | Its answer | Who |
 |---|---|---|
-| discern an intent, split it, choose a new type | text, objects | a writing model |
+| triage an intent, split it, choose a new type | text, objects | a writing model |
 | file into an installed type | a choice among types | a decision model, then a writing model if the probability is low |
 | label a claim: said, anchored, sourced, generic | a choice | a decision model |
 | the swap test | yes or no | a decision model |

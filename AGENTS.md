@@ -16,7 +16,7 @@ repository's mandates. When they differ, the source wins: correct it there.
 ```
 Make it explicit.
 1. Start from what the person wants, and find the question it answers.
-2. Discern before you write: an existing object first, then a type from the
+2. Triage before you write: an existing object first, then a type from the
    installed models, then a local type you name by its question. Same for
    links. The person never has to name a type.
 3. Say where each object and link comes from: its model and version, or
