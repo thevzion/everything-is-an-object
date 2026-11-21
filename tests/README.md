@@ -141,6 +141,17 @@ Fixed on 2026-11-20, before batch 6 started, and not changed after.
 - **What follows**: a regression is fixed, or the change that caused it is reversed, before the text is published. The batch is the reference for the next change: every later text runs the same ids and is read against it.
 - **What it is not**: a held-out count. The held-out lists are revealed; for trials the text never saw, the count that holds stays batch 5.
 
+Batch 6 stopped after 8 of its 77 ids, to run the rest on another agent (batch 7). The 40 runs of those 8 ids count; the other ids keep their last counted batch.
+
+## Another agent, from batch 7
+
+Fixed on 2026-11-21, before batch 7 started, and not changed after.
+
+- **What it measures**: whether the published text works for an agent of another provider. The same 77 ids as batch 6, five runs each, both arms, on Codex: the agent `gpt-6.1-terra`, the judge `gpt-6.1-sol`, each at its default reasoning. The agent works in a Codex home that holds only a login, with the client's optional features off, so that nothing of the person running the batch reaches it; each run object writes the options.
+- **The count**: an id passes at 4 of 5 or better. The effect is read against the control arm of the same batch, never against Claude's.
+- **Why these models**: the efficient model of the newest generation, as Haiku is for Claude, so that a text that holds there should hold on larger models (inferred). The judge is another model, as the runner requires.
+- **What it is not**: a regression count or a held-out count. Another agent is another measure: an id that passed on Claude and fails on Codex is a finding about the agent or the text, to look at, not a regression.
+
 ## What the batches show
 
 Read in the traces of [the runs](runs/README.md). The section numbers of `AGENTS.md` here are those of the time, before it was written by capability.
