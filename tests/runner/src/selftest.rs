@@ -35,7 +35,7 @@ pub(crate) fn env(name: &str) -> Env {
     Env {
         c: Convention::load(&repo()).unwrap(),
         git: Git { empty_config: empty.clone() },
-        cfg: AgentConfig { budget: None, backend: Default::default(), judge_backend: Default::default(), codex: "no-such-codex-binary".into(), claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
+        cfg: AgentConfig { budget: None, backend: Default::default(), judge_backend: Default::default(), codex: "no-such-codex-binary".into(), codex_home: None, claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
         tmp,
     }
 }

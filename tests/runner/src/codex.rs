@@ -173,12 +173,19 @@ pub fn parse_codex_stream(path: &Path, space: &Path, last_message: Option<&str>,
     t
 }
 
+pub(crate) const ISOLATION_FEATURES_OFF: &[&str] = &["apps", "plugins", "memories", "hooks", "chronicle", "goals", "image_generation", "browser_use", "computer_use", "tool_suggest", "skill_search"];
+
 /// Each argument is passed directly, including paths with spaces. No shell wraps the prompt.
 pub(crate) fn command(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], model: &str, last: &Path, judge: bool) -> Command {
     let mut cmd = Command::new(&cfg.codex);
     cmd.current_dir(cwd).args(["exec", "--json", "-m", model, "-C"]).arg(cwd)
         .args(["--skip-git-repo-check", "-s", if judge { "read-only" } else { "workspace-write" }, "-o"]).arg(last)
         .args(["--ignore-user-config", "--ignore-rules", "--ephemeral", "-c", "web_search=\"disabled\"", "-c", "features.multi_agent=false"]);
+    // Off: what the person's account or the client would add beyond the shell and the space.
+    for f in ISOLATION_FEATURES_OFF { cmd.arg("-c").arg(format!("features.{f}=false")); }
+    // Without it, Windows refuses every shell command once the user config is ignored.
+    #[cfg(windows)]
+    cmd.args(["-c", "windows.sandbox=\"elevated\""]);
     if judge {
         cmd.args(["-c", "project_doc_max_bytes=0", "-c", "features.shell_tool=false", "-c", "features.apply_patch_freeform=false"]);
     }
@@ -190,7 +197,9 @@ pub(crate) fn command(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], model
             cmd.env_remove(key);
         }
     }
-    // Use the existing login. Never set CODEX_HOME or read or copy credentials.
+    // A Codex home of its own, holding only a login made there: the person's home carries their
+    // instructions, skills and plugins. Never read or copy credentials.
+    if let Some(home) = &cfg.codex_home { cmd.env("CODEX_HOME", home); }
     git_env(&mut cmd, &cfg.empty_git_config);
     for (key, value) in [("GIT_AUTHOR_NAME", "Sam Rivera"), ("GIT_AUTHOR_EMAIL", "sam@example.invalid"), ("GIT_COMMITTER_NAME", "Sam Rivera"), ("GIT_COMMITTER_EMAIL", "sam@example.invalid")] {
         cmd.env(key, value);

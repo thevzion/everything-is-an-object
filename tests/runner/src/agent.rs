@@ -35,6 +35,9 @@ pub struct AgentConfig {
     pub judge_backend: Backend,
     pub claude: String,
     pub codex: String,
+    /// A Codex home that holds only a login: no instructions, skills, plugins, memories or hooks
+    /// of the person reach the agent or the judge. Required for the Codex backend.
+    pub codex_home: Option<PathBuf>,
     pub model: String,
     pub judge: String,
     pub timeout: Duration,

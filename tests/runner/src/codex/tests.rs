@@ -118,6 +118,7 @@ fn command_keeps_arguments_separate_and_stdin_as_the_prompt() {
     assert!(args.windows(2).any(|a| a == ["--add-dir", "allowed folder"]));
     assert!(!args.iter().any(|a| a.contains("append-system-prompt")));
     assert!(!cmd.get_envs().any(|(k, v)| k == "CODEX_HOME" && v.is_some()));
+    assert!(args.iter().any(|a| a == "features.apps=false") && args.iter().any(|a| a == "features.plugins=false"));
     let judge = command(&e.cfg, cwd, &[], "judge-id", last, true);
     let args = judge.get_args().map(|a| a.to_string_lossy().to_string()).collect::<Vec<_>>();
     assert!(args.iter().any(|a| a == "read-only"));
@@ -130,11 +131,17 @@ fn defaults_and_explicit_backend_choices_do_not_change_claude() {
     let cfg = crate::config(&[], &e.tmp);
     assert_eq!((cfg.backend, cfg.judge_backend), (Backend::Claude, Backend::Claude));
     assert_eq!((cfg.model.as_str(), cfg.judge.as_str()), ("sonnet", "haiku"));
-    let args = ["--backend", "codex", "--codex", "cli with spaces", "--model", "agent-id", "--judge", "judge-id"].map(String::from);
+    let home = e.tmp.join("codex home");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join("auth.json"), "{}").unwrap();
+    let home_arg = home.to_string_lossy().to_string();
+    let args = ["--backend", "codex", "--codex", "cli with spaces", "--model", "agent-id", "--judge", "judge-id", "--codex-home", &home_arg].map(String::from);
     let cfg = crate::config(&args, &e.tmp);
     assert_eq!((cfg.backend, cfg.judge_backend), (Backend::Codex, Backend::Codex));
     assert_eq!((cfg.codex.as_str(), cfg.model.as_str(), cfg.judge.as_str()), ("cli with spaces", "agent-id", "judge-id"));
-    let cfg = crate::config(&["--judge-backend".into(), "codex".into()], &e.tmp);
+    let cmd = command(&cfg, Path::new("space"), &[], "agent-id", Path::new("last.txt"), false);
+    assert!(cmd.get_envs().any(|(k, v)| k == "CODEX_HOME" && v == Some(home.as_os_str())));
+    let cfg = crate::config(&["--judge-backend".into(), "codex".into(), "--codex-home".into(), home_arg.clone()], &e.tmp);
     assert_eq!((cfg.backend, cfg.judge_backend), (Backend::Claude, Backend::Codex));
     assert!(Backend::parse("other").is_err());
 }

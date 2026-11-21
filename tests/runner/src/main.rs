@@ -178,12 +178,21 @@ fn config(args: &[String], scratch: &Path) -> AgentConfig {
     if !empty.exists() {
         write(&empty, "").ok();
     }
+    let codex_home = opt(args, "--codex-home").map(PathBuf::from);
+    if backend == Backend::Codex || judge_backend == Backend::Codex {
+        match &codex_home {
+            None => fail("the Codex backend needs --codex-home <dir>: a Codex home that holds only a login, so that none of the person's instructions, skills, plugins, memories or hooks reach the trial"),
+            Some(h) if !h.join("auth.json").exists() => fail(&format!("no Codex login in {}: run `codex login` once with CODEX_HOME set to that folder", h.display())),
+            _ => {}
+        }
+    }
     AgentConfig {
         budget: None,
         backend,
         judge_backend,
         claude: opt(args, "--claude").unwrap_or_else(|| "claude".into()),
         codex: opt(args, "--codex").unwrap_or_else(|| "codex".into()),
+        codex_home,
         model: opt(args, "--model").unwrap_or_else(|| if backend == Backend::Claude { "sonnet" } else { "gpt-6.1-sol" }.into()),
         judge: opt(args, "--judge").unwrap_or_else(|| if judge_backend == Backend::Claude { "haiku" } else { "gpt-6-astra" }.into()),
         timeout: Duration::from_secs(60 * num_opt::<u64>(args, "--timeout-min", 15)),
