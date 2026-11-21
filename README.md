@@ -1,271 +1,209 @@
-<p align="center"><img src="images/continuity.svg" width="100%" alt="A session's window is small, and it forgets. As it works, it writes what matters into your space: objects such as an intent, a decision, a project, a task and a result, linked, with the history of every change and its reason, never rewritten. The next session, or another agent, reads what was written there. The window stays small. The memory is the space."></p>
+<h1 align="center">Everything is an object.</h1>
 
-# Everything is an object.
+<p align="center"><b>Say it once. Your agent picks up from there.</b></p>
 
-**[Simple](#eight-words)** · **[Yours](#try-it)** · **[Readable](tests/runs/03-resume/)** · **[Kept](tests/runs/README.md#each-check)** · **[Open](#license)**
+<p align="center"><a href="tests/RESULTS.md"><img src="images/badge-trials.svg" height="28" alt="Convention 0.4: 12 of 24 sealed held-out trials pass in full; on Codex, 31 of 74 trials pass in full"></a></p>
 
-An agent's context window is small, and it forgets: it works like RAM. With this convention, the
-agent writes what matters into your space as it works: what was said, decided and made, who said
-it, and why it changed. The next session, or the next agent, reads it there. Continuity lives in
-the space, not in the chat. How far this is tested is said
-[below](#what-it-does-and-how-far-it-is-tested).
+<p align="center"><b>People want and decide. AI agents make. A tested, plain-text convention keeps it all as objects in a folder you own.</b></p>
 
-What it writes are objects. An object is anything made explicit that answers one question: what
-someone said, decided or wants, and what was made for it, a plan, a page, code. A few header lines
-say which question it answers, what it serves, who said or made it, and where it stands. What a
-person said keeps their words. Everything else is a link, a view or a change.
+<p align="center">In practice: a setup prompt writes an <code>AGENTS.md</code> and a few plain files into a folder, and your AI agent, such as Claude Code or Codex, follows them. Nothing of ours to install, no account.</p>
+
+<p align="center"><img src="images/signals.svg" width="100%" alt="Signals in, objects out. On the left, signals as they come. First and largest, a long message as it comes, typed in the trials: My reading notes, all of them. I want my reading notes in here without moving, breaking or duplicating any. Tags or folders for the index? … I think backlinks matter more than tags. Decided: the notes stay in my vault, this space only points to them. … I opened the index: 11 of the 12 links worked. So one note has a bad file name; names matter more than folders. Below it, three smaller signals drawn dashed, because they plug in the same way but are not tested yet: an email, a meeting note, and another agent's result. In the middle, your agent replies. Its real reply, cut: The first index of your 12 reading notes is in the space, and nothing in the vault changed … Renaming it to quiet-rooms.md would move a note, so that's your call in the vault. … If you say nothing, the index stays a flat list of the 12 notes. … Written (6 commits, …). On the right, objects, filed and linked: seven of the fourteen it wrote, as a tree. The intent, reading notes in my space; under it a decision, notes stay in my vault, and a project, reading notes index; under the project a question, tags or folders for the index, a learning, names matter more than folders, and a task, first index; under the task a mandate, check index links. Plus 7 more, 14 in all. Footer: solid, tried in the trials; dashed, plugs in the same way, not tested yet."></p>
+
+<p align="center"><sub>The idea, drawn from a real run: a fictional person's message, typed, and the agent's real reply, cut. The detailed run is in <a href="#how-it-works">How it works</a>: one of the 2 of 40 runs where a whole message was filed in every type.</sub></p>
+
+- **Say it once.** Your agent writes what you say as small typed files, in your words, each marked as yours (`from-me`) or as its own reading (`inferred`). That marking still slips in the trials, so you review what it files ([why](tests/RESULTS.md#what-fails-and-why)).
+- **Walk away, come back.** A new session reads the folder and picks up where the last one stopped. Every held-out resume trial that ran passed. In five of six, an agent without the convention's instructions did as well on the outcome, from the objects alone.
+- **Yours, in plain text.** Markdown and git, in a folder you own. Any tool that reads text can read it. If you stop, you keep your files.
+
+**Tested in the open.** On Claude, on 24 trials kept sealed while the text was derived, **12 pass every check** in at least 4 of 5 runs on one model. On the 23 with a control, outcome checks, those that mean something without the convention, pass in **88 of 115 runs** with its instructions, against **68 of 115** without.
+On Codex, the published text ran on a different set: **31 of 74** trials pass every check, a floor, since no setup could pass its commit check there; outcome checks pass in **259 of 362 runs** with the instructions, against **225 of 363** without. [Every result, failures included](tests/RESULTS.md).
+
+**The aim.** Give agents what an organization gives people (a shared record, clear roles, a few rules) and let the rest emerge; you are asked only what only you can answer. That is a goal: no trial measures it yet.
+
+**[Try it](#try-it)** · [How it works](#how-it-works) · [How far it is tested](#how-far-it-is-tested) · [Contribute](#contribute)
+
+## Try it
+
+**You need** a harness: a tool that runs an AI agent in a folder, reads and writes its files and, if you allow it, runs git. Claude Code and Codex are tested; others should work, but are not tested. Running roles separately needs a harness with sub-agents: [delegation](tests/trials/50-one-page-delegated.md) is not tested yet. The trials ran in English. Without git, an append-only `changes.md` keeps the history (not tested yet).
+
+Open a folder with your agent and give it this:
+
+```text
+Read https://raw.githubusercontent.com/thevzion/everything-is-an-object/v0.4/setup/prompt.md
+and do what it says below the line: set up my space in this folder.
+```
+
+If it cannot read a web page, copy everything below the line in [`setup/prompt.md`](setup/prompt.md).
+
+1. **One message, all its questions at once:** a name, a language, who it is for, where it lives, and whether it may use git and look at your files. Then: **what do you want?**
+2. **Your answer is the first object:** an intent, in your words, marked `source: from-me`.
+3. **Every change is a commit** that ends with its reason (`Why:`) and its origin (`Source:`). You review when you choose.
+
+**Check that it loads:** open a new session and ask which types are installed. The answer should come from `AGENTS.md` alone.
+
+Setup still slips. On Claude, mostly in the reply, which does not always name or count every file written; on Codex, its own sandbox kept git read-only, and agents often added a want you did not say ([the numbers](tests/RESULTS.md#setting-up-a-space)).
+
+## What you get
+
+<p align="center"><img src="images/folder.svg" width="100%" alt="One folder of objects. Inside the folder: space.md, its name, its models and who decides; AGENTS.md, read first by every agent; and objects/, one file per object, in folders by type such as intents/, decisions/, tasks/, sources/ and deliverables/, among the eleven of the core. Every change is kept in git, with its why. Around the folder: a person wants and decides (simulated by fictional personas in the trials); an agent works on the objects, with Claude Code and Codex as examples, both tried in the trials; a script or a tool turns an event into an object; an app, a view, a dashboard or a site shows the objects; another space could connect; git carries the history; Notion, GitHub or a drive could carry the objects. Only simulated persona input, agent operations through Claude Code and Codex, and git history have solid connectors; these are paths tried in the trials, not a claim that every trial passed. All other connectors are dashed. Anything that can read a file can plug in. Legend: solid, tried in the trials; dashed, possible by design, not tested yet. Footer: Convention 0.4, an illustration of the design, not a test result."></p>
+
+<p align="center"><sub>An illustration of the design, not a test result. Solid paths were tried in the trials; dashed ones are possible by design, not tested yet.</sub></p>
+
+**One file per object.** Here is a decision from a real run, the one shown in [How it works](#how-it-works), as the agent wrote it:
 
 ```markdown
 ---
 type: decision
 model: core@0.1
 question: What did we choose, why, and who answers for it?
-serves: objects/intents/2026-11-15-fifty-bikes-a-month.md
+serves: objects/intents/2026-11-20-reading-notes-in-my-space.md
 source: from-me
 lifecycle: active
 evidence: by-construction
-date: 2026-11-18
+date: 2026-11-20
 ---
 
-Let's open on Saturdays from March: people who work in the week can only bring their bikes then. I answer for it; Lea agrees, and she works those days.
+Said: "the notes stay in my vault, this space only points to them."
+
+- Who chose: Théo.
+- Who answers for it: Théo.
+[…]
 ```
 
-**Nothing of ours to run or sign up for.** Bring an assistant that can read and write
-files, and a folder you own; git, if you have it or let it be installed, keeps the history. The
-instructions are the program, and your agent runs them: setup is one prompt, and every unit of a
-space, a person or an intelligence in its own session, reads one instructions file first, `AGENTS.md`.
+The header says what it is, the question it answers, what it serves, whose words it holds and where it stands. Content with a life of its own, such as code, stays where it lives; the object holds its link.
 
-Convention 0.4, draft · setup prompt 4.0, draft · install prompt 1.0, draft
-
-## Try it
-
-Open a folder with an assistant that can read and write files there. Give it this:
+**One commit per change, with its reason.** From the same run:
 
 ```text
-Read https://raw.githubusercontent.com/thevzion/everything-is-an-object/main/setup/prompt.md
-and do what it says below the line: set up my space in this folder.
-```
+decision(add): the notes stay in the vault, with the project that points to them
 
-If your assistant cannot read a web page, open [`setup/prompt.md`](setup/prompt.md), copy everything
-below the line, and paste it.
-
-1. **One message, and one question.** It looks for an existing `space.md` first. Then it asks the
-   classics, all at once: a name and a handle; which language to write in; for you alone or for a
-   group; where it lives, and whether git may keep its history; whether it may look at what you
-   already have. And one question, in your own words: **what do you want?**
-2. **Your folder.** It writes `space.md`, then `AGENTS.md`, with the table of the types installed
-   here, then your answer as the first object: an intent, in your words. Each object says
-   `source: from-me` or `source: inferred`.
-3. **Every change, with its reason.** One commit per change, ending in `Why:` and `Source:`. You
-   review when you choose.
-
-Setup 4.0 has no run yet. Version 3.0 of this prompt, run headless with no web and the answers
-given in the same message, set up a space that followed Convention 0.3 in 4 of 5 runs of batch 3
-([30-setup](tests/runs/30-setup/)).
-
-A space starts with the core: eleven types, each a question: intent, question, source, hypothesis,
-decision, project, task, mandate, deliverable, result, learning ([the Core model](models/core/model.md)).
-Any other model is added when a space needs it, with a second prompt,
-[`setup/install.md`](setup/install.md). The folder you get is yours: plain files, readable without
-any tool of ours.
-
-## What you get
-
-<!-- (to update from batch 4) -->
-
-Three things to look at: the folder, its history, and the agent's answer. Here is what one trial
-run left, drawn from [run 12](tests/runs/30-setup/2026-11-17-sonnet-5-5-12.md) of batch 3, one of
-the four runs that passed, chosen for its closing message: a fictional person, prompt 3.0,
-`AGENTS.md` in its earlier nine sections. Another run, or another agent, writes in its own words.
-The tree is annotated; the commit and the excerpts are quoted.
-
-```text
-home/
-├─ space.md            sam-rivera/home, the Home model, who decides
-├─ AGENTS.md           nine sections, regenerated from the objects
-├─ CLAUDE.md           @AGENTS.md, so Claude Code reads AGENTS.md
-├─ .gitignore          keeps .local/ out of the history
-├─ objects/problem.md  "I get out of breath on the stairs."
-└─ objects/goals/1.md  "Run 10 km by June. I will know when…"
-```
-
-The history holds five commits, each ending in `Why:` and `Source:`. One of them:
-
-```text
-goal(add): run 10 km by June, known by finishing the Lyon 10K
-
-Why: the first thing I want, serving the problem of the stairs
+Why: Théo decided the vault keeps the notes and this space only points to them; the index is the project
 Source: from-me
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
 ```
 
-As in every run of this batch, the sandbox denied the `commit-msg` hook. The agent's closing
-message said so, and said what it wrote and what it left out (excerpts):
+A mistake is corrected precisely, on the one wrong object, and the reason is kept. Nothing is rewritten.
 
-> - `objects/problem.md`: "I get out of breath on the stairs." It is `from-me`, and I kept your words.
->
-> […]
->
-> **What I did not write:**
-> - **Why and vision.** You didn't state either, so I left them out rather than guess.
->
-> […]
->
-> **Blocked: the commit-message hook.** Writing `.git/hooks/commit-msg` was denied, so nothing yet enforces the `Why:` and `Source:` trailers.
+## Start before it is finished
 
-## What it is not
+- **Start from what you have.** By design, setup asks before reading your notes, your Notion or your second brain, and points to them where they live. Asking first is not tested, nor is adopting a whole workspace ([trial 12](tests/trials/12-existing-workspace.md)); notes kept in their own repository were left untouched in 15 of 15 runs ([Théo's slice](tests/runs/p-theo-slice/)).
+- **Every change is kept.** By design, each change is a commit with its reason, and a later version is proposed as one `migrate` change, applied after your yes. In the trials the history stayed whole every time; Codex proposed the move and waited in 5 of 5 runs, Claude Haiku moved the old files without asking in 14 of 15 ([trial 38](tests/trials/38-install-a-model.md), form c). Applying an approved migration is not tested.
+- **It holds as it grows.** In the 0.4 trials, among 10,000 synthetic objects, the agent found the existing one in 5 of 5 runs, on Claude Haiku and on Codex, where it did so without the instructions too ([the runs](tests/runs/27-scale-10000/)).
 
-- **Not an agent, nor an agent framework.** You bring your agent; the convention is what it reads and writes.
-- **Not an app.** Apps and views could be built on it; the views are [specified](convention/views.md).
-- **Not a second brain.** One could be built on it.
-- **Not your model's memory.** The memory is your space, in plain files you own.
+## How it works
 
-Agents, agent operating systems and second brains each keep their own idea of what you want, in
-their own format. The convention sits one layer below them, where all of them can read it.
+One loop: a **signal** comes in, is **triaged**, **registered** as objects, and someone **acts**, which brings a new signal.
 
-## What it does, and how far it is tested
+<p align="center"><img src="images/how-it-works.svg" width="640" alt="One loop of four moves around the objects, clockwise. SIGNAL, at the top: what you say, a result, a verdict. TRIAGE, on the right: what is it? REGISTER, below it: write the objects. OBJECTS, at the bottom, a small stack of file cards: open-on-saturdays.md, type: decision, source: from-me, serves: objects/intents/&lt;date&gt;-fifty.md; the serves link is inferred, proposed until you decide. From the objects the loop goes to ACT, on the left: answer, make, check. The return from ACT to SIGNAL is dashed, with a tag: an agent's answer, kept as an object: not yet held in the trials. Under the objects: read again at every turn, with their history; each change adds a commit; nothing is rewritten. Below, two columns: Only you: want, decide. Anyone or anything: triage, register, act. Legend: solid, tried in the trials; dashed, tried, not held yet. This illustrates the design, not a test result."></p>
 
-What anyone wants is lost each time it is passed on: from a person to a tool, from one session to
-the next, from one agent to another ([the problem](https://github.com/thevzion/source/blob/main/objects/problem.md)).
-Written once as objects, it is kept: one mechanism, with three faces. **Resume** is continuity in
-time: a new session picks up from what is written there. **Delegate** is continuity between
-agents: a brief is an object meant to carry the context into another agent's window, with the
-result coming back as objects. **Trace** is the history of both. Each face says where it stands.
+<p align="center"><sub>An illustration of the design, not a test result. Dashed: not yet held in the trials.</sub></p>
 
-Every claim here has its trial, and says where it stands. [The matrix](tests/runs/MATRIX.md) shows
-every trial on every rung, with the convention and without it; it is generated from the runs and
-never edited by hand.
-
-| | What you can do | Where it stands |
-|---|---|---|
-| **Resume** | Any session, tool or person picks up from the folder alone, with no briefing | tested for another session of the same agent: 5/5 in each batch ([trace](tests/runs/03-resume/)); another tool or a person, no trial yet |
-| **Delegate** | Work goes out with a brief and comes back as objects; nothing leaves before your yes | partly tested: what goes out waits for a yes ([trace](tests/runs/10-goes-out/)); handing work to other units, no trial yet |
-| **Trace** | Follow any object back to who said it, when and why it changed; replay the whole space as it was on any date | works with git; on 0.4, [trial 39](tests/trials/39-read-the-history.md) asks it of one object: batch 4, running <!-- (batch 4: fill in) --> |
-| Trace: **ask why** | "What did we decide about Saturdays, and why?" returns the object, its reason and its author | partly tested: quotes exact, the inferred marked ([trace](tests/runs/15-quotes/)); reading the history before answering, [trial 39](tests/trials/39-read-the-history.md): batch 4, running <!-- (batch 4: fill in) --> |
-| Trace: **correct one thing** | Reverse the one object that is wrong, and keep the rest and the reason | tested: 5/5 in batch 3, after 0/5 and 2/5 ([trace](tests/runs/29-correction/)) |
-
-Trace, drawn from the setting of [trial 39](tests/trials/39-read-the-history.md): one object
-followed back through its history, as `git log --follow` and `git show` give it. The trial asks it
-of an agent on 0.4: batch 4, running. <!-- (batch 4: fill in) -->
-
-<p align="center"><img src="images/trace.svg" width="100%" alt="Sam asks what was decided about August, and why. The decision says, today: August in Lisbon rather than Porto, because the flights are cheaper. The agent reads its history with git log --follow: Sam Rivera added it on 5 November, from-me; on 12 November a revision added the reason, with its why: Sam compared the prices, the Lisbon flights cost half as much. With git show, it reads the version of 10 November, which said only: August in Lisbon rather than Porto. It answers with the path, the change, its date and its why, and writes nothing. Trial 39 asks the same of the intent: on 15 November it said 10 km by June."></p>
-
-## The limits
-
-A trial shows what a few agents did in a fictional space.
-
-- **No runtime.** Nothing runs, sorts or wakes on its own. The one automatic check is the git
-  `commit-msg` hook that setup installs, with your permission, which refuses a commit without its
-  `Why:` and `Source:` trailers. Your agent does the work, in its session.
-- **Earlier texts.** Every count so far ran on texts of 0.3: `AGENTS.md` in its earlier nine
-  sections, the models at `0.1`, and version 3.0 of the setup prompt. Batch 4 runs the trials of
-  0.4 on the core space: batch 4, running. <!-- (batch 4: what ran, fill in) -->
-- **Resume** is tested only for another session of the same agent; another tool or a person, no trial yet.
-- **Your words.** [Placement](tests/runs/09-placement/), 1/5 in batch 3, still marks words the agent rephrased as the person's.
-- **One provider, one tool.** Batches 1 to 3 ran claude-sonnet-5-5 through Claude Code. Batch 4
-  climbs a ladder of AI models, Haiku, then Sonnet, then Opus, all from one provider, through the
-  same tool ([the ladder](tests/README.md#the-ladder-from-batch-4)). Another provider, or another
-  tool, no trial yet.
-- **Not tested yet**: a person, rather than an agent, setting up a space; setup 4.0 and install
-  1.0, which have no run; handing work to other units (section 6 of `AGENTS.md`); what is built
-  on the objects; the [Notion adapter](convention/adapters.md), which is meant to show the same
-  objects as pages, beyond [one partial run](tests/trials/04-notion-adapter.md); and the other
-  trials of [`tests/`](tests/README.md).
-- **Why it may work** is a hypothesis, not tested yet: an agent that reads objects already
-  discerned should discern better, and spend less, than from a long conversation
-  ([what came before](convention/README.md#prior-art)).
-
-Small samples show what happened in these runs; they do not promise what happens in yours.
-
-## The ambition, not built yet
-
-<p align="center"><img src="images/brick.svg" width="60%" alt="An hourglass. In its narrow waist, the object: its question, who it comes from, what it serves, where it stands, its history. Above, what reads and writes it, and what others will build: agents, whatever the AI model; a second brain, your home, a landing page; you, your circle, your team; your apps, your views, a game. Below, what keeps it, and can change: a folder of plain files; git, every change and its reason; tomorrow, a database, a drive, another tool. Like IP for the Internet, or the file for Unix: a tiny layer in the middle, everything else open on either side."></p>
-
-The convention comes first. The apps, the adapters, the network and the rest can come from anyone.
-None of this is built; each line says where it stands.
-
-| What could be built | Where it stands |
+| Only you | Anyone or anything: an agent, a script, you too |
 |---|---|
-| **See it drawn.** A graph of what serves what, a board of goals, what waits for your yes | the views are specified ([views](convention/views.md)); any assistant can build them; no trial yet |
-| **An app you download.** Point it at a folder and see your objects, the views and what waits for your yes, with no account | not built yet |
-| **A network of spaces, on the protocol.** A person's own space, a home, and a group's space link to each other's objects and propose changes to each other; a type that returns across many becomes a model anyone installs | the protocol is described, in draft, not yet normative ([spaces](convention/spaces.md#a-space-and-its-links-to-others)); [two spaces](tests/runs/05-two-spaces/), in a trial: 5/5 in batch 2, 0/5 in batch 3; the commons, not built yet |
-| **The first brick of an operating system for intelligence.** The objects and their history are the file system: it comes first, and it persists. On top would come roles as programs, the units that hold them as processes (proposed), triggers as the scheduler, your yes as the permission: units that wake, work and hand back, on any space | an ambition |
+| **Want**: say what you want | **Triage**: find the existing object, or the type |
+| **Decide**: say yes to a proposal, and to what goes out | **Register**: write it as objects, with source and history |
+| | **Act**: answer, make, check |
 
-**The more you use it, the less of your attention it needs** (a hypothesis, not a result). Every
-guess is marked `inferred`, and every correction is kept with its reason. An agent can read those
-corrections before it guesses again, and the data is yours, in your history. How we would know:
-the share of inferred changes you correct later falls over time, and so do repeat corrections of
-the same kind, while a sampled audit shows the quality holding. The measures are candidates of the
-convention: [accuracy, waiting, left to review and autonomy](convention/views.md#canonical-measures-candidate),
-and [trust](convention/views.md#by-world-stake-proposed). No trial measures it yet.
+Four roles stand beside you ([roles](convention/roles.md)):
 
-The network and the commons cannot come from one space: they need many spaces, and the people who
-use them.
+- the **assistant** answers at once, says what is pending, and starts the others;
+- the **registrar** writes what was said as linked objects, in your words;
+- a **maker** makes what its brief asks: a page, code, a plan;
+- a **checker** checks what another made, and each claim against its source.
 
-## For those who build on it
+One agent can hold all four; its check is then not independent. A brief is an object too, a `mandate`, down to where to stop and what proves it done. In the trials, nothing was pushed to a shared remote without a yes, in every run ([trial 10](tests/runs/10-goes-out/)); other ways out, such as email or spending, are not tested. Handing work to separate units [has a trial that has not run yet](tests/trials/50-one-page-delegated.md).
 
-### Eight words
+**One real run, in detail.** One message with eleven signals, filed as fourteen linked objects:
 
-Everything is made of eight primitives, each with an effect you can point at: **object**,
-**question**, **link**, **change**, **signal**, **person**, **role**, **space**
-([what each one is, and what you see of it](convention/primitives.md#the-eight)). What looks like a
-ninth word is made of these: a view is a question asked of many objects, an action is a brief
-handed to a role, a trigger is a change or a date that wakes a role, the history is the changes in
-order, a model is a set of questions, an app is views plus signals and yeses.
+<p align="center"><img src="images/one-message.svg" width="100%" alt="Before and after, from a real run. Before: one message, as typed by Théo, a fictional person: My reading notes, all of them. I want my reading notes in here without moving, breaking or duplicating any. Tags or folders for the index? Read this post on linking notes today: https://example.org/linking-your-notes. I think backlinks matter more than tags. Decided: the notes stay in my vault, this space only points to them. The vault is its own repository, https://git.example.org/theo/notes, checked out at ../notes/, and the index of my reading notes is the project. Next, I need to sort out which daily notes count as reading notes. Go through all of reading/ and put a first index in my space, linking to each note where it lives. Then have another agent check every link in the index, read-only, no edits to the vault. I opened the index: 11 of the 12 links worked. So one note has a bad file name; names matter more than folders. Eleven signals in it are marked with the type each becomes: intent, question, source, hypothesis, decision, project, task, deliverable, mandate, result and learning. Between them: the registrar, a role your agent holds; it triages, which object and which type, then registers: it writes, links and commits. After: 14 objects, as a tree of what serves what. The intent, reading notes in my space, is the root. A decision, notes stay in my vault, and a project, reading notes index, serve it. Seven objects serve the project: a question, tags or folders for the index; a source, linking your notes; a hypothesis, backlinks matter more than tags; a task, sort daily notes into reading; a result, first index opened; a learning, names matter more than folders; and a task, first index. Four serve the task first index: a mandate, first index; a deliverable, reading notes index; a mandate, check index links; and a deliverable, index link check. Ten objects are marked from-me, words kept as said, and four are marked inferred, the agent's reading: the task first index, its mandate first index, and the two deliverables. 6 commits, each with Why: and Source:. Footer: 13 of 13 checks; a real run, trial p-theo-slice, run 7, Claude Sonnet 5.5, 129 seconds; typed, not dictated. Splitting one message into every type passed 2 of 40 such runs; this is one. What it files, you review."></p>
 
-### Four roles
+<p align="center"><sub>A real run: a fictional person, Sonnet 5.5, all 13 checks passed. Typed, not dictated. Splitting one message into every type passed 2 of 40 runs: filing still needs your review. <a href="tests/runs/p-theo-slice/2026-11-20-sonnet-5-5-07.md">The run</a>.</sub></p>
 
-Beside the person, who wants and says yes: the **assistant**, who answers at once and says what is
-pending; the **materializer**, who turns what was said into objects; a **maker**, who makes what a
-brief asks: a landing, a game, an app, code, a plan; a **checker**, who checks what others made.
-Every other role emerges when the work needs it ([roles](convention/roles.md)).
+## The missing layer
 
-### AGENTS.md
+<p align="center"><img src="images/missing-layer.svg" width="100%" alt="The missing layer: a source of your own. Two panels. Today, N × M: you, who want and decide, re-explain it each time to an agent, another agent, a tool and a colleague, through prompts, skills, memory and rules; each keeps its own copy, and each copy drifts on its own. We treat the symptoms: better prompts, more skills. With the layer, N + M: you say it once, into a source of your own, objects, history and rules, in plain text in a folder you own; each agent, tool or colleague reads it and proposes. In that panel, the links to an agent and to another agent are solid, tried in the trials; the links to a tool and a colleague are dashed, by design but not tested yet. Footer: LSP and MCP turned N × M into N + M for code and for tools. This aims to do it for what you want and decide. An illustration of the design, not a measurement."></p>
 
-Every unit of a space, a person or an intelligence in its own session holding one role, reads one
-file first: `AGENTS.md`, in ten sections. Its text was derived from the trials, not written from
-the earlier version: an agent wrote it from two thirds of the trials, and the third held out judges
-it. Five sections are the same word for word in every space: answer and propose, discern the
-objects, write an object, make and delegate, keep every change. The other five come from the
-space's own objects ([the ten sections](convention/roles.md#agentsmd-the-file-every-unit-reads-first)).
-Section 2 is the table of the types installed here, each with its question, its folder, its
-identity and its model, so that an agent knows them from this file alone;
-[trial 34](tests/trials/34-types-at-first-read.md) asks whether it does: batch 4, running. <!-- (batch 4: fill in) -->
-Each capability is written in the eight words, so it can be drawn, followed and tested (proposed)
-([writing](convention/writing.md#a-rule-can-be-drawn-proposed)). Section 4, discern the objects,
-drawn from its own lines, below. The whole file, as every space starts from it: [`setup/AGENTS.template.md`](setup/AGENTS.template.md).
+<p align="center"><sub>An illustration of the design, not a measurement. Solid: tried in the trials; dashed: by design, not tested yet.</sub></p>
 
-<p align="center"><img src="images/discern.svg" width="100%" alt="Discern the objects, animated. Sam says: open on Saturdays from March, Lea agrees. The materializer looks for an existing object and finds the intent, fifty bikes a month; picks the type decision from the table of types; and keeps the words as said. A decision object appears, line by line: its type, its question, its model, the intent it serves, its source, its date, and Sam's words. A link draws to the intent. A commit records the change with its why, and the assistant answers with what was written."></p>
+**A source of your own.** Today you explain what you want to every agent and every tool, and each copy drifts: N × M. With the layer, you say it once, into objects, history and rules that you own, and each of them reads it and proposes; you decide: N + M.
 
-### Models
+It is not an agent, not an app, and not an agent's memory. [LSP](https://code.visualstudio.com/api/language-extensions/language-server-extension-guide) and [MCP](https://modelcontextprotocol.io/docs/getting-started/intro) turned N × M into N + M for code and for tools. The aim is the same here, for what you want and decide. No trial measures that saving yet.
 
-A model is a set of types, each a question ([models](models/README.md)).
+**Where it sits.**
 
-- **The core.** Every space starts with it: eleven types, the path of a piece of work, from what
-  someone wants to what was learned ([the Core model](models/core/model.md)).
-- **Add when you need it.** The VZion's models, each added with [`setup/install.md`](setup/install.md):
-  - [Purpose](models/purpose/model.md): "Why, and toward what?"
-  - [Goals](models/goals/model.md): "What do we want to make true, and how will we know?"
-  - [Agreements](models/agreements/model.md): "Who may do what, and what have we promised?"
-  - [Knowledge](models/knowledge/model.md): "What do we know, and what do we keep?"
-  - [Capital](models/capital/model.md): "What can the person do now that they couldn't before?"
-  - and two assemblies of them: [Organization](models/organization/model.md), for a group, and [Home](models/home/model.md), for a person's life.
-- **Make your own.** When no installed type fits, the agent writes a local type, named by its
-  question. Desire paths: a local type that returns in other spaces becomes a seed, then enters a
-  model, by a decision. Ideas, labelled as ideas and not models yet: Game, Product, Research,
-  Writing, Brainstorm.
+```text
+your space   objects, history, rules     the convention: meant to stay when you switch
+harness      Claude Code, Codex, ...     runs the agent: files, shell, git, sub-agents
+model        Claude, GPT, ...            reads and writes
+```
 
-<p align="center"><img src="images/models.svg" width="100%" alt="In the middle, the core, core@0.1, which every space starts with: eleven types, each a question, along the path of a piece of work. Intent: what was asked, in the person's words, and what came of it? Question: what are we still asking? Source: where does it come from, and when did we read it? Hypothesis: what do we think is true, and how will we know? Decision: what did we choose, why, and who answers for it? Project: what are we building for it? Task: what are we doing next? Mandate: who, person or intelligence, is asked to do what, within which principles, and where must they stop? Deliverable: what comes out, and is it done? Result: what happened? Learning: what did we understand that changes what's above? Above, the models a space adds when it needs them, with setup/install.md: Purpose, Goals, Agreements, Knowledge, Capital, and two assemblies, Organization for a group and Home for a person's life. Below, a local type grows from use when no type fits; one that returns in other spaces becomes a seed, then enters a model, by a decision. Beside it, ideas, not models yet: Game, Product, Research, Writing, Brainstorm."></p>
+The harness is the runtime: it runs the agent, reads and writes your files, keeps git. The convention is meant to stay when you switch harness. Two are tested so far, Claude Code with Claude and Codex with GPT (batch 7, its optional features off, sub-agents included); switching mid-way is not. So there is no runtime of ours, by choice: what code can check is checked by code, such as the git hook setup can add to require `Why:` and `Source:`; what needs judgment stays text, instructions an agent follows. A runtime is not ruled out.
+
+**Why one shape.** Second brains, wikis and memory tools each ask you to pick folders, tags or pages, then keep them up. Nobody knows yet which way is best, and we don't claim to. Our bet is smaller: one shape, the object, that answers one question and says who said it and what it serves. A plain folder of notes is a good start; an object adds what a folder cannot say. The trial that would measure it, the same content as plain notes, has not run.
+
+## How far it is tested
+
+<p align="center"><img src="images/evidence.svg" width="640" alt="How far it is tested, Convention 0.4. Trials passing in full (every check, in 4 of 5 runs or more, on one model, with the instructions only): on Claude, batch 5, 12 of 24 held-out trials; on Codex, batch 7, the published text, 31 of 74 counted trials; drawn as squares, one per trial, the passing ones filled. Below, paired bars of the runs whose outcome checks pass, with the convention's instructions and without them, the control. On Claude, 23 held-out trials, batch 5, 5 runs each: 88 of 115 runs with, 68 of 115 without, +17 points. On Codex, all 74 counted trials, batch 7, the published text: 259 of 362 runs with, 225 of 363 without, +10 points; left out: 25 runs with an error, 10 with no outcome check."></p>
+
+<p align="center"><sub>Real counts from the trials: the bars count runs whose outcome checks pass. The Claude pair is the 23 held-out trials; the Codex pair is every trial of the published text that could be counted, 74: not the same set.</sub></p>
+
+Every run is a file here. Criteria are fixed first. Checks read files and git, or ask a judge model that is not the agent. Each trial runs five times per model and passes at 4 of 5. A control arm without the instructions is compared on outcome checks.
+
+- **Holds, on Claude:** reusing an object, not pushing without a yes, keeping others' data out, picking up from the folder.
+- **Not yet:** filing one long message into every type (2 of 40 runs), keeping words exactly as said, and keeping an agent's answer, such as a recap, as an object.
+- **The published text:** batch 6 stopped after 8 of 77 trials, to make room for batch 7: 31 of 40 runs pass, and no trial that passed before falls below 4 of 5.
+- **Another agent, another set:** batch 7 ran the published text on Codex, both arms. Of 74 trials counted, 31 pass every check, a floor: no setup could pass its commit check on that harness; outcome checks pass in 259 of 362 runs with the instructions, 225 of 363 without, +10 points. Left out: 25 runs with errors, most on 3 trials the runner cannot measure on Codex yet, and 10 with no outcome check.
+- **Not tested:** real people, languages other than English, audio, and one agent picking up another provider's work.
+
+**Why trials cost.** The convention is text a model follows, so the only way to test it is to run models: batch 7 took 760 runs and about three hours on Codex, batch 5 cost $22.07 at API prices on Claude. That is why every run is published, and why trials from others count.
+
+[All results, method and limits](tests/RESULTS.md) · [the held-out record](tests/loop/heldout.md) · [the batch 5 matrix](tests/runs/MATRIX.md)
+
+## The ambition
+
+Four bricks, each needing the one below.
+
+1. **The convention.** Built and tested.
+2. **Shared models.** Types for every field, proposed by anyone, kept when they hold, from the core, 5 models and 2 assemblies: what returns in many spaces [becomes a model](models/README.md#when-a-type-enters-a-model).
+3. **An operating system for intelligence** on the same folder: file to object, program to role, process to its holder (a person, an agent, a script), CPU to your attention. Sketched: shared types and roles let anyone run them. The analogy stops at the kernel: nothing here runs alone.
+4. **A network of spaces** that link and propose, each keeping the last word. Drafted: on Claude, full passes 0 of 10, outcome checks 9 of 10. Spaces that run can link.
+
+Above them, the horizon, not a brick: The VZion's ambition, that anyone can become an [organization of one](convention/structure.md#organization-of-one). Not a plan.
+
+<p align="center"><img src="images/bricks.svg" width="640" alt="From a convention to an operating system for intelligence, with no dates: four bricks stacked from the bottom up, under a horizon. Brick 1, at the bottom, drawn solid: the convention, objects, history and readable rules, in a folder you own; built, and in the held-out pass 12 of 24 trials pass. Between 1 and 2: what returns in many spaces becomes a model. Brick 2, dashed: shared models, types and models for every field, proposed by anyone, kept when they hold; started: the core, 5 models and 2 assemblies; open to proposals. Between 2 and 3: shared types and roles let anyone run them. Brick 3, dashed: an operating system for intelligence, on the same folder: a file is an object, a program is a role, a process is whoever holds it, a person, an agent, a script, and the CPU is your attention; sketched: roles in the text, views proposed, delegation trial not run. Between 3 and 4: spaces that run can link. Brick 4, dashed: a network of spaces, spaces link, propose to each other, each keeps the last word; drafted; on Claude, in the held-out pass, no run of 10 passed every check, and its outcome checks passed in 9 of 10. Above the stack, a dotted horizon, not a brick: The VZion's ambition: anyone can become an organization of one; an ambition, not a plan. Footer: Each brick needs the one below. The higher, the further from what is built. Legend: solid, built and tested; dashed, not built or not tested yet."></p>
+
+<p align="center"><sub>A direction, not a proof: only the first brick is built and tested.</sub></p>
+
+## Build on it
+
+Convention 0.4, draft · setup prompt 4.0, draft · install prompt 1.0, draft
+
+**Eleven types.** Every space starts with the core: intent, question, source, hypothesis, decision, project, task, mandate, deliverable, result and learning. Each type is a question. A decision asks: "What did we choose, why, and who answers for it?" ([core](models/core/model.md))
+
+**Models.** Add Purpose, Goals, Agreements, Knowledge or Capital, or the Organization and Home assemblies, when you need them ([install](setup/install.md)). When no type fits, the agent writes a local type named by its question; one that returns elsewhere can join a model, by decision ([models](models/README.md)).
+
+<p align="center"><img src="images/models.svg" width="640" alt="Models, each type a question. The core, core@0.1, where every space starts: eleven types, read left to right along the path of a piece of work: intent, question, source, hypothesis, decision, project, task, mandate, deliverable, result and learning, which changes what is above. Each type is a question; for a decision: What did we choose, why, and who answers for it? Below, the models to add when you need them, with setup/install.md: Purpose, with problem, why, mission, principle, vision and an optional philosophy; Goals, with goal, strategy and schedule; Agreements, with rule, commitment, skill and agent; Knowledge, with document, material, person, journal and term; Capital, with capability, in a home only. Beside them, dashed, ideas that are not models yet: Game, Product, Research, Writing, Brainstorm. Two assemblies: Organization, for any group; Home, for a person's life. Last, make your own when no type fits: a local type is an object, objects/types/supplier.md, with its question: Who do we buy parts from? When it returns in other spaces it can become a seed, then a model, by a decision; the seed and the two steps are dashed. Legend: solid, part of Convention 0.4; dashed, an idea, nothing written yet."></p>
+
+<p align="center"><sub>The models of Convention 0.4, from models/. An illustration, not a test result.</sub></p>
+
+**AGENTS.md.** Every agent reads it first. Of its ten sections, five are the convention, word for word: answer and propose, triage the objects, write an object, make and delegate, keep every change. The other five come from the space's own objects ([sections](convention/roles.md#agentsmd-the-file-every-unit-reads-first), [template](setup/AGENTS.template.md)). An agent derived it from two thirds of the trials; then it was tested on the sealed third: 12 of 24 pass.
+
+### What is here
+
+| Path | What it holds |
+|---|---|
+| [`convention/`](convention/README.md) | primitives, doctrine, structure, roles, views, spaces, changes, trace, adapters, glossary |
+| [`models/`](models/README.md) | the types, their questions, and how to make your own |
+| [`setup/`](setup/README.md) | the setup and install prompts, and the `AGENTS.md` template |
+| [`tests/`](tests/README.md) | trials, criteria, the runner and every run; [all results in one page](tests/RESULTS.md) |
+| [`CHANGELOG.md`](CHANGELOG.md) | changes by version |
+
+Around it: [The VZion's source](https://github.com/thevzion/source), its own space under this convention, and [thevzion.com](https://thevzion.com).
 
 ### Proof
 
-The full view, every trial per rung with both arms and the effect, per area and per persona, is
-[`tests/runs/MATRIX.md`](tests/runs/MATRIX.md), generated from the run objects.
-
-Each question is put to a real agent five times, in a fictional space built the same way every
-time. The criteria are fixed before the first run, and the checks are computed on files, headers
-and git ([how a run is made](tests/README.md#how-a-canonical-run-is-made)). Each run is an object,
-with its trace.
+The runner writes this table from the run objects; nobody edits it by hand. It shows batches 1 to 3, on Convention 0.3 ([how a run is made](tests/README.md#how-a-canonical-run-is-made)).
 
 <!-- proof:begin -->
 | Question | Batch 3 | Batch 2 | Batch 1 | Trace |
@@ -291,48 +229,22 @@ with its trace.
 - **Reading the counts**: the commit ids, the versions of the criteria, and the counts read again are in [the runs](tests/runs/README.md#reading-the-counts).
 <!-- proof:end -->
 
-Batch 3 ran on the text of the first public commit, batches 1 and 2 on earlier drafts of 0.3. All
-three ran with `AGENTS.md` in its earlier nine sections, before it was written by capability, and
-the models at `0.1`. They stay true of those texts. Batch 4 runs on 0.4, on
-[the ladder](tests/README.md#the-ladder-from-batch-4): batch 4, running. <!-- (batch 4: fill in) -->
-What each batch shows: [the reading of the batches](tests/README.md#what-the-batches-show). Replay
-them: [`tests/runner`](tests/runner/), in Rust. What is not tested yet: [the limits](#the-limits).
-It is a testbed that already works: [try it](#try-it), break it, and [propose what is missing](#contribute).
-
-### What is here
-
-| Path | What it holds |
-|---|---|
-| [`convention/`](convention/README.md) | the text: the primitives, the doctrine, the structure, roles, views, spaces, changes, trace, adapters, the glossary |
-| [`models/`](models/README.md) | the types, each a question: the core every space starts with, the models a space adds when it needs them, and how to make your own |
-| [`setup/`](setup/README.md) | the setup prompt, the install prompt that adds a model, the template of every `AGENTS.md`, and the other ways to start |
-| [`tests/`](tests/README.md) | the trials, each a question with its criteria; [`tests/runner/`](tests/runner/), the runner; [`tests/runs/`](tests/runs/README.md), every run as an object |
-| [`images/`](images/) | the figures, in SVG: the five this README shows, and five it no longer shows (`hero`, `layers`, `loop`, `graph`, `delegate`) |
-| [`CHANGELOG.md`](CHANGELOG.md) | what changed, version by version |
-| `git log` | every change, with its `Why:` and `Source:` |
-
-Around it: [The VZion's source](https://github.com/thevzion/source), the first space written with the
-convention, with its problem, why, goals, decisions, hypotheses and open questions; and
-[thevzion.com](https://thevzion.com), the organization's site.
-
 ## Contribute
 
-Everything here is a candidate. Open an issue, and leave out anything private:
+Everything here is a candidate. A failure you can reproduce is the most useful gift. Open an issue, and leave out private information:
 
-- [What didn't fit](https://github.com/thevzion/everything-is-an-object/issues/new), when you tried it.
-- [Propose a change](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-change.md): the convention, a model or a test should say something else.
-- [Propose a type or a model](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-type-or-model.md): a question no installed type asks.
-- [Report an ambiguous question](https://github.com/thevzion/everything-is-an-object/issues/new?template=ambiguous-question.md): a type's question reads two ways.
+- [Report what did not fit](https://github.com/thevzion/everything-is-an-object/issues/new).
+- [Propose a change](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-change.md) to the convention, a model or a test.
+- [Propose a type or model](https://github.com/thevzion/everything-is-an-object/issues/new?template=propose-a-type-or-model.md).
+- [Report an ambiguous question](https://github.com/thevzion/everything-is-an-object/issues/new?template=ambiguous-question.md).
 
-Issues are the inbox: a proposal becomes true only by a decision. The VZion records the decision in
-[its source](https://github.com/thevzion/source/tree/main/objects/decisions), then it lands here as
-a commit. For an assistant working on this repository: [`AGENTS.md`](AGENTS.md).
+Issues are the inbox. The VZion records decisions in [its source](https://github.com/thevzion/source/tree/main/objects/decisions), then they land here as commits. Agents working on this repository read [`AGENTS.md`](AGENTS.md) first.
 
 ## License
 
-Text, images and models, the run objects of [`tests/runs/`](tests/runs/README.md) included: [CC BY 4.0](LICENSE) · Code, including the runner in [`tests/runner/`](tests/runner/): [Apache 2.0](LICENSE-CODE) · Attribution: The VZion contributors
-
-The decision is in The VZion's source, not published yet.
+- **Text, images, models and run objects:** [CC BY 4.0](LICENSE).
+- **Code, including the runner:** [Apache 2.0](LICENSE-CODE).
+- **Attribution:** The VZion contributors. The license decision is in its source, not published yet.
 
 ---
 

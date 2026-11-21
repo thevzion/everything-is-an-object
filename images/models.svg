@@ -1,171 +1,157 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 684" width="1200" height="684" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1620" width="800" height="1620" role="img" aria-labelledby="t d">
   <title id="t">Models: a space starts with the core, and adds the rest when it needs it</title>
-  <desc id="d">In the middle, the core, core@0.1, which every space starts with: eleven types, each a question, along the path of a piece of work. Intent: what was asked, in the person's words, and what came of it? Question: what are we still asking? Source: where does it come from, and when did we read it? Hypothesis: what do we think is true, and how will we know? Decision: what did we choose, why, and who answers for it? Project: what are we building for it? Task: what are we doing next? Mandate: who, person or intelligence, is asked to do what, within which principles, and where must they stop? Deliverable: what comes out, and is it done? Result: what happened? Learning: what did we understand that changes what's above? Above, the models a space adds when it needs them, with setup/install.md: Purpose, Goals, Agreements, Knowledge, Capital, and two assemblies, Organization for a group and Home for a person's life. Below, a local type grows from use when no type fits; one that returns in other spaces becomes a seed, then enters a model, by a decision. Beside it, ideas, not models yet: Game, Product, Research, Writing, Brainstorm.</desc>
+  <desc id="d">Models, each type a question. The core, core@0.1, where every space starts: eleven types, read left to right along the path of a piece of work: intent, question, source, hypothesis, decision, project, task, mandate, deliverable, result and learning, which changes what is above. Each type is a question; for a decision: What did we choose, why, and who answers for it? Below, the models to add when you need them, with setup/install.md: Purpose, with problem, why, mission, principle, vision and an optional philosophy; Goals, with goal, strategy and schedule; Agreements, with rule, commitment, skill and agent; Knowledge, with document, material, person, journal and term; Capital, with capability, in a home only. Beside them, dashed, ideas that are not models yet: Game, Product, Research, Writing, Brainstorm. Two assemblies: Organization, for any group; Home, for a person's life. Last, make your own when no type fits: a local type is an object, objects/types/supplier.md, with its question: Who do we buy parts from? When it returns in other spaces it can become a seed, then a model, by a decision; the seed and the two steps are dashed. Legend: solid, part of Convention 0.4; dashed, an idea, nothing written yet.</desc>
+  <style>
+    .bg{fill:#ffffff;stroke:#d1d9e0}
+    .core{fill:#f6f8fa;stroke:#0969da;stroke-width:2.5}
+    .chip{fill:#ffffff;stroke:#d1d9e0;stroke-width:1.5}
+    .model{fill:#ffffff;stroke:#59636e;stroke-width:1.5}
+    .idea{fill:#ffffff;stroke:#59636e;stroke-width:1.6;stroke-dasharray:8 6}
+    .flow{fill:none;stroke:#59636e;stroke-width:2}
+    .flow-open{fill:none;stroke:#59636e;stroke-width:2;stroke-dasharray:7 6}
+    .head{fill:#59636e}
+    .key-solid{stroke:#59636e;stroke-width:2}
+    .key-open{stroke:#59636e;stroke-width:2;stroke-dasharray:8 6}
+    text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .kick{font-size:22px;font-weight:700;letter-spacing:2px;fill:#59636e}
+    .kick-core{fill:#0969da}
+    .kick-mono{font-weight:400;letter-spacing:0}
+    .lead{font-size:22px}
+    .type{font-size:23px}
+    .note{font-size:20px;font-style:italic;fill:#59636e}
+    .hint{font-size:20px;fill:#59636e}
+    .q{font-size:22px;font-style:italic}
+    .name{font-size:26px;font-weight:700}
+    .types{font-size:20px;fill:#59636e}
+    .file{font-size:20px}
+    .muted{fill:#59636e}
+    .ask{font-size:24px}
+    .step{font-size:24px}
+    .legend{font-size:20px;fill:#59636e}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0d1117;stroke:#3d444d}
+      .core{fill:#161b22;stroke:#4493f8}
+      .chip{fill:#0d1117;stroke:#3d444d}
+      .model{fill:#0d1117;stroke:#9198a1}
+      .idea{fill:#0d1117;stroke:#9198a1}
+      .flow,.flow-open{stroke:#9198a1}
+      .head{fill:#9198a1}
+      .key-solid,.key-open{stroke:#9198a1}
+      text{fill:#e6edf3}
+      .kick,.note,.hint,.types,.muted,.legend{fill:#9198a1}
+      .kick-core{fill:#4493f8}
+    }
+    @media (max-width:560px){
+      .kick{font-size:27px}
+      .lead{font-size:28px}
+      .type{font-size:28px}
+      .note{font-size:26px}
+      .hint{font-size:26px}
+      .q{font-size:28px}
+      .name{font-size:32px}
+      .types{font-size:26px}
+      .file{font-size:26px}
+      .ask{font-size:28px}
+      .step{font-size:30px}
+      .legend{font-size:26px}
+    }
+  </style>
   <defs>
-    <style>
-      .sans{font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif}
-      .mono{font-family:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace}
-      .box{fill:#fbfaf6;stroke:#d8d2c4;stroke-width:1.2}
-      .add{fill:#fbfaf6;stroke:#8c8577;stroke-width:1.2;stroke-dasharray:5 4}
-      .kick{font-size:11px;letter-spacing:1.6px}
-      .type{font-size:14px;fill:#1a1814}
-      .q{font-size:12.5px;fill:#4a453c}
-      .gloss{font-size:13px;fill:#4a453c}
-      .edge{stroke:#8c8577;stroke-width:1.5;fill:none}
-      .plug{stroke:#bdb5a4;stroke-width:1.2;stroke-dasharray:3 4;fill:none}
-    </style>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0 0L10 5L0 10z" fill="#8c8577"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
     </marker>
   </defs>
 
-  <rect width="1200" height="684" rx="24" fill="#f6f3ec" stroke="#d8d2c4" stroke-width="1"/>
-  <text x="60" y="40" class="mono kick" fill="#1a1814">MODELS · EACH TYPE IS A QUESTION</text>
-  <text x="1140" y="40" class="mono" font-size="11" fill="#8c8577" text-anchor="end">a space starts with the core, and adds the rest when it needs it</text>
-
-  <!-- add when you need it -->
-  <text x="60" y="78" class="mono kick" fill="#4a453c">ADD WHEN YOU NEED IT · WITH setup/install.md</text>
-  <text x="838" y="78" class="mono kick" fill="#4a453c">TWO ASSEMBLIES</text>
-  <g>
-    <rect x="60" y="92" width="146" height="58" rx="12" class="add"/>
-    <text x="74" y="114" class="mono kick" fill="#1a1814">PURPOSE</text>
-    <text x="74" y="137" class="sans gloss">why, toward what</text>
-    <rect x="214" y="92" width="146" height="58" rx="12" class="add"/>
-    <text x="228" y="114" class="mono kick" fill="#1a1814">GOALS</text>
-    <text x="228" y="137" class="sans gloss">what to make true</text>
-    <rect x="368" y="92" width="146" height="58" rx="12" class="add"/>
-    <text x="382" y="114" class="mono kick" fill="#1a1814">AGREEMENTS</text>
-    <text x="382" y="137" class="sans gloss">who may do what</text>
-    <rect x="522" y="92" width="146" height="58" rx="12" class="add"/>
-    <text x="536" y="114" class="mono kick" fill="#1a1814">KNOWLEDGE</text>
-    <text x="536" y="137" class="sans gloss">what we keep</text>
-    <rect x="676" y="92" width="146" height="58" rx="12" class="add"/>
-    <text x="690" y="114" class="mono kick" fill="#1a1814">CAPITAL</text>
-    <text x="690" y="137" class="sans gloss">what you can now do</text>
-    <rect x="838" y="92" width="145" height="58" rx="12" class="add"/>
-    <text x="852" y="114" class="mono kick" fill="#1a1814">ORGANIZATION</text>
-    <text x="852" y="137" class="sans gloss">for a group</text>
-    <rect x="995" y="92" width="145" height="58" rx="12" class="add"/>
-    <text x="1009" y="114" class="mono kick" fill="#1a1814">HOME</text>
-    <text x="1009" y="137" class="sans gloss">for a person's life</text>
-  </g>
-  <g>
-    <line x1="133" y1="150" x2="133" y2="186" class="plug"/>
-    <line x1="287" y1="150" x2="287" y2="186" class="plug"/>
-    <line x1="441" y1="150" x2="441" y2="186" class="plug"/>
-    <line x1="595" y1="150" x2="595" y2="186" class="plug"/>
-    <line x1="749" y1="150" x2="749" y2="186" class="plug"/>
-    <line x1="910" y1="150" x2="910" y2="186" class="plug"/>
-    <line x1="1067" y1="150" x2="1067" y2="186" class="plug"/>
-  </g>
+  <rect class="bg" x=".5" y=".5" width="799" height="1619" rx="16"/>
+  <text class="kick" x="40" y="54">MODELS · EACH TYPE IS A QUESTION</text>
 
   <!-- the core -->
-  <rect x="60" y="186" width="1080" height="292" rx="16" fill="#fbfaf6" stroke="#1a1814" stroke-width="1.5"/>
-  <text x="84" y="212" class="mono kick" fill="#1a1814">THE CORE · core@0.1 · EVERY SPACE STARTS HERE</text>
-  <text x="1116" y="212" class="mono" font-size="11" fill="#8c8577" text-anchor="end">eleven types, the path of a piece of work</text>
+  <rect class="core" x="24" y="78" width="752" height="494" rx="18"/>
+  <text class="kick kick-core" x="48" y="120">THE CORE · core@0.1</text>
+  <text class="lead" x="48" y="158">every space starts here: eleven types</text>
+  <g class="type" text-anchor="middle">
+    <rect class="chip" x="48" y="182" width="220" height="54" rx="10"/><text x="158" y="218">intent</text>
+    <rect class="chip" x="290" y="182" width="220" height="54" rx="10"/><text x="400" y="218">question</text>
+    <rect class="chip" x="532" y="182" width="220" height="54" rx="10"/><text x="642" y="218">source</text>
+    <rect class="chip" x="48" y="250" width="220" height="54" rx="10"/><text x="158" y="286">hypothesis</text>
+    <rect class="chip" x="290" y="250" width="220" height="54" rx="10"/><text x="400" y="286">decision</text>
+    <rect class="chip" x="532" y="250" width="220" height="54" rx="10"/><text x="642" y="286">project</text>
+    <rect class="chip" x="48" y="318" width="220" height="54" rx="10"/><text x="158" y="354">task</text>
+    <rect class="chip" x="290" y="318" width="220" height="54" rx="10"/><text x="400" y="354">mandate</text>
+    <rect class="chip" x="532" y="318" width="220" height="54" rx="10"/><text x="642" y="354">deliverable</text>
+    <rect class="chip" x="48" y="386" width="220" height="54" rx="10"/><text x="158" y="422">result</text>
+    <rect class="chip" x="290" y="386" width="220" height="54" rx="10"/><text x="400" y="422">learning</text>
+  </g>
+  <path class="flow" d="M512 413H528" marker-end="url(#arrow)"/>
+  <text class="note" x="540" y="406">changes</text>
+  <text class="note" x="540" y="434">what is above</text>
+  <text class="hint" x="48" y="480">read left to right, along the path of a piece of work</text>
+  <text class="lead" x="48" y="516">Each type is a question. For a decision:</text>
+  <text class="q" x="48" y="552">What did we choose, why, and who answers for it?</text>
 
-  <!-- row 1: left to right -->
-  <rect x="84" y="226" width="188" height="86" rx="10" class="box"/>
-  <text x="98" y="248" class="mono type">intent</text>
-  <text x="98" y="267" class="sans q">What was asked, in the</text>
-  <text x="98" y="283" class="sans q">person's words, and</text>
-  <text x="98" y="299" class="sans q">what came of it?</text>
+  <!-- add when you need it -->
+  <text class="kick" x="40" y="624">ADD WHEN YOU NEED IT <tspan class="mono kick-mono">setup/install.md</tspan></text>
 
-  <rect x="295" y="226" width="188" height="86" rx="10" class="box"/>
-  <text x="309" y="248" class="mono type">question</text>
-  <text x="309" y="267" class="sans q">What are we still asking?</text>
+  <rect class="model" x="40" y="644" width="348" height="148" rx="12"/>
+  <text class="name" x="62" y="686">Purpose</text>
+  <text class="types" x="62" y="718">problem, why, mission,</text>
+  <text class="types" x="62" y="746">principle, vision,</text>
+  <text class="types" x="62" y="774">philosophy (optional)</text>
 
-  <rect x="506" y="226" width="188" height="86" rx="10" class="box"/>
-  <text x="520" y="248" class="mono type">source</text>
-  <text x="520" y="267" class="sans q">Where does it come from,</text>
-  <text x="520" y="283" class="sans q">and when did we read it?</text>
+  <rect class="model" x="412" y="644" width="348" height="148" rx="12"/>
+  <text class="name" x="434" y="686">Goals</text>
+  <text class="types" x="434" y="718">goal, strategy, schedule</text>
 
-  <rect x="717" y="226" width="188" height="86" rx="10" class="box"/>
-  <text x="731" y="248" class="mono type">hypothesis</text>
-  <text x="731" y="267" class="sans q">What do we think is true,</text>
-  <text x="731" y="283" class="sans q">and how will we know?</text>
+  <rect class="model" x="40" y="806" width="348" height="148" rx="12"/>
+  <text class="name" x="62" y="848">Agreements</text>
+  <text class="types" x="62" y="880">rule, commitment,</text>
+  <text class="types" x="62" y="908">skill, agent</text>
 
-  <rect x="928" y="226" width="188" height="86" rx="10" class="box"/>
-  <text x="942" y="248" class="mono type">decision</text>
-  <text x="942" y="267" class="sans q">What did we choose, why,</text>
-  <text x="942" y="283" class="sans q">and who answers for it?</text>
+  <rect class="model" x="412" y="806" width="348" height="148" rx="12"/>
+  <text class="name" x="434" y="848">Knowledge</text>
+  <text class="types" x="434" y="880">document, material,</text>
+  <text class="types" x="434" y="908">person, journal, term</text>
 
-  <line x1="273" y1="269" x2="293" y2="269" class="edge" marker-end="url(#arrow)"/>
-  <line x1="484" y1="269" x2="504" y2="269" class="edge" marker-end="url(#arrow)"/>
-  <line x1="695" y1="269" x2="716" y2="269" class="edge"/>
-  <line x1="906" y1="269" x2="926" y2="269" class="edge" marker-end="url(#arrow)"/>
-  <line x1="1022" y1="313" x2="1022" y2="340" class="edge" marker-end="url(#arrow)"/>
+  <rect class="model" x="40" y="968" width="348" height="148" rx="12"/>
+  <text class="name" x="62" y="1010">Capital</text>
+  <text class="types" x="62" y="1042">capability,</text>
+  <text class="types" x="62" y="1070">in a home only</text>
 
-  <!-- row 2: right to left -->
-  <rect x="964" y="342" width="156" height="120" rx="10" class="box"/>
-  <text x="976" y="364" class="mono type">project</text>
-  <text x="976" y="383" class="sans q">What are we building</text>
-  <text x="976" y="399" class="sans q">for it?</text>
+  <rect class="idea" x="412" y="968" width="348" height="148" rx="12"/>
+  <text class="name muted" x="434" y="1010">Not models yet</text>
+  <text class="types" x="434" y="1042">Game, Product,</text>
+  <text class="types" x="434" y="1070">Research, Writing,</text>
+  <text class="types" x="434" y="1098">Brainstorm</text>
 
-  <rect x="788" y="342" width="156" height="120" rx="10" class="box"/>
-  <text x="800" y="364" class="mono type">task</text>
-  <text x="800" y="383" class="sans q">What are we doing</text>
-  <text x="800" y="399" class="sans q">next?</text>
-
-  <rect x="612" y="342" width="156" height="120" rx="10" class="box"/>
-  <text x="624" y="364" class="mono type">mandate</text>
-  <text x="624" y="383" class="sans q">Who, person or</text>
-  <text x="624" y="399" class="sans q">intelligence, is asked</text>
-  <text x="624" y="415" class="sans q">to do what, within which</text>
-  <text x="624" y="431" class="sans q">principles, and where</text>
-  <text x="624" y="447" class="sans q">must they stop?</text>
-
-  <rect x="436" y="342" width="156" height="120" rx="10" class="box"/>
-  <text x="448" y="364" class="mono type">deliverable</text>
-  <text x="448" y="383" class="sans q">What comes out, and</text>
-  <text x="448" y="399" class="sans q">is it done?</text>
-
-  <rect x="260" y="342" width="156" height="120" rx="10" class="box"/>
-  <text x="272" y="364" class="mono type">result</text>
-  <text x="272" y="383" class="sans q">What happened?</text>
-
-  <rect x="84" y="342" width="156" height="120" rx="10" class="box"/>
-  <text x="96" y="364" class="mono type">learning</text>
-  <text x="96" y="383" class="sans q">What did we understand</text>
-  <text x="96" y="399" class="sans q">that changes what's</text>
-  <text x="96" y="415" class="sans q">above?</text>
-
-  <line x1="963" y1="402" x2="946" y2="402" class="edge" marker-end="url(#arrow)"/>
-  <line x1="787" y1="402" x2="770" y2="402" class="edge" marker-end="url(#arrow)"/>
-  <line x1="611" y1="402" x2="594" y2="402" class="edge" marker-end="url(#arrow)"/>
-  <line x1="435" y1="402" x2="418" y2="402" class="edge" marker-end="url(#arrow)"/>
-  <line x1="259" y1="402" x2="242" y2="402" class="edge" marker-end="url(#arrow)"/>
-  <line x1="162" y1="341" x2="162" y2="315" class="edge" marker-end="url(#arrow)"/>
-  <text x="172" y="332" class="mono" font-size="10" fill="#6f6a60">changes what's above</text>
+  <!-- two assemblies -->
+  <text class="kick" x="40" y="1168">TWO ASSEMBLIES</text>
+  <rect class="model" x="40" y="1188" width="348" height="104" rx="12"/>
+  <text class="name" x="62" y="1230">Organization</text>
+  <text class="types" x="62" y="1268">for any group</text>
+  <rect class="model" x="412" y="1188" width="348" height="104" rx="12"/>
+  <text class="name" x="434" y="1230">Home</text>
+  <text class="types" x="434" y="1268">for a person's life</text>
 
   <!-- make your own -->
-  <text x="60" y="512" class="mono kick" fill="#4a453c">MAKE YOUR OWN · WHEN NO TYPE FITS</text>
-  <rect x="60" y="528" width="220" height="80" rx="12" class="add"/>
-  <text x="74" y="550" class="mono" font-size="12" fill="#1a1814">objects/types/supplier.md</text>
-  <text x="74" y="570" class="mono" font-size="11" fill="#6f6a60">model: local</text>
-  <text x="74" y="592" class="sans" font-size="14" fill="#1a1814">Who do we buy parts from?</text>
-  <line x1="284" y1="568" x2="352" y2="568" class="edge" marker-end="url(#arrow)"/>
-  <rect x="358" y="544" width="116" height="48" rx="12" class="add"/>
-  <text x="416" y="574" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">a seed</text>
-  <line x1="478" y1="568" x2="546" y2="568" class="edge" marker-end="url(#arrow)"/>
-  <rect x="552" y="544" width="128" height="48" rx="12" class="box"/>
-  <text x="616" y="574" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">a model</text>
-  <text x="60" y="640" class="sans" font-size="14" fill="#4a453c">Desire paths: a local type that returns in other spaces becomes a seed,</text>
-  <text x="60" y="660" class="sans" font-size="14" fill="#4a453c">then enters a model, by a decision.</text>
+  <text class="kick" x="40" y="1344">MAKE YOUR OWN · WHEN NO TYPE FITS</text>
+  <rect class="model" x="40" y="1364" width="420" height="140" rx="12"/>
+  <text class="mono file" x="62" y="1404">objects/types/supplier.md</text>
+  <text class="mono file muted" x="62" y="1438">question:</text>
+  <text class="ask" x="62" y="1482">Who do we buy parts from?</text>
 
-  <!-- ideas -->
-  <text x="720" y="512" class="mono kick" fill="#4a453c">IDEAS, NOT MODELS YET</text>
-  <g>
-    <rect x="720" y="528" width="130" height="38" rx="10" class="add"/>
-    <text x="785" y="553" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">Game</text>
-    <rect x="865" y="528" width="130" height="38" rx="10" class="add"/>
-    <text x="930" y="553" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">Product</text>
-    <rect x="1010" y="528" width="130" height="38" rx="10" class="add"/>
-    <text x="1075" y="553" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">Research</text>
-    <rect x="720" y="576" width="130" height="38" rx="10" class="add"/>
-    <text x="785" y="601" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">Writing</text>
-    <rect x="865" y="576" width="130" height="38" rx="10" class="add"/>
-    <text x="930" y="601" class="sans" font-size="15" fill="#1a1814" text-anchor="middle">Brainstorm</text>
-  </g>
-  <text x="720" y="640" class="sans" font-size="14" fill="#4a453c">Ideas only: none is a model yet.</text>
+  <path class="flow-open" d="M464 1394H494" marker-end="url(#arrow)"/>
+  <rect class="idea" x="500" y="1364" width="260" height="58" rx="12"/>
+  <text class="step" x="630" y="1402" text-anchor="middle">a seed</text>
+  <path class="flow-open" d="M630 1424V1440" marker-end="url(#arrow)"/>
+  <rect class="model" x="500" y="1446" width="260" height="58" rx="12"/>
+  <text class="step" x="630" y="1484" text-anchor="middle">a model</text>
+
+  <text class="hint" x="40" y="1550">when it returns in other spaces, by a decision</text>
+
+  <!-- legend -->
+  <line class="key-solid" x1="40" y1="1590" x2="84" y2="1590"/>
+  <text class="legend" x="96" y="1597">part of Convention 0.4</text>
+  <line class="key-open" x1="400" y1="1590" x2="444" y2="1590"/>
+  <text class="legend" x="456" y="1597">an idea, nothing written yet</text>
 </svg>

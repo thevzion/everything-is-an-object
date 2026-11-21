@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1490" width="800" height="1490" role="img" aria-labelledby="t d">
+  <title id="t">From a convention to an OS for intelligence: four bricks and a horizon, with no dates</title>
+  <desc id="d">From a convention to an operating system for intelligence, with no dates: four bricks stacked from the bottom up, under a horizon. Brick 1, at the bottom, drawn solid: the convention, objects, history and readable rules, in a folder you own; built, and in the held-out pass 12 of 24 trials pass. Between 1 and 2: what returns in many spaces becomes a model. Brick 2, dashed: shared models, types and models for every field, proposed by anyone, kept when they hold; started: the core, 5 models and 2 assemblies; open to proposals. Between 2 and 3: shared types and roles let anyone run them. Brick 3, dashed: an operating system for intelligence, on the same folder: a file is an object, a program is a role, a process is whoever holds it, a person, an agent, a script, and the CPU is your attention; sketched: roles in the text, views proposed, delegation trial not run. Between 3 and 4: spaces that run can link. Brick 4, dashed: a network of spaces, spaces link, propose to each other, each keeps the last word; drafted; on Claude, in the held-out pass, no run of 10 passed every check, and its outcome checks passed in 9 of 10. Above the stack, a dotted horizon, not a brick: The VZion's ambition: anyone can become an organization of one; an ambition, not a plan. Footer: Each brick needs the one below. The higher, the further from what is built. Legend: solid, built and tested; dashed, not built or not tested yet.</desc>
+  <style>
+    .bg{fill:#ffffff;stroke:#d1d9e0}
+    .built{fill:#f6f8fa;stroke:#0969da;stroke-width:2.5}
+    .open{fill:#ffffff;stroke:#59636e;stroke-width:1.8;stroke-dasharray:10 7}
+    .inset{fill:#f6f8fa}
+    .horizon{stroke:#59636e;stroke-opacity:.45;stroke-width:2.5;stroke-dasharray:2 8;stroke-linecap:round}
+    .dot-built{fill:#0969da}
+    .dot-open{fill:#ffffff;stroke:#59636e;stroke-width:1.8;stroke-dasharray:5 4}
+    .joint{fill:none;stroke:#59636e;stroke-width:1.8}
+    .head{fill:#59636e}
+    .key-built{stroke:#0969da;stroke-width:2.5}
+    .key-open{stroke:#59636e;stroke-width:1.8;stroke-dasharray:10 7}
+    text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
+    .kick{font-size:19px;font-weight:700;letter-spacing:1px;fill:#59636e}
+    .narrow{display:none}
+    .num{font-size:24px;font-weight:700}
+    .num-built{fill:#ffffff}
+    .name{font-size:28px;font-weight:700}
+    .what{font-size:21px;fill:#59636e}
+    .status{font-size:21px;font-weight:600;fill:#59636e}
+    .held{fill:#1a7f37}
+    .term{font-size:20px;fill:#59636e}
+    .arrow{font-size:21px;fill:#59636e}
+    .def{font-size:21px}
+    .why{font-size:20px;font-style:italic;fill:#59636e}
+    .hz-name{font-size:26px;font-weight:700;fill:#59636e}
+    .hz-line{font-size:21px;fill:#59636e}
+    .hz-tag{font-size:21px;font-style:italic;fill:#59636e}
+    .foot{font-size:22px;font-style:italic;fill:#59636e}
+    .legend{font-size:20px;fill:#59636e}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0d1117;stroke:#3d444d}
+      .built{fill:#161b22;stroke:#4493f8}
+      .open{fill:#0d1117;stroke:#9198a1}
+      .inset{fill:#161b22}
+      .horizon{stroke:#9198a1;stroke-opacity:.55}
+      .dot-built{fill:#4493f8}
+      .dot-open{fill:#0d1117;stroke:#9198a1}
+      .joint{stroke:#9198a1}
+      .head{fill:#9198a1}
+      .key-built{stroke:#4493f8}
+      .key-open{stroke:#9198a1}
+      text{fill:#e6edf3}
+      .num-built{fill:#0d1117}
+      .kick,.what,.status,.term,.arrow,.why,.hz-name,.hz-line,.hz-tag,.foot,.legend{fill:#9198a1}
+      .held{fill:#3fb950}
+    }
+    @media (max-width:560px){
+      .wide{display:none}
+      .narrow{display:inline}
+      .kick{font-size:26px}
+      .num{font-size:28px}
+      .name{font-size:30px}
+      .what{font-size:27px}
+      .status{font-size:27px}
+      .term{font-size:26px}
+      .arrow{font-size:27px}
+      .def{font-size:27px}
+      .why{font-size:26px}
+      .hz-name{font-size:31px}
+      .hz-line{font-size:27px}
+      .hz-tag{font-size:27px}
+      .foot{font-size:28px}
+      .legend{font-size:27px}
+    }
+  </style>
+  <defs>
+    <marker id="up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path class="head" d="M0 0L10 5L0 10z"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x=".5" y=".5" width="799" height="1489" rx="16"/>
+
+  <!-- header: one line wide, two lines on a phone -->
+  <text class="kick wide" x="32" y="52">FROM A CONVENTION TO AN OS FOR INTELLIGENCE</text>
+  <text class="kick wide" x="768" y="52" text-anchor="end">NO DATES</text>
+  <text class="kick narrow" x="32" y="52">FROM A CONVENTION TO AN OS</text>
+  <text class="kick narrow" x="32" y="88">FOR INTELLIGENCE</text>
+  <text class="kick narrow" x="768" y="88" text-anchor="end">NO DATES</text>
+
+  <!-- the horizon: not a brick -->
+  <line class="horizon" x1="28" y1="112" x2="772" y2="112"/>
+  <text class="hz-name" x="400" y="154" text-anchor="middle">The VZion's ambition:</text>
+  <text class="hz-line" x="400" y="188" text-anchor="middle">anyone can become an organization of one</text>
+  <text class="hz-tag" x="400" y="220" text-anchor="middle">an ambition, not a plan</text>
+  <line class="horizon" x1="28" y1="242" x2="772" y2="242"/>
+
+  <!-- 4 · a network of spaces -->
+  <rect class="open" x="24" y="270" width="752" height="190" rx="16"/>
+  <circle class="dot-open" cx="72" cy="306" r="24"/>
+  <text class="num" x="72" y="315" text-anchor="middle">4</text>
+  <text class="name" x="122" y="314">A network of spaces</text>
+  <text class="what" x="122" y="348">spaces link, propose to each other,</text>
+  <text class="what" x="122" y="378">each keeps the last word</text>
+  <text class="status" x="122" y="412">drafted · full passes 0/10 on Claude</text>
+  <text class="status" x="122" y="442">outcome checks 9/10</text>
+
+  <!-- why 4 needs 3 -->
+  <path class="joint" d="M72 512V468" marker-end="url(#up)"/>
+  <text class="why" x="96" y="496">spaces that run can link</text>
+
+  <!-- 3 · an operating system for intelligence -->
+  <rect class="open" x="24" y="518" width="752" height="360" rx="16"/>
+  <circle class="dot-open" cx="72" cy="554" r="24"/>
+  <text class="num" x="72" y="563" text-anchor="middle">3</text>
+  <text class="name" x="122" y="562">An operating system for intelligence</text>
+  <text class="what" x="122" y="596">on the same folder</text>
+  <rect class="inset" x="122" y="614" width="630" height="176" rx="10"/>
+  <g class="term" text-anchor="end">
+    <text x="250" y="646">file</text>
+    <text x="250" y="678">program</text>
+    <text x="250" y="710">process</text>
+    <text x="250" y="772">CPU</text>
+  </g>
+  <g class="arrow" text-anchor="middle">
+    <text x="274" y="646">→</text>
+    <text x="274" y="678">→</text>
+    <text x="274" y="710">→</text>
+    <text x="274" y="772">→</text>
+  </g>
+  <g class="def">
+    <text x="300" y="646">object</text>
+    <text x="300" y="678">role</text>
+    <text x="300" y="710">whoever holds it:</text>
+    <text x="300" y="740">a person, an agent, a script</text>
+    <text x="300" y="772">your attention</text>
+  </g>
+  <text class="status" x="122" y="826">sketched · roles in the text,</text>
+  <text class="status" x="122" y="856">views proposed, delegation trial not run</text>
+
+  <!-- why 3 needs 2 -->
+  <path class="joint" d="M72 930V886" marker-end="url(#up)"/>
+  <text class="why" x="96" y="914">shared types and roles let anyone run them</text>
+
+  <!-- 2 · shared models -->
+  <rect class="open" x="24" y="936" width="752" height="190" rx="16"/>
+  <circle class="dot-open" cx="72" cy="972" r="24"/>
+  <text class="num" x="72" y="981" text-anchor="middle">2</text>
+  <text class="name" x="122" y="980">Shared models</text>
+  <text class="what" x="122" y="1014">types and models for every field,</text>
+  <text class="what" x="122" y="1044">proposed by anyone, kept when they hold</text>
+  <text class="status" x="122" y="1078">started · core, 5 models, 2 assemblies</text>
+  <text class="status" x="122" y="1108">open to proposals</text>
+
+  <!-- why 2 needs 1 -->
+  <path class="joint" d="M72 1178V1134" marker-end="url(#up)"/>
+  <text class="why" x="96" y="1162">what returns in many spaces becomes a model</text>
+
+  <!-- 1 · the convention, built -->
+  <rect class="built" x="24" y="1184" width="752" height="160" rx="16"/>
+  <circle class="dot-built" cx="72" cy="1220" r="24"/>
+  <text class="num num-built" x="72" y="1229" text-anchor="middle">1</text>
+  <text class="name" x="122" y="1228">The convention</text>
+  <text class="what" x="122" y="1262">objects, history and readable rules,</text>
+  <text class="what" x="122" y="1292">in a folder you own</text>
+  <text class="status held" x="122" y="1326">built · held out: 12 of 24 trials pass</text>
+
+  <text class="foot" x="400" y="1390" text-anchor="middle">Each brick needs the one below.</text>
+  <text class="foot" x="400" y="1424" text-anchor="middle">The higher, the further from what is built.</text>
+
+  <line class="key-built" x1="96" y1="1458" x2="140" y2="1458"/>
+  <text class="legend" x="152" y="1465">built and tested</text>
+  <line class="key-open" x1="400" y1="1458" x2="444" y2="1458"/>
+  <text class="legend" x="456" y="1465">not built or not tested yet</text>
+</svg>

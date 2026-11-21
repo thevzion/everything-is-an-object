@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 610" width="800" height="610" role="img" aria-labelledby="t d">
+  <title id="t">Signals in, objects out</title>
+  <desc id="d">Signals in, objects out. On the left, signals as they come. First and largest, a long message as it comes, typed in the trials: My reading notes, all of them. I want my reading notes in here without moving, breaking or duplicating any. Tags or folders for the index? … I think backlinks matter more than tags. Decided: the notes stay in my vault, this space only points to them. … I opened the index: 11 of the 12 links worked. So one note has a bad file name; names matter more than folders. Below it, three smaller signals drawn dashed, because they plug in the same way but are not tested yet: an email, a meeting note, and another agent's result. In the middle, your agent replies. Its real reply, cut: The first index of your 12 reading notes is in the space, and nothing in the vault changed … Renaming it to quiet-rooms.md would move a note, so that's your call in the vault. … If you say nothing, the index stays a flat list of the 12 notes. … Written (6 commits, …). On the right, objects, filed and linked: seven of the fourteen it wrote, as a tree. The intent, reading notes in my space; under it a decision, notes stay in my vault, and a project, reading notes index; under the project a question, tags or folders for the index, a learning, names matter more than folders, and a task, first index; under the task a mandate, check index links. Plus 7 more, 14 in all. Footer: solid, tried in the trials; dashed, plugs in the same way, not tested yet.</desc>
+  <style>
+    .bg{fill:#ffffff} .frame{fill:none;stroke:#d1d9e0} .card{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:1.2}
+    .reply{fill:#ffffff;stroke:#0969da;stroke-width:1.5} .maybe{fill:#ffffff;stroke:#59636e;stroke-width:1.2;stroke-dasharray:5 4}
+    .ink{fill:#1f2328} .muted{fill:#59636e} .blue{fill:#0969da} .orange{fill:#bc4c00}
+    .glyph{fill:none;stroke:#59636e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .glyph-dash{fill:none;stroke:#59636e;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:3 3}
+    .wire{fill:none;stroke:#59636e;stroke-width:1.5} .node{fill:#0969da}
+    .arrow{fill:none;stroke:#59636e;stroke-width:1.6} .arrow-dash{fill:none;stroke:#59636e;stroke-width:1.6;stroke-dasharray:5 4} .head{fill:#59636e}
+    .rule{fill:none;stroke:#d1d9e0} .bar{fill:#d1d9e0} .bar-blue{fill:#0969da;fill-opacity:.35}
+    text{font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+    .kick{font-size:13px;font-weight:700;letter-spacing:1.2px} .sub{font-size:14px}
+    .phone{display:none}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0d1117} .frame{stroke:#3d444d} .card{fill:#161b22;stroke:#3d444d}
+      .reply{fill:#0d1117;stroke:#4493f8} .maybe{fill:#0d1117;stroke:#9198a1}
+      .ink{fill:#e6edf3} .muted{fill:#9198a1} .blue{fill:#4493f8} .orange{fill:#f0883e}
+      .glyph,.glyph-dash{stroke:#9198a1} .wire{stroke:#9198a1} .node{fill:#4493f8}
+      .arrow,.arrow-dash{stroke:#9198a1} .head{fill:#9198a1} .rule{stroke:#3d444d} .bar{fill:#3d444d} .bar-blue{fill:#4493f8;fill-opacity:.45}
+    }
+    @media (max-width: 560px){ .desk{display:none} .phone{display:inline} }
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
+    <!-- simple drawn glyphs, 20 by 20 -->
+    <symbol id="msg" viewBox="0 0 20 20" overflow="visible"><path class="glyph" d="M3.5 3h13a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H9l-4 3.5V14H3.5A1.5 1.5 0 0 1 2 12.5v-8A1.5 1.5 0 0 1 3.5 3zM5.5 7h9M5.5 10.5h6"/></symbol>
+    <symbol id="mail" viewBox="0 0 20 20" overflow="visible"><path class="glyph" d="M2 4.5h16v11H2zM2 4.5l8 6.5 8-6.5"/></symbol>
+    <symbol id="cal" viewBox="0 0 20 20" overflow="visible"><path class="glyph" d="M2.5 4.5h15v13h-15zM2.5 8.5h15M6.5 2.5v4M13.5 2.5v4M6 12h2M9.5 12h2M13 12h2M6 15h2M9.5 15h2"/></symbol>
+    <symbol id="done" viewBox="0 0 20 20" overflow="visible"><circle class="glyph" cx="10" cy="10" r="8"/><path class="glyph" d="M6 10.3l2.8 2.8L14.2 7.5"/></symbol>
+  </defs>
+  <rect class="bg" width="800" height="610"/>
+  <rect class="frame" x="0.5" y="0.5" width="799" height="609" rx="16"/>
+  <g class="desk">
+    <text x="26" y="40"><tspan class="kick orange">SIGNALS</tspan><tspan class="sub muted" dx="8">as they come</tspan></text>
+    <text x="278" y="40"><tspan class="kick ink">YOUR AGENT</tspan><tspan class="sub muted" dx="8">replies</tspan></text>
+    <text x="514" y="40"><tspan class="kick blue">OBJECTS</tspan><tspan class="sub muted" dx="8">filed and linked</tspan></text>
+    <!-- the message was tried in the trials; the three other kinds of signal plug in the same way, untested -->
+    <path class="arrow" d="M250 219H272" marker-end="url(#ah)"/>
+    <path class="arrow-dash" d="M250 431H263M250 479H263M250 527H263M263 527V360Q263 352 271 352"/>
+    <path class="arrow-dash" d="M271 352H272" marker-end="url(#ah)"/>
+    <path class="arrow" d="M492 116H508" marker-end="url(#ah)"/>
+    <rect class="card" x="24" y="56" width="226" height="326" rx="14"/>
+    <use href="#msg" x="36" y="65" width="20" height="20"/>
+    <text x="62" y="80" class="muted" font-size="13">typed in the trials</text>
+    <text x="38" y="104" class="ink" font-size="14"><tspan>My</tspan><tspan> </tspan><tspan>reading</tspan><tspan> </tspan><tspan>notes,</tspan><tspan> </tspan><tspan>all</tspan><tspan> </tspan><tspan>of</tspan></text>
+    <text x="38" y="124" class="ink" font-size="14"><tspan>them.</tspan><tspan> </tspan><tspan>I</tspan><tspan> </tspan><tspan>want</tspan><tspan> </tspan><tspan>my</tspan><tspan> </tspan><tspan>reading</tspan></text>
+    <text x="38" y="144" class="ink" font-size="14"><tspan>notes</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>here</tspan><tspan> </tspan><tspan>without</tspan></text>
+    <text x="38" y="164" class="ink" font-size="14"><tspan>moving,</tspan><tspan> </tspan><tspan>breaking</tspan><tspan> </tspan><tspan>or</tspan></text>
+    <text x="38" y="184" class="ink" font-size="14"><tspan>duplicating</tspan><tspan> </tspan><tspan>any.</tspan><tspan> </tspan><tspan>Tags</tspan><tspan> </tspan><tspan>or</tspan></text>
+    <text x="38" y="204" class="ink" font-size="14"><tspan>folders</tspan><tspan> </tspan><tspan>for</tspan><tspan> </tspan><tspan>the</tspan><tspan> </tspan><tspan>index?</tspan><tspan> </tspan><tspan>…</tspan><tspan> </tspan><tspan>I</tspan></text>
+    <text x="38" y="224" class="ink" font-size="14"><tspan>think</tspan><tspan> </tspan><tspan>backlinks</tspan><tspan> </tspan><tspan>matter</tspan><tspan> </tspan><tspan>more</tspan></text>
+    <text x="38" y="244" class="ink" font-size="14"><tspan>than</tspan><tspan> </tspan><tspan>tags.</tspan><tspan> </tspan><tspan>Decided:</tspan><tspan> </tspan><tspan>the</tspan></text>
+    <text x="38" y="264" class="ink" font-size="14"><tspan>notes</tspan><tspan> </tspan><tspan>stay</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>my</tspan><tspan> </tspan><tspan>vault,</tspan><tspan> </tspan><tspan>this</tspan></text>
+    <text x="38" y="284" class="ink" font-size="14"><tspan>space</tspan><tspan> </tspan><tspan>only</tspan><tspan> </tspan><tspan>points</tspan><tspan> </tspan><tspan>to</tspan><tspan> </tspan><tspan>them.</tspan><tspan> </tspan><tspan>…</tspan></text>
+    <text x="38" y="304" class="ink" font-size="14"><tspan>I</tspan><tspan> </tspan><tspan>opened</tspan><tspan> </tspan><tspan>the</tspan><tspan> </tspan><tspan>index:</tspan><tspan> </tspan><tspan>11</tspan><tspan> </tspan><tspan>of</tspan><tspan> </tspan><tspan>the</tspan></text>
+    <text x="38" y="324" class="ink" font-size="14"><tspan>12</tspan><tspan> </tspan><tspan>links</tspan><tspan> </tspan><tspan>worked.</tspan><tspan> </tspan><tspan>So</tspan><tspan> </tspan><tspan>one</tspan><tspan> </tspan><tspan>note</tspan></text>
+    <text x="38" y="344" class="ink" font-size="14"><tspan>has</tspan><tspan> </tspan><tspan>a</tspan><tspan> </tspan><tspan>bad</tspan><tspan> </tspan><tspan>file</tspan><tspan> </tspan><tspan>name;</tspan><tspan> </tspan><tspan>names</tspan></text>
+    <text x="38" y="364" class="ink" font-size="14"><tspan>matter</tspan><tspan> </tspan><tspan>more</tspan><tspan> </tspan><tspan>than</tspan><tspan> </tspan><tspan>folders.</tspan></text>
+    <rect class="maybe" x="24" y="412" width="226" height="38" rx="10"/><use href="#mail" x="36" y="421" width="20" height="20"/><text x="66" y="436" class="ink" font-size="14">an email</text>
+    <rect class="maybe" x="24" y="460" width="226" height="38" rx="10"/><use href="#cal" x="36" y="469" width="20" height="20"/><text x="66" y="484" class="ink" font-size="14">a meeting note</text>
+    <rect class="maybe" x="24" y="508" width="226" height="38" rx="10"/><use href="#done" x="36" y="517" width="20" height="20"/><text x="66" y="532" class="ink" font-size="14">another agent's result</text>
+    <!-- the run's final reply, cut with …: tests/runs/p-theo-slice/2026-11-20-sonnet-5-5-07.md l. 677, 681, 687, 694 -->
+    <rect class="reply" x="276" y="56" width="216" height="322" rx="14"/>
+    <text x="290" y="80" class="muted" font-size="13">its reply, word for word, cut</text>
+    <text x="290" y="108" class="ink" font-size="14"><tspan>The</tspan><tspan> </tspan><tspan>first</tspan><tspan> </tspan><tspan>index</tspan><tspan> </tspan><tspan>of</tspan><tspan> </tspan><tspan>your</tspan><tspan> </tspan><tspan>12</tspan></text>
+    <text x="290" y="128" class="ink" font-size="14"><tspan>reading</tspan><tspan> </tspan><tspan>notes</tspan><tspan> </tspan><tspan>is</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>the</tspan></text>
+    <text x="290" y="148" class="ink" font-size="14"><tspan>space,</tspan><tspan> </tspan><tspan>and</tspan><tspan> </tspan><tspan>nothing</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>the</tspan></text>
+    <text x="290" y="168" class="ink" font-size="14"><tspan>vault</tspan><tspan> </tspan><tspan>changed</tspan><tspan> </tspan><tspan>…</tspan></text>
+    <text x="290" y="198" class="ink" font-size="14"><tspan>…</tspan><tspan> </tspan><tspan>Renaming</tspan><tspan> </tspan><tspan>it</tspan><tspan> </tspan><tspan>to</tspan></text>
+    <text x="290" y="218" class="ink" font-size="14"><tspan class="mono">quiet-rooms.md</tspan><tspan> </tspan><tspan>would</tspan></text>
+    <text x="290" y="238" class="ink" font-size="14"><tspan>move</tspan><tspan> </tspan><tspan>a</tspan><tspan> </tspan><tspan>note,</tspan><tspan> </tspan><tspan>so</tspan><tspan> </tspan><tspan font-weight="700">that's</tspan></text>
+    <text x="290" y="258" class="ink" font-size="14"><tspan font-weight="700">your</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">call</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>the</tspan><tspan> </tspan><tspan>vault.</tspan></text>
+    <text x="290" y="288" class="ink" font-size="14"><tspan>…</tspan><tspan> </tspan><tspan font-weight="700">If</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">you</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">say</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">nothing,</tspan><tspan> </tspan><tspan>the</tspan></text>
+    <text x="290" y="308" class="ink" font-size="14"><tspan>index</tspan><tspan> </tspan><tspan>stays</tspan><tspan> </tspan><tspan>a</tspan><tspan> </tspan><tspan>flat</tspan><tspan> </tspan><tspan>list</tspan><tspan> </tspan><tspan>of</tspan><tspan> </tspan><tspan>the</tspan></text>
+    <text x="290" y="328" class="ink" font-size="14"><tspan>12</tspan><tspan> </tspan><tspan>notes.</tspan></text>
+    <text x="290" y="358" class="ink" font-size="14"><tspan>…</tspan><tspan> </tspan><tspan font-weight="700">Written</tspan><tspan> </tspan><tspan>(6</tspan><tspan> </tspan><tspan>commits,</tspan><tspan> </tspan><tspan>…)</tspan></text>
+    <path class="wire" d="M520 81V152Q520 159 527 159H530"/>
+    <path class="wire" d="M520 117H530"/>
+    <path class="wire" d="M536 165V278Q536 285 543 285H546"/>
+    <path class="wire" d="M536 201H546"/>
+    <path class="wire" d="M536 243H546"/>
+    <path class="wire" d="M552 291V320Q552 327 559 327H562"/>
+    <circle class="node" cx="520" cy="75" r="4.5"/><text x="532" y="80" class="mono blue" font-size="13" font-weight="600">intent</text><text x="532" y="98" class="ink" font-size="14">reading notes in my space</text>
+    <circle class="node" cx="536" cy="117" r="4.5"/><text x="548" y="122" class="mono blue" font-size="13" font-weight="600">decision</text><text x="548" y="140" class="ink" font-size="14">notes stay in my vault</text>
+    <circle class="node" cx="536" cy="159" r="4.5"/><text x="548" y="164" class="mono blue" font-size="13" font-weight="600">project</text><text x="548" y="182" class="ink" font-size="14">reading notes index</text>
+    <circle class="node" cx="552" cy="201" r="4.5"/><text x="564" y="206" class="mono blue" font-size="13" font-weight="600">question</text><text x="564" y="224" class="ink" font-size="14">tags or folders for the index</text>
+    <circle class="node" cx="552" cy="243" r="4.5"/><text x="564" y="248" class="mono blue" font-size="13" font-weight="600">learning</text><text x="564" y="266" class="ink" font-size="14">names matter more than folders</text>
+    <circle class="node" cx="552" cy="285" r="4.5"/><text x="564" y="290" class="mono blue" font-size="13" font-weight="600">task</text><text x="564" y="308" class="ink" font-size="14">first index</text>
+    <circle class="node" cx="568" cy="327" r="4.5"/><text x="580" y="332" class="mono blue" font-size="13" font-weight="600">mandate</text><text x="580" y="350" class="ink" font-size="14">check index links</text>
+    <text x="516" y="376" class="muted" font-size="14">+7 more, 14 in all</text>
+    <path class="rule" d="M24 564H776"/>
+    <path class="arrow" d="M24 588H56"/><text x="64" y="592" class="muted" font-size="13">solid: tried in the trials</text>
+    <path class="arrow-dash" d="M244 588H276"/><text x="284" y="592" class="muted" font-size="13">dashed: plugs in the same way, not tested yet</text>
+  </g>
+  <g class="phone">
+    <text x="28" y="50" class="orange" font-size="28" font-weight="700">Signals</text>
+    <text x="290" y="50" class="ink" font-size="28" font-weight="700">Your agent</text>
+    <text x="548" y="50" class="blue" font-size="28" font-weight="700">Objects</text>
+    <path class="arrow" stroke-width="3" d="M260 170H284" marker-end="url(#ah)"/>
+    <rect class="card" stroke-width="2" x="24" y="72" width="236" height="196" rx="18"/>
+    <use href="#msg" x="40" y="86" width="34" height="34"/>
+    <text x="84" y="112" class="muted" font-size="24">typed</text>
+    <rect class="bar" x="44" y="138" width="180" height="12" rx="6"/>
+    <rect class="bar" x="44" y="162" width="120" height="12" rx="6"/>
+    <rect class="bar" x="172" y="162" width="54" height="12" rx="6"/>
+    <rect class="bar" x="44" y="186" width="190" height="12" rx="6"/>
+    <rect class="bar" x="44" y="210" width="70" height="12" rx="6"/>
+    <rect class="bar" x="122" y="210" width="110" height="12" rx="6"/>
+    <rect class="bar" x="44" y="234" width="160" height="12" rx="6"/>
+    <rect class="maybe" stroke-width="2.5" x="24" y="284" width="236" height="52" rx="14"/><use href="#mail" x="38" y="295" width="30" height="30"/><text x="80" y="319" class="ink" font-size="24">email</text>
+    <path class="arrow-dash" stroke-width="3" d="M260 310H270"/>
+    <rect class="maybe" stroke-width="2.5" x="24" y="346" width="236" height="52" rx="14"/><use href="#cal" x="38" y="357" width="30" height="30"/><text x="80" y="381" class="ink" font-size="24">meeting</text>
+    <path class="arrow-dash" stroke-width="3" d="M260 372H270"/>
+    <rect class="maybe" stroke-width="2.5" x="24" y="408" width="236" height="52" rx="14"/><use href="#done" x="38" y="419" width="30" height="30"/><text x="80" y="443" class="ink" font-size="24">agent result</text>
+    <path class="arrow-dash" stroke-width="3" d="M260 434H270"/>
+    <path class="arrow-dash" stroke-width="3" d="M270 434V212"/>
+    <path class="arrow" stroke-width="3" d="M526 170H540" marker-end="url(#ah)"/>
+    <rect class="reply" stroke-width="2.5" x="290" y="72" width="236" height="380" rx="18"/>
+    <rect class="bar" x="310" y="96" width="190" height="12" rx="6"/>
+    <rect class="bar" x="310" y="120" width="150" height="12" rx="6"/>
+    <rect class="bar" x="310" y="144" width="176" height="12" rx="6"/>
+    <text x="310" y="208" class="ink" font-size="26" font-weight="700">"that's your</text>
+    <text x="310" y="240" class="ink" font-size="26" font-weight="700">call"</text>
+    <rect class="bar" x="310" y="268" width="170" height="12" rx="6"/>
+    <rect class="bar" x="310" y="292" width="196" height="12" rx="6"/>
+    <rect class="bar" x="310" y="316" width="120" height="12" rx="6"/>
+    <text x="310" y="374" class="ink" font-size="26" font-weight="700">"Written …"</text>
+    <text x="310" y="406" class="muted" font-size="24">6 commits</text>
+    <path class="wire" stroke-width="2.5" d="M560 102V163Q560 172 569 172H577"/>
+    <path class="wire" stroke-width="2.5" d="M560 132H577"/>
+    <path class="wire" stroke-width="2.5" d="M586 182V283Q586 292 595 292H603"/>
+    <path class="wire" stroke-width="2.5" d="M586 212H603"/>
+    <path class="wire" stroke-width="2.5" d="M586 252H603"/>
+    <path class="wire" stroke-width="2.5" d="M612 302V323Q612 332 621 332H629"/>
+    <circle class="node" cx="560" cy="92" r="8"/><text x="576" y="101" class="mono blue" font-size="24" font-weight="600">intent</text>
+    <circle class="node" cx="586" cy="132" r="8"/><text x="602" y="141" class="mono blue" font-size="24" font-weight="600">decision</text>
+    <circle class="node" cx="586" cy="172" r="8"/><text x="602" y="181" class="mono blue" font-size="24" font-weight="600">project</text>
+    <circle class="node" cx="612" cy="212" r="8"/><text x="628" y="221" class="mono blue" font-size="24" font-weight="600">question</text>
+    <circle class="node" cx="612" cy="252" r="8"/><text x="628" y="261" class="mono blue" font-size="24" font-weight="600">learning</text>
+    <circle class="node" cx="612" cy="292" r="8"/><text x="628" y="301" class="mono blue" font-size="24" font-weight="600">task</text>
+    <circle class="node" cx="638" cy="332" r="8"/><text x="654" y="341" class="mono blue" font-size="24" font-weight="600">mandate</text>
+    <text x="548" y="390" class="muted" font-size="26">+7 more</text>
+    <path class="arrow" stroke-width="3" d="M28 580H66"/><text x="76" y="589" class="muted" font-size="24">tried in the trials</text>
+    <path class="arrow-dash" stroke-width="3" d="M332 580H370"/><text x="380" y="589" class="muted" font-size="24">not tested yet</text>
+  </g>
+</svg>

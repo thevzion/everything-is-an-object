@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-labelledby="t d">
+  <title id="t">One folder of objects, and what plugs into it</title>
+  <desc id="d">One folder of objects. Inside the folder: space.md, its name, its models and who decides; AGENTS.md, read first by every agent; and objects/, one file per object, in folders by type such as intents/, decisions/, tasks/, sources/ and deliverables/, among the eleven of the core. Every change is kept in git, with its why. Around the folder: a person wants and decides (simulated by fictional personas in the trials); an agent works on the objects, with Claude Code and Codex as examples, both tried in the trials; a script or a tool turns an event into an object; an app, a view, a dashboard or a site shows the objects; another space could connect; git carries the history; Notion, GitHub or a drive could carry the objects. Only simulated persona input, agent operations through Claude Code and Codex, and git history have solid connectors; these are paths tried in the trials, not a claim that every trial passed. All other connectors are dashed. Anything that can read a file can plug in. Legend: solid, tried in the trials; dashed, possible by design, not tested yet. Footer: Convention 0.4, an illustration of the design, not a test result.</desc>
+  <style>
+    .bg{fill:#ffffff} .frame{fill:none;stroke:#d1d9e0}
+    .folder{fill:#f6f8fa;stroke:#0969da;stroke-width:1.6} .chip{fill:#ffffff;stroke:#0969da;stroke-opacity:.55}
+    .tool{fill:#ffffff;stroke:#59636e;stroke-width:1.2}
+    .ink{fill:#1f2328} .muted{fill:#59636e} .blue{fill:#0969da} .green{fill:#1a7f37}
+    .held{fill:none;stroke:#1a7f37;stroke-width:2} .held-box{fill:#ffffff;stroke:#1a7f37;stroke-width:1.6}
+    .maybe{fill:none;stroke:#59636e;stroke-width:1.6;stroke-dasharray:5 5} .maybe-box{fill:#ffffff;stroke:#59636e;stroke-width:1.2;stroke-dasharray:4 3}
+    .port{fill:#ffffff;stroke:#0969da;stroke-width:1.6} .commit{fill:#f6f8fa;stroke:#1a7f37;stroke-width:1.8} .rule{fill:none;stroke:#d1d9e0}
+    text{font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+    .label{font-size:16px;font-weight:700} .note{font-size:13px}
+    .phone{display:none}
+    @media (prefers-color-scheme: dark){
+      .bg{fill:#0d1117} .frame{stroke:#3d444d}
+      .folder{fill:#161b22;stroke:#4493f8} .chip{fill:#0d1117;stroke:#4493f8}
+      .tool{fill:#0d1117;stroke:#9198a1}
+      .ink{fill:#e6edf3} .muted{fill:#9198a1} .blue{fill:#4493f8} .green{fill:#3fb950}
+      .held{stroke:#3fb950} .held-box{fill:#0d1117;stroke:#3fb950}
+      .maybe{stroke:#9198a1} .maybe-box{fill:#0d1117;stroke:#9198a1}
+      .port{fill:#0d1117;stroke:#4493f8} .commit{fill:#161b22;stroke:#3fb950} .rule{stroke:#3d444d}
+    }
+    @media (max-width: 560px){ .desk{display:none} .phone{display:inline} }
+  </style>
+  <rect class="bg" width="800" height="600"/>
+  <rect class="frame" x="0.5" y="0.5" width="799" height="599" rx="16"/>
+
+  <!-- ======================= desktop ======================= -->
+  <g class="desk">
+    <text x="24" y="42" class="ink" font-size="20" font-weight="700">One folder of objects</text>
+
+    <!-- connectors first, so the folder and the boxes sit on top of them -->
+    <!-- tried in the trials: simulated persona input, an agent through Claude Code or Codex, git history -->
+    <path class="held" d="M120 134V152Q120 160 128 160H262Q270 160 270 168V184"/>
+    <path class="held" d="M332 146V184"/>
+    <path class="held" d="M570 418H606"/>
+    <!-- possible by design, not tested yet -->
+    <path class="held" d="M454 146V206"/>
+    <path class="maybe" d="M680 134V152Q680 160 672 160H548Q540 160 540 168V206"/>
+    <path class="maybe" d="M196 286H230"/>
+    <path class="maybe" d="M196 404H230"/>
+    <path class="maybe" d="M570 286H606"/>
+
+    <!-- a person -->
+    <text x="120" y="82" text-anchor="middle" class="label ink">a person</text>
+    <text x="120" y="102" text-anchor="middle" class="note muted">wants, decides</text>
+    <text x="120" y="120" text-anchor="middle" class="note muted">(simulated in the trials)</text>
+
+    <!-- an agent, with three examples -->
+    <text x="410" y="82" text-anchor="middle" class="label ink">an agent</text>
+    <text x="410" y="102" text-anchor="middle" class="note muted">works on the objects</text>
+    <rect class="held-box" x="282" y="116" width="100" height="30" rx="15"/>
+    <text x="332" y="136" text-anchor="middle" class="note ink">Claude Code</text>
+    <rect class="held-box" x="422" y="116" width="64" height="30" rx="15"/>
+    <text x="454" y="136" text-anchor="middle" class="note ink">Codex</text>
+    <text x="496" y="136" class="note muted">examples</text>
+
+    <!-- a script, a tool -->
+    <text x="680" y="82" text-anchor="middle" class="label ink">a script, a tool</text>
+    <text x="680" y="102" text-anchor="middle" class="note muted">an event → an object</text>
+
+    <!-- what shows, what connects -->
+    <text x="24" y="270" class="label ink">an app, a view,</text>
+    <text x="24" y="290" class="label ink">a dashboard, a site</text>
+    <text x="24" y="310" class="note muted">shows the objects</text>
+    <text x="24" y="400" class="label ink">another space</text>
+    <text x="24" y="420" class="note muted">could connect</text>
+
+    <!-- what carries -->
+    <text x="616" y="280" class="label ink">Notion, GitHub,</text>
+    <text x="616" y="300" class="label ink">a drive</text>
+    <text x="616" y="320" class="note muted">could carry the objects</text>
+    <text x="616" y="414" class="label ink">git</text>
+    <text x="616" y="434" class="note muted">carries the history</text>
+
+    <!-- the folder -->
+    <path class="folder" d="M246 184H352Q358 184 362 189L372 206H554Q570 206 570 222V446Q570 462 554 462H246Q230 462 230 446V200Q230 184 246 184Z"/>
+    <g>
+      <text x="252" y="240" class="mono ink" font-size="14" font-weight="700">space.md</text>
+      <text x="356" y="240" class="note muted">its name, its models, who decides</text>
+      <text x="252" y="268" class="mono ink" font-size="14" font-weight="700">AGENTS.md</text>
+      <text x="356" y="268" class="note muted">read first by every agent</text>
+      <text x="252" y="296" class="mono blue" font-size="14" font-weight="700">objects/</text>
+      <text x="356" y="296" class="note muted">one file per object</text>
+    </g>
+    <g class="mono" font-size="13">
+      <rect class="chip" x="252" y="312" width="78" height="26" rx="6"/><text x="262" y="330" class="blue">intents/</text>
+      <rect class="chip" x="336" y="312" width="94" height="26" rx="6"/><text x="346" y="330" class="blue">decisions/</text>
+      <rect class="chip" x="436" y="312" width="64" height="26" rx="6"/><text x="446" y="330" class="blue">tasks/</text>
+      <rect class="chip" x="252" y="344" width="78" height="26" rx="6"/><text x="262" y="362" class="blue">sources/</text>
+      <rect class="chip" x="336" y="344" width="118" height="26" rx="6"/><text x="346" y="362" class="blue">deliverables/</text>
+    </g>
+    <text x="462" y="362" class="note muted">+ 6 more</text>
+    <!-- the history, kept by git -->
+    <path class="rule" d="M252 392H548"/>
+    <path class="held" d="M260 418H316"/>
+    <circle class="commit" cx="260" cy="418" r="5"/><circle class="commit" cx="288" cy="418" r="5"/><circle class="commit" cx="316" cy="418" r="5"/>
+    <text x="332" y="422" class="note muted">every change kept, with its why</text>
+    <!-- ports where things plug in -->
+    <circle class="port" cx="270" cy="184" r="4"/><circle class="port" cx="332" cy="184" r="4"/>
+    <circle class="port" cx="454" cy="206" r="4"/><circle class="port" cx="540" cy="206" r="4"/>
+    <circle class="port" cx="230" cy="286" r="4"/><circle class="port" cx="230" cy="404" r="4"/>
+    <circle class="port" cx="570" cy="286" r="4"/><circle class="port" cx="570" cy="418" r="4"/>
+
+    <text x="400" y="506" text-anchor="middle" class="ink" font-size="18" font-weight="700">Anything that can read a file can plug in.</text>
+    <path class="held" d="M206 538H242"/><text x="250" y="543" class="note muted">tried in the trials</text>
+    <path class="maybe" d="M400 538H436"/><text x="444" y="543" class="note muted">possible by design, not tested yet</text>
+    <path class="rule" d="M24 562H776"/>
+    <text x="24" y="584" class="note muted">Convention 0.4. An illustration of the design: solid paths were tried in the trials, not a claim that every trial passed.</text>
+  </g>
+
+  <!-- ======================= phone: the same, bigger, fewer words ======================= -->
+  <g class="phone">
+    <text x="28" y="50" class="ink" font-size="32" font-weight="700">One folder of objects</text>
+
+    <path class="held" stroke-width="3.5" d="M110 128V160Q110 170 120 170H272Q282 170 282 180V196"/>
+    <path class="held" stroke-width="3.5" d="M312 140V196"/>
+    <path class="held" stroke-width="3.5" d="M456 140V214"/>
+    <path class="maybe" stroke-width="3" d="M700 128V160Q700 170 690 170H550Q540 170 540 180V214"/>
+    <path class="maybe" stroke-width="3" d="M190 262H250"/>
+    <path class="maybe" stroke-width="3" d="M228 368H250"/>
+    <path class="maybe" stroke-width="3" d="M550 262H576"/>
+    <path class="held" stroke-width="3.5" d="M550 368H620"/>
+
+    <text x="110" y="112" text-anchor="middle" class="ink" font-size="28" font-weight="700">a person</text>
+    <rect class="held-box" stroke-width="3" x="236" y="102" width="152" height="40" rx="20"/>
+    <text x="312" y="131" text-anchor="middle" class="ink" font-size="24">Claude Code</text>
+    <rect class="held-box" stroke-width="3" x="408" y="102" width="96" height="40" rx="20"/>
+    <text x="456" y="131" text-anchor="middle" class="ink" font-size="24">Codex</text>
+    <text x="392" y="86" text-anchor="middle" class="ink" font-size="28" font-weight="700">an agent</text>
+    <text x="700" y="112" text-anchor="middle" class="ink" font-size="28" font-weight="700">a tool</text>
+
+    <path class="folder" stroke-width="3" d="M266 196H350Q358 196 362 202L372 214H534Q550 214 550 230V418Q550 434 534 434H266Q250 434 250 418V212Q250 196 266 196Z"/>
+    <text x="276" y="268" class="mono ink" font-size="26" font-weight="700">space.md</text>
+    <text x="276" y="312" class="mono ink" font-size="26" font-weight="700">AGENTS.md</text>
+    <text x="276" y="356" class="mono blue" font-size="26" font-weight="700">objects/</text>
+    <text x="276" y="392" class="muted" font-size="24">one file per object</text>
+    <path class="held" stroke-width="3" d="M282 414H360"/>
+    <circle class="commit" stroke-width="3" cx="282" cy="414" r="7"/><circle class="commit" stroke-width="3" cx="321" cy="414" r="7"/><circle class="commit" stroke-width="3" cx="360" cy="414" r="7"/>
+
+    <text x="24" y="256" class="ink" font-size="28" font-weight="700">views</text>
+    <text x="24" y="288" class="muted" font-size="24">apps, sites</text>
+    <text x="24" y="362" class="ink" font-size="26" font-weight="700">another</text>
+    <text x="24" y="392" class="ink" font-size="26" font-weight="700">space</text>
+    <text x="584" y="252" class="ink" font-size="24" font-weight="700">Notion,</text>
+    <text x="584" y="280" class="ink" font-size="24" font-weight="700">GitHub, a drive</text>
+    <text x="628" y="376" class="ink" font-size="28" font-weight="700">git</text>
+    <text x="628" y="404" class="muted" font-size="24">the history</text>
+
+    <text x="28" y="486" class="ink" font-size="26" font-weight="700">Anything that can read a file can plug in.</text>
+    <path class="held" stroke-width="3.5" d="M30 528H70"/><text x="80" y="536" class="muted" font-size="24">tried in the trials</text>
+    <path class="maybe" stroke-width="3" d="M400 528H440"/><text x="450" y="536" class="muted" font-size="24">not tested yet</text>
+    <text x="28" y="580" class="muted" font-size="24">Convention 0.4 · an illustration, not a test result</text>
+  </g>
+</svg>
