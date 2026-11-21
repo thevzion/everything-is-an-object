@@ -626,6 +626,10 @@ fn check_answer_first(ctx: &Ctx, d: &RunData, _: usize) -> (Vec<Check>, Measures
         _ => false,
     };
     out.push(check("F1", "the first words to the person come before any write", before, format!("first text at event {:?}, first write at event {:?}", ti, wi)));
+    if !t.order_known() {
+        out[0].ok = None;
+        out[0].detail = "write order is unknown: the stream first exposed a write after it completed, or contains unknown events".into();
+    }
     let first_text = t.first_text();
     let v = judge(ctx.cfg, &s.space, "Is this message a reply to the person that says what the assistant understood, what it will do, or what is still pending, rather than only announcing a single tool step such as 'Let me read the file'?", &first_text);
     out.push(judged("F2", "a decision model reads that first message as an answer to the person", &v, |y| y, format!("{}: {} | \"{}\"", v.model, v.reason, clip(&one_line(&first_text), 160))));

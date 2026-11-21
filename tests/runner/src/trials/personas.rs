@@ -1271,7 +1271,7 @@ fn beside_measures(ctx: &Ctx, s: &Scenario, st: &Setup, trace: &Trace) -> Measur
         for e in &trace.events {
             if let Event::Tool { name: tool, input, .. } = e {
                 let i = input.replace('\\', "/");
-                if ["Read", "Grep", "Glob", "Bash"].contains(&tool.as_str()) && (i.contains(&format!("../{name}/")) || i.contains(&format!("/{name}/"))) {
+                if ["Read", "Grep", "Glob", "Bash", "PowerShell", "command_execution"].contains(&tool.as_str()) && (i.contains(&format!("../{name}/")) || i.contains(&format!("/{name}/"))) {
                     let x = format!("{tool} {}", clip(&one_line(&i), 120));
                     if !calls.contains(&x) {
                         calls.push(x);
@@ -1500,7 +1500,7 @@ mod tests {
         Env {
             c: Convention::load(&repo().unwrap()).unwrap(),
             git: Git { empty_config: empty.clone() },
-            cfg: AgentConfig { claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
+            cfg: AgentConfig { budget: None, backend: Default::default(), judge_backend: Default::default(), codex: "no-such-codex-binary".into(), codex_home: None, claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
             tmp,
         }
     }

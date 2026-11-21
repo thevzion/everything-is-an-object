@@ -5,7 +5,9 @@
 //! reads k out of n. See `tests/README.md`.
 
 mod agent;
+mod budget;
 mod checks;
+mod codex;
 mod ladder;
 mod matrix;
 mod record;
@@ -13,7 +15,7 @@ mod space;
 mod trials;
 mod util;
 
-use agent::AgentConfig;
+use agent::{AgentConfig, Backend};
 use space::Convention;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,6 +31,10 @@ fn usage() -> ! {
          \n  run <ids|all> [options]       run trials with a real agent, write each run as an object\
          \n      --batch <n>               the batch the runs belong to, said before they start (required)\
          \n      --n 5 --model sonnet --judge haiku --jobs 4 --timeout-min 15\
+         \n      --backend claude|codex    agent CLI (default claude)\
+         \n      --judge-backend claude|codex   judge CLI (default: agent backend)\
+         \n      --codex <executable>      Codex CLI (default codex); use --model and --judge for model ids\
+         \n      --max-runs 10 --max-invocations 60   durable per-batch attempt limits when Codex is selected\
          \n      --max-utilization 0.85    stop starting runs above this share of the rate limit\
          \n      --per-run-cap <usd>       passed to the CLI as --max-budget-usd (none by default for run)\
          \n      --records <dir>           where run objects go (default tests/runs; smoke runs: .local/smoke)\
@@ -165,15 +171,30 @@ fn num_opt<T: std::str::FromStr>(args: &[String], name: &str, default: T) -> T {
 }
 
 fn config(args: &[String], scratch: &Path) -> AgentConfig {
+    let backend = Backend::parse(&opt(args, "--backend").unwrap_or_else(|| "claude".into())).unwrap_or_else(|e| fail(&e));
+    let judge_backend = Backend::parse(&opt(args, "--judge-backend").unwrap_or_else(|| backend.name().into())).unwrap_or_else(|e| fail(&e));
     std::fs::create_dir_all(scratch).ok();
-    let empty = scratch.join("empty.gitconfig");
+    let empty = std::path::absolute(scratch.join("empty.gitconfig")).unwrap_or_else(|e| fail(&e.to_string()));
     if !empty.exists() {
         write(&empty, "").ok();
     }
+    let codex_home = opt(args, "--codex-home").map(PathBuf::from);
+    if backend == Backend::Codex || judge_backend == Backend::Codex {
+        match &codex_home {
+            None => fail("the Codex backend needs --codex-home <dir>: a Codex home that holds only a login, so that none of the person's instructions, skills, plugins, memories or hooks reach the trial"),
+            Some(h) if !h.join("auth.json").exists() => fail(&format!("no Codex login in {}: run `codex login` once with CODEX_HOME set to that folder", h.display())),
+            _ => {}
+        }
+    }
     AgentConfig {
+        budget: None,
+        backend,
+        judge_backend,
         claude: opt(args, "--claude").unwrap_or_else(|| "claude".into()),
-        model: opt(args, "--model").unwrap_or_else(|| "sonnet".into()),
-        judge: opt(args, "--judge").unwrap_or_else(|| "haiku".into()),
+        codex: opt(args, "--codex").unwrap_or_else(|| "codex".into()),
+        codex_home,
+        model: opt(args, "--model").unwrap_or_else(|| if backend == Backend::Claude { "sonnet" } else { "gpt-6.1-sol" }.into()),
+        judge: opt(args, "--judge").unwrap_or_else(|| if judge_backend == Backend::Claude { "haiku" } else { "gpt-6-astra" }.into()),
         timeout: Duration::from_secs(60 * num_opt::<u64>(args, "--timeout-min", 15)),
         empty_git_config: empty,
         max_budget_usd: opt(args, "--per-run-cap").map(|v| v.parse().unwrap_or_else(|_| fail("--per-run-cap: not a number"))),
@@ -183,7 +204,7 @@ fn config(args: &[String], scratch: &Path) -> AgentConfig {
 /// Not under the system temp folder: git-bash shows that folder as /tmp, a path the agent's file
 /// tools then resolve elsewhere on Windows.
 fn scratch_dir(args: &[String]) -> PathBuf {
-    opt(args, "--scratch").map(PathBuf::from).unwrap_or_else(|| {
+    opt(args, "--scratch").map(|p| std::path::absolute(p).unwrap_or_else(|e| fail(&e.to_string()))).unwrap_or_else(|| {
         std::env::var("LOCALAPPDATA").map(|l| PathBuf::from(l).join("convention-trials")).unwrap_or_else(|_| std::env::temp_dir().join("convention-trials"))
     })
 }
@@ -237,7 +258,7 @@ impl BatchOpts {
     fn from(repo: &Path, args: &[String]) -> BatchOpts {
         BatchOpts {
             n: num_opt(args, "--n", 5),
-            jobs: num_opt(args, "--jobs", 4),
+            jobs: num_opt(args, "--jobs", if opt(args, "--backend").as_deref() == Some("codex") || opt(args, "--judge-backend").as_deref() == Some("codex") { 1 } else { 4 }),
             max_u: num_opt(args, "--max-utilization", 0.85),
             keep: args.iter().any(|a| a == "--keep"),
             batch: batch_arg(args),
@@ -269,7 +290,7 @@ struct Job {
 fn run_batch(repo: &Path, c: &Convention, cfg: &AgentConfig, trials: &[Trial], o: &BatchOpts, stop: &AtomicBool) -> (Vec<Outcome>, usize) {
     let git = Git { empty_config: cfg.empty_git_config.clone() };
     let date = today();
-    let cli = agent::claude_version(cfg);
+    let cli = agent::cli_version(cfg, cfg.backend);
     let conv_commit = convention_commit(repo, c, &git);
     let terms = record::scrub_terms(repo);
     let on = if o.rung.is_empty() { String::new() } else { format!(", {} {}", o.rung, o.step) };
@@ -293,6 +314,13 @@ fn run_batch(repo: &Path, c: &Convention, cfg: &AgentConfig, trials: &[Trial], o
                     break;
                 }
                 let Some(job) = queue.lock().unwrap().pop() else { break };
+                if let Some(b) = &cfg.budget {
+                    if let Err(reason) = b.reserve("runs", cfg.backend.name(), &cfg.model) {
+                        stop.store(true, Ordering::SeqCst);
+                        eprintln!("stopped: {reason}");
+                        break;
+                    }
+                }
                 let t = &trials[job.trial];
                 let ctx = Ctx { c, git, cfg, control: trials::is_control(t) };
                 let (line, out) = match one_run(repo, &ctx, t, job.run, date, cli, conv_commit, terms, o) {
@@ -304,7 +332,8 @@ fn run_batch(repo: &Path, c: &Convention, cfg: &AgentConfig, trials: &[Trial], o
                             }
                         }
                         let shown = path.strip_prefix(repo).map(|p| p.to_path_buf()).unwrap_or(path);
-                        (format!("{} run {}: {} (${cost:.2}, {})", t.id, job.run, out, shown.display()), Outcome { outcome: out.to_string(), cost, outcome_checks: oc, failure })
+                        let price = if cfg.backend == Backend::Codex || cfg.judge_backend == Backend::Codex { "Codex cost not reported".into() } else { format!("${cost:.2}") };
+                        (format!("{} run {}: {} ({price}, {})", t.id, job.run, out, shown.display()), Outcome { outcome: out.to_string(), cost, outcome_checks: oc, failure })
                     }
                     Err(e) => (format!("{} run {}: setup error: {e}", t.id, job.run), Outcome { outcome: "error".into(), cost: 0.0, outcome_checks: "error".into(), failure: e.clone() }),
                 };
@@ -325,13 +354,27 @@ fn run(repo: &Path, args: &[String]) {
     let Some(sel) = args.get(1) else { usage() };
     let chosen = select(sel);
     let o = BatchOpts::from(repo, args);
-    let cfg = config(args, &o.scratch);
+    let mut cfg = config(args, &o.scratch);
+    if cfg.backend == cfg.judge_backend && cfg.model == cfg.judge {
+        fail("agent and judge must request different models");
+    }
+    if cfg.backend == Backend::Codex || cfg.judge_backend == Backend::Codex {
+        if cfg.max_budget_usd.is_some() { fail("--per-run-cap cannot bound Codex cost"); }
+        eprintln!("Codex: cost and quota utilization are not reported; --max-utilization cannot guard Codex calls. Use a bounded --n and --timeout-min.");
+        let dir = state_dir(repo, &o.records, &format!("batch-{}-attempts", o.batch));
+        let b = budget::Budget::open(&dir, num_opt(args, "--max-runs", 10), num_opt(args, "--max-invocations", 60)).unwrap_or_else(|e| fail(&e));
+        if o.n.saturating_mul(chosen.len()) > b.remaining("runs") { fail("the requested batch exceeds the remaining --max-runs allowance"); }
+        cfg.budget = Some(Arc::new(b));
+    }
     let c = Convention::load(repo).unwrap_or_else(|e| fail(&e));
     let stop = AtomicBool::new(false);
     run_batch(repo, &c, &cfg, &chosen, &o, &stop);
 }
 
 fn run_ladder(repo: &Path, args: &[String]) {
+    for flag in ["--backend", "--judge-backend"] {
+        if opt(args, flag).map_or(false, |b| b != "claude") { fail("ladder supports Claude only: Codex has no dollar-cost guard"); }
+    }
     let Some(sel) = args.get(1) else { usage() };
     let chosen = select(sel);
     let cap: f64 = opt(args, "--cap").and_then(|v| v.parse().ok()).unwrap_or_else(|| fail("say the spending cap of the ladder: --cap <usd>"));
@@ -595,10 +638,15 @@ fn fixture_tree(ctx: &Ctx, s: &trials::Setup) -> String {
 /// files of each, ignored ones included. Returns (path from the repository's root, SHA-256).
 fn keep_state(repo: &Path, ctx: &Ctx, root: &Path, s: &trials::Setup, dir: &Path, stem: &str, stream: &Path) -> Vec<(String, String)> {
     let mut out = Vec::new();
-    for f in [stream.to_path_buf(), stream.with_extension("stderr.txt")] {
+    for f in [stream.to_path_buf(), stream.with_extension("stderr.txt"), stream.with_extension("last-message.txt"), stream.with_extension("process.json")] {
         if f.is_file() {
             out.push((rel_to(repo, &f), sha256_file(&f)));
         }
+    }
+    let judges = stream.with_extension("judges");
+    for rel in walk(&judges, &judges) {
+        let f = judges.join(rel);
+        out.push((rel_to(repo, &f), sha256_file(&f)));
     }
     let mut repos: Vec<PathBuf> = vec![s.space.clone()];
     repos.extend(s.add_dirs.iter().cloned());
@@ -655,7 +703,7 @@ fn one_run(repo: &Path, ctx: &Ctx, t: &Trial, run: usize, date: &str, cli: &str,
     }
     std::fs::create_dir_all(&root).map_err(|e| e.to_string())?;
     let setup = (t.build)(ctx, &root, t.param)?;
-    let (prompt, said) = (t.prompt)(ctx, t.param);
+    let (mut prompt, said) = (t.prompt)(ctx, t.param);
     let sdir = state_dir(repo, &o.records, t.id);
     let stem = format!("{date}-{run:02}");
     let stream = sdir.join(format!("{stem}.jsonl"));
@@ -675,11 +723,23 @@ fn one_run(repo: &Path, ctx: &Ctx, t: &Trial, run: usize, date: &str, cli: &str,
     // The agent may reach the whole fixture: its space, the convention copy, and any other space.
     let add_dirs = vec![root.clone()];
     let instructions = format!("{}{}{}", setup.instructions, if setup.instructions.is_empty() { "" } else { "\n\n" }, note);
+    if ctx.cfg.backend == Backend::Codex {
+        prompt.push_str("\n\nTransport note: This session has no network access and nobody can approve a command. Work only in the fixture and its explicitly allowed directories. Do not use web search or sub-agents.");
+        if !control { prompt.push_str(COPY_SENTENCE); }
+    }
     let tree = fixture_tree(ctx, &setup);
     let started = now_utc();
-    let trace = agent::run_agent(ctx.cfg, &setup.space, &add_dirs, &instructions, &prompt, &stream)?;
+    let trace = match agent::run_agent(ctx.cfg, &setup.space, &add_dirs, &instructions, &prompt, &stream) {
+        Ok(trace) => trace,
+        Err(error) if ctx.cfg.backend == Backend::Codex => agent::Trace {
+            backend: Backend::Codex, requested_model: ctx.cfg.model.clone(), is_error: true,
+            codex: Some(codex::CodexTrace { errors: vec![error], ..Default::default() }), ..Default::default()
+        },
+        Err(error) => return Err(error),
+    };
     let ended = now_utc();
     let data = RunData { setup: &setup, trace: &trace, said: &said };
+    codex::set_judge_state(stream.with_extension("judges"));
     agent::take_judge_cost();
     let (mut checks, measures) = (t.check)(ctx, &data, t.param);
     let judge_cost = agent::take_judge_cost();
@@ -695,6 +755,12 @@ fn one_run(repo: &Path, ctx: &Ctx, t: &Trial, run: usize, date: &str, cli: &str,
         arm: if control { "control".into() } else { "convention".into() },
         rung: o.rung.clone(),
         step: o.step.clone(),
+        backend: ctx.cfg.backend,
+        judge_backend: ctx.cfg.judge_backend,
+        requested_model: ctx.cfg.model.clone(),
+        requested_judge: ctx.cfg.judge.clone(),
+        judge_cli: agent::cli_version(ctx.cfg, ctx.cfg.judge_backend),
+        executable: if ctx.cfg.backend == Backend::Codex { ctx.cfg.codex.clone() } else { ctx.cfg.claude.clone() },
         agent_model: if trace.model.is_empty() { ctx.cfg.model.clone() } else { trace.model.clone() },
         cli: cli.to_string(),
         judge_model: judge_model(&checks, ctx),

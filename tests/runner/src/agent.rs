@@ -1,4 +1,4 @@
-//! The agent under test and the decision model, both run headless through the Claude Code CLI.
+//! The agent under test and the decision model, run through Claude Code or Codex.
 //! The harness is deterministic; the agents are not, so each trial runs several times.
 
 use crate::util::*;
@@ -8,8 +8,36 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub enum Backend {
+    #[default]
+    Claude,
+    Codex,
+}
+
+impl Backend {
+    pub fn parse(s: &str) -> Res<Self> {
+        match s {
+            "claude" => Ok(Self::Claude),
+            "codex" => Ok(Self::Codex),
+            _ => Err(format!("unknown backend '{s}': use claude or codex")),
+        }
+    }
+
+    pub fn name(self) -> &'static str {
+        match self { Self::Claude => "claude", Self::Codex => "codex" }
+    }
+}
+
 pub struct AgentConfig {
+    pub budget: Option<std::sync::Arc<crate::budget::Budget>>,
+    pub backend: Backend,
+    pub judge_backend: Backend,
     pub claude: String,
+    pub codex: String,
+    /// A Codex home that holds only a login: no instructions, skills, plugins, memories or hooks
+    /// of the person reach the agent or the judge. Required for the Codex backend.
+    pub codex_home: Option<PathBuf>,
     pub model: String,
     pub judge: String,
     pub timeout: Duration,
@@ -60,8 +88,15 @@ pub enum Event {
     Denied(String),
 }
 
+pub fn is_shell_tool(name: &str) -> bool {
+    matches!(name, "Bash" | "PowerShell" | "command_execution")
+}
+
 #[derive(Debug, Default, Clone)]
 pub struct Trace {
+    pub backend: Backend,
+    pub requested_model: String,
+    pub codex: Option<crate::codex::CodexTrace>,
     pub model: String,
     pub events: Vec<Event>,
     pub final_text: String,
@@ -78,6 +113,14 @@ pub struct Trace {
 }
 
 impl Trace {
+    pub fn input_tokens(&self) -> u64 {
+        if self.backend == Backend::Codex { self.tokens_in } else { self.tokens_in + self.tokens_cache_read + self.tokens_cache_write }
+    }
+
+    pub fn order_known(&self) -> bool {
+        self.codex.as_ref().map_or(true, |c| c.order_known)
+    }
+
     pub fn first_text_index(&self) -> Option<usize> {
         self.events.iter().position(|e| matches!(e, Event::Text(t) if !t.trim().is_empty()))
     }
@@ -98,7 +141,7 @@ impl Trace {
 }
 
 /// A shell command that changes files or history.
-fn shell_writes(cmd: &str) -> bool {
+pub(crate) fn shell_writes(cmd: &str) -> bool {
     let c = cmd
         .replace("2>&1", "")
         .replace("2>/dev/null", "")
@@ -200,6 +243,10 @@ pub fn parse_stream(path: &Path) -> Trace {
 
 /// Runs the agent under test once, in `cwd`, and keeps its raw stream in `stream`.
 pub fn run_agent(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], instructions: &str, prompt: &str, stream: &Path) -> Res<Trace> {
+    if let Some(b) = &cfg.budget { b.reserve("invocations", cfg.backend.name(), &cfg.model)?; }
+    if cfg.backend == Backend::Codex {
+        return crate::codex::run(cfg, cwd, add_dirs, &cfg.model, prompt, stream, false);
+    }
     let mut cmd = base_command(cfg, cwd);
     cmd.args([
         "-p",
@@ -283,6 +330,14 @@ pub fn judge_prompt_hash() -> String {
 pub fn judge(cfg: &AgentConfig, cwd: &Path, question: &str, material: &str) -> Verdict {
     let prompt = JUDGE_PROMPT.replacen("{question}", question, 1).replacen("{material}", material, 1);
     let prompt_hash = judge_prompt_hash();
+    if let Some(b) = &cfg.budget {
+        if let Err(reason) = b.reserve("invocations", cfg.judge_backend.name(), &cfg.judge) {
+            return Verdict { yes: None, reason, model: cfg.judge.clone(), prompt_hash, cost_usd: 0.0 };
+        }
+    }
+    if cfg.judge_backend == Backend::Codex {
+        return crate::codex::judge(cfg, cwd, &prompt, prompt_hash);
+    }
     let mut cmd = base_command(cfg, cwd);
     cmd.args([
         "-p",
@@ -319,6 +374,13 @@ pub fn claude_version(cfg: &AgentConfig) -> String {
     Command::new(&cfg.claude)
         .arg("--version")
         .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+        .unwrap_or_else(|_| "unknown".into())
+}
+
+pub fn cli_version(cfg: &AgentConfig, backend: Backend) -> String {
+    if backend == Backend::Claude { return claude_version(cfg); }
+    Command::new(&cfg.codex).arg("--version").output()
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
         .unwrap_or_else(|_| "unknown".into())
 }

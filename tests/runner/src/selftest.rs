@@ -35,7 +35,7 @@ pub(crate) fn env(name: &str) -> Env {
     Env {
         c: Convention::load(&repo()).unwrap(),
         git: Git { empty_config: empty.clone() },
-        cfg: AgentConfig { claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
+        cfg: AgentConfig { budget: None, backend: Default::default(), judge_backend: Default::default(), codex: "no-such-codex-binary".into(), codex_home: None, claude: "no-such-claude-binary".into(), model: "none".into(), judge: "none".into(), timeout: Duration::from_secs(1), empty_git_config: empty, max_budget_usd: None },
         tmp,
     }
 }
@@ -725,7 +725,8 @@ fn a_run_object_records_everything_the_format_asks() {
     let mut cs = vec![trials::check("R1", "no second goal", true, "none")];
     cs[0].kind = Some(Kind::Outcome);
     let records = e.tmp.join("records");
-    let meta = crate::record::RunMeta {
+    let mut meta = crate::record::RunMeta {
+        backend: Default::default(), judge_backend: Default::default(), requested_model: "haiku".into(), requested_judge: "sonnet".into(), judge_cli: "2.1.288 (Claude Code)".into(), executable: "claude".into(),
         date: "2026-11-19".into(), run: 1, batch: "4".into(), loop_iteration: "0".into(), arm: "convention".into(), rung: "haiku".into(), step: "rung".into(),
         agent_model: "claude-haiku-5-5".into(), cli: "2.1.288 (Claude Code)".into(), judge_model: "none: every check is computed".into(), judge_cost: 0.0,
         convention: "0.4 at abc1234".into(), started: "2026-11-19T21:00:00Z".into(), ended: "2026-11-19T21:01:00Z".into(),
@@ -748,6 +749,23 @@ fn a_run_object_records_everything_the_format_asks() {
     assert!(body.contains("### space.md") && body.contains("### AGENTS.md") && body.contains("### .gitignore"));
     assert!(body.contains("Second line, in full."), "the final reply in full");
     assert_eq!(crate::record::check_row_for_test(&text, "R1"), Some(("pass".to_string(), "none".to_string())), "the table is read by its header");
+    assert_eq!(first(&h, "backend"), "claude");
+    assert_eq!(first(&h, "requested-model"), "haiku");
+    meta.backend = crate::agent::Backend::Codex;
+    meta.judge_backend = crate::agent::Backend::Codex;
+    meta.agent_model = "gpt-synthetic".into();
+    meta.requested_model = "gpt-synthetic".into();
+    trace.backend = crate::agent::Backend::Codex;
+    trace.model.clear();
+    trace.codex = Some(crate::codex::CodexTrace { exit_code: Some(0), ..Default::default() });
+    let path = crate::record::write_run(&r, &records, &t, &s, &e.tmp, &meta, &trace, "said", &cs, &vec![], "wrote", &[]).unwrap();
+    let (h, _) = parse_header(&read(&path)).unwrap();
+    assert_eq!(first(&h, "backend"), "codex");
+    assert_eq!(first(&h, "requested-model"), "gpt-synthetic");
+    assert_eq!(first(&h, "resolved-model"), "unknown");
+    assert_eq!(first(&h, "cost-usd"), "unknown");
+    assert_eq!(first(&h, "turns"), "not comparable");
+    assert!(crate::record::reported_cost(&h).is_none());
 }
 
 #[test]

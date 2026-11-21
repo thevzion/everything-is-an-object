@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"synthetic-failed"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"a","type":"agent_message","text":"I will try."}}
+{"type":"turn.failed","error":{"message":"Synthetic provider failure"}}

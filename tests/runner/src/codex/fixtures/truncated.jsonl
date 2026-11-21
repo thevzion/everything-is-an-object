@@ -1,0 +1,4 @@
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"a","type":"agent_message","text":"Partial answer"}}
+{"type":"item.started","item":{"id":"b","type":"command_execution","command":"git status","status":"in_progress"}}
+{"type":"item.completed","item":

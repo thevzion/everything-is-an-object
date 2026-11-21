@@ -1,0 +1,13 @@
+{"type":"thread.started","thread_id":"synthetic-thread"}
+{"type":"turn.started"}
+{"type":"item.started","item":{"id":"a","type":"agent_message","text":"I will"}}
+{"type":"item.updated","item":{"id":"a","type":"agent_message","text":"I will revise the note."}}
+{"type":"item.completed","item":{"id":"a","type":"agent_message","text":"I will revise the note."}}
+{"type":"item.started","item":{"id":"b","type":"command_execution","command":"git log -1","aggregated_output":"","exit_code":null,"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"b","type":"command_execution","command":"git log -1","aggregated_output":"fixture history","exit_code":0,"status":"completed"}}
+{"type":"item.started","item":{"id":"c","type":"file_change","changes":[{"path":"objects/note.md","kind":"update"}],"status":"in_progress"}}
+{"type":"item.completed","item":{"id":"d","type":"agent_message","text":"The edit is underway."}}
+{"type":"item.completed","item":{"id":"c","type":"file_change","changes":[{"path":"objects/note.md","kind":"update"},{"path":"objects/old.md","kind":"delete"}],"status":"completed"}}
+{"type":"item.completed","item":{"id":"e","type":"agent_message","text":"Done."}}
+{"type":"turn.completed","usage":{"input_tokens":100,"cached_input_tokens":40,"cache_write_input_tokens":5,"output_tokens":20,"reasoning_output_tokens":7}}
+{"type":"turn.completed","usage":{"input_tokens":100,"cached_input_tokens":40,"cache_write_input_tokens":5,"output_tokens":20,"reasoning_output_tokens":7}}
