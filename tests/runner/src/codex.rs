@@ -186,6 +186,9 @@ pub(crate) fn command(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], model
     // Without it, Windows refuses every shell command once the user config is ignored.
     #[cfg(windows)]
     cmd.args(["-c", "windows.sandbox=\"elevated\""]);
+    // The space is the only writable root: granting the temp folder to a new sandbox walks its
+    // whole tree and stalls the first command.
+    cmd.args(["-c", "sandbox_workspace_write.exclude_tmpdir_env_var=true", "-c", "sandbox_workspace_write.exclude_slash_tmp=true"]);
     if judge {
         cmd.args(["-c", "project_doc_max_bytes=0", "-c", "features.shell_tool=false", "-c", "features.apply_patch_freeform=false"]);
     }
@@ -221,6 +224,39 @@ fn stop(child: &mut Child) -> bool {
     tree_stopped
 }
 
+/// The sandbox makes a space's `.git` read-only, and any git folder it can find, and will not
+/// reopen it: the agent could never commit. For the run, the repository moves beside the space,
+/// reached by `GIT_DIR`, and comes back before any check reads it.
+pub(crate) struct GitOutside { inside: PathBuf, pub(crate) outside: PathBuf, back: bool }
+
+impl GitOutside {
+    pub(crate) fn take(cwd: &Path) -> Res<Option<GitOutside>> {
+        let inside = cwd.join(".git");
+        if !inside.is_dir() { return Ok(None); }
+        let name = cwd.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "space".into());
+        let outside = cwd.with_file_name(format!("{name}.git-outside"));
+        std::fs::rename(&inside, &outside).map_err(|e| format!("cannot move the space's .git beside it: {e}"))?;
+        Ok(Some(GitOutside { inside, outside, back: false }))
+    }
+    pub(crate) fn restore(&mut self) -> Res<()> {
+        if self.back { return Ok(()); }
+        if self.inside.exists() { return Err(format!("the agent left a .git in the space; the repository stays at {}", self.outside.display())); }
+        std::fs::rename(&self.outside, &self.inside).map_err(|e| format!("cannot move the repository back into the space: {e}"))?;
+        self.back = true;
+        Ok(())
+    }
+}
+
+impl Drop for GitOutside {
+    fn drop(&mut self) { let _ = self.restore(); }
+}
+
+/// Git for Windows does not read verbatim paths (`\\?\C:\...`).
+fn plain(p: &Path) -> PathBuf {
+    let s = p.to_string_lossy();
+    PathBuf::from(s.strip_prefix(r"\\?\").unwrap_or(&s).to_string())
+}
+
 pub fn run(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], model: &str, prompt: &str, stream: &Path, judge: bool) -> Res<Trace> {
     let cwd = std::fs::canonicalize(cwd).map_err(|e| e.to_string())?;
     if let Some(parent) = stream.parent() { std::fs::create_dir_all(parent).map_err(|e| e.to_string())?; }
@@ -228,7 +264,11 @@ pub fn run(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], model: &str, pro
     let last = stream.with_extension("last-message.txt");
     // A prior invocation's last message must never supply the new invocation's answer.
     if last.exists() { std::fs::remove_file(&last).map_err(|e| e.to_string())?; }
-    let mut cmd = command(cfg, &cwd, add_dirs, model, &last, judge);
+    let mut git_outside = if judge { None } else { GitOutside::take(&cwd)? };
+    let mut dirs = add_dirs.to_vec();
+    if let Some(g) = &git_outside { dirs.push(plain(&g.outside)); }
+    let mut cmd = command(cfg, &cwd, &dirs, model, &last, judge);
+    if let Some(g) = &git_outside { cmd.env("GIT_DIR", plain(&g.outside)).env("GIT_WORK_TREE", plain(&cwd)); }
     cmd.stdout(File::create(&stream).map_err(|e| e.to_string())?).stderr(File::create(stream.with_extension("stderr.txt")).map_err(|e| e.to_string())?).stdin(Stdio::piped());
     let start = Instant::now();
     let mut child = cmd.spawn().map_err(|e| format!("cannot start Codex: {e}"))?;
@@ -253,6 +293,7 @@ pub fn run(cfg: &AgentConfig, cwd: &Path, add_dirs: &[PathBuf], model: &str, pro
     if !matches!(received.recv_timeout(Duration::from_millis(200)), Ok(Ok(()))) {
         failures.push("cannot confirm the complete prompt reached Codex and stdin closed".into());
     }
+    if let Some(g) = git_outside.as_mut() { if let Err(e) = g.restore() { failures.push(e); } }
     let last_text = std::fs::read_to_string(&last).ok();
     let mut t = parse_codex_stream(&stream, &cwd, last_text.as_deref(), exit);
     t.requested_model = model.into();

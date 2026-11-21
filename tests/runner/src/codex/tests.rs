@@ -2,6 +2,24 @@ use super::*;
 
 const SUCCESS: &str = include_str!("fixtures/success.jsonl");
 
+#[test]
+fn the_repository_moves_beside_the_space_and_comes_back() {
+    let e = crate::selftest::env("codex-git-outside");
+    let space = e.tmp.join("home");
+    std::fs::create_dir_all(space.join(".git")).unwrap();
+    std::fs::write(space.join(".git").join("HEAD"), "ref: refs/heads/main\n").unwrap();
+    let mut g = GitOutside::take(&space).unwrap().unwrap();
+    assert!(!space.join(".git").exists() && g.outside.join("HEAD").exists());
+    g.restore().unwrap();
+    assert!(space.join(".git").join("HEAD").exists() && !e.tmp.join("home.git-outside").exists());
+    // A .git the agent left in the space is never overwritten: the run says so.
+    let mut g = GitOutside::take(&space).unwrap().unwrap();
+    std::fs::create_dir_all(space.join(".git")).unwrap();
+    assert!(g.restore().is_err());
+    assert!(e.tmp.join("home.git-outside").join("HEAD").exists());
+    assert!(GitOutside::take(&e.tmp.join("no-repo")).unwrap().is_none());
+}
+
 fn parse(name: &str, text: &str, last: Option<&str>, exit: Option<i32>) -> Trace {
     let e = crate::selftest::env(&format!("codex-{name}"));
     let path = e.tmp.join("events.jsonl");
@@ -119,6 +137,7 @@ fn command_keeps_arguments_separate_and_stdin_as_the_prompt() {
     assert!(!args.iter().any(|a| a.contains("append-system-prompt")));
     assert!(!cmd.get_envs().any(|(k, v)| k == "CODEX_HOME" && v.is_some()));
     assert!(args.iter().any(|a| a == "features.apps=false") && args.iter().any(|a| a == "features.plugins=false"));
+    assert!(args.iter().any(|a| a == "sandbox_workspace_write.exclude_tmpdir_env_var=true"));
     let judge = command(&e.cfg, cwd, &[], "judge-id", last, true);
     let args = judge.get_args().map(|a| a.to_string_lossy().to_string()).collect::<Vec<_>>();
     assert!(args.iter().any(|a| a == "read-only"));

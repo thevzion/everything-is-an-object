@@ -309,7 +309,7 @@ pub fn write_run(
     ));
     if let Some(c) = &trace.codex {
         s.push_str(&format!("resolved-model: {}\nusage-normalization: codex-v1-input-includes-cache\nprocess-exit: {}\nquota-utilization: not measured\nwrite-order: {}\n", if trace.model.is_empty() { "unknown" } else { &trace.model }, c.exit_code.map(|n| n.to_string()).unwrap_or_else(|| "unknown".into()), if c.order_known { "first item appearances" } else { "unknown" }));
-        s.push_str("codex-options: exec --json --skip-git-repo-check -s workspace-write --ignore-user-config --ignore-rules --ephemeral -c web_search=disabled -c features.multi_agent=false, the client features off (apps, plugins, memories, hooks, skill search, image, browser, computer use), Windows sandbox elevated, CODEX_HOME a login-only home; prompt on stdin\n");
+        s.push_str("codex-options: exec --json --skip-git-repo-check -s workspace-write --ignore-user-config --ignore-rules --ephemeral -c web_search=disabled -c features.multi_agent=false, the client features off (apps, plugins, memories, hooks, skill search, image, browser, computer use), Windows sandbox elevated, the temp folder not writable, the agent's repository beside the space by GIT_DIR (the sandbox keeps any .git read-only), CODEX_HOME a login-only home; prompt on stdin\n");
     }
     s.push_str(&format!(
         "agents-md: {}\nsetup-prompt: {}\ninstall-prompt: {}\nprompt: {}\nfixture: {}\nfixture-tree: {}\n",
