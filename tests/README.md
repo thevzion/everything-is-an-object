@@ -107,29 +107,49 @@ are rejected; alias resolution is not available from the Codex stream.
 For one smoke run, from the repository root, after building the runner:
 
 ```powershell
-tests/runner/target-codex/release/convention-trials.exe run 02-reuse --batch 7 --n 1 --jobs 1 --backend codex --judge-backend codex --codex codex --model gpt-6.1-sol --judge gpt-6-astra --records .local/codex-smoke --keep
+tests/runner/target-codex/release/convention-trials.exe run 02-reuse --batch 7 --n 1 --jobs 1 --backend codex --judge-backend codex --codex codex --codex-home <a login-only Codex home> --model gpt-6.1-terra --judge gpt-6.1-sol --records .local/codex-smoke --keep
 ```
 
 Use a fresh batch number and the actual Codex executable path when `codex` is not
-on PATH. This command is an example, not a recorded trial. No real Codex trial
-was run to qualify this backend. A coordinator must first check the installed
-CLI's real stream, instruction isolation, tool controls and Git writes in a smoke
-run with fictional material, including the control arm and an empty setup.
+on PATH. This command is an example, not a recorded trial. Smoke runs on
+2026-11-21, codex-cli 0.165.0 on Windows, qualified the backend before batch 7:
+02-reuse, its control and 49-recap ran with no error; the agent read the fixture's
+`AGENTS.md`, ran shell commands, wrote and committed; asked what it had received, it
+named none of the instructions, skills or connectors of the person running the
+batch, which the same question finds when the person's own Codex home is used. Not
+checked: other systems, and an empty setup fixture.
 
 The command is built as separate arguments to `std::process::Command`:
 
 ```text
-codex exec --json -m <model> -C <space> --skip-git-repo-check -s workspace-write -o <last-message-file> --ignore-user-config --ignore-rules --ephemeral -c web_search="disabled" -c features.multi_agent=false [--add-dir <fixture>] -
+codex exec --json -m <model> -C <space> --skip-git-repo-check -s workspace-write -o <last-message-file> --ignore-user-config --ignore-rules --ephemeral -c web_search="disabled" -c features.multi_agent=false -c features.<each optional feature>=false [-c windows.sandbox="elevated"] -c sandbox_workspace_write.exclude_tmpdir_env_var=true -c sandbox_workspace_write.exclude_slash_tmp=true [--add-dir <fixture>] [--add-dir <the repository, moved beside the space>] -
 ```
+
+The optional features turned off are apps, plugins, memories, hooks, chronicle,
+goals, image generation, browser use, computer use, tool suggestions and skill
+search.
 
 The prompt goes to stdin as UTF-8, then stdin closes. Codex reads the fixture's
 `AGENTS.md` natively; it is not appended to the prompt. The existing `CLAUDE.md`
 wrapper stays in the common fixture. Empty and control fixtures gain no instruction
 file. The transport note describes the same fixture boundary in either arm, with
 the convention reference only in the convention arm. Inherited `CODEX_*` and
-`CLAUDE*` session variables are removed. The runner neither sets `CODEX_HOME` nor
-reads or copies credentials. The two ignore flags request isolation from personal
-configuration and rules; synthetic tests cannot establish their live scope.
+`CLAUDE*` session variables are removed. `--codex-home` is required: a Codex home
+that holds only a login made there. Measured on codex-cli 0.165.0, the ignore flags
+do not keep out the instructions file, skills and plugins of the person's own Codex
+home, and the account's connectors come with the login; a separate home with the
+optional features off keeps them out. The runner sets `CODEX_HOME` to it and never
+reads or copies credentials.
+
+On Windows the elevated sandbox is required: without it every command is refused.
+Its sandbox accounts are machine-wide and each Codex home resets their password, so
+a trials home must share the local sandbox secrets of the person's own home, or
+each breaks the other's commands. The temp folder is not a writable root: granting
+it to a new sandbox stalls the first command. The sandbox keeps any `.git` it finds
+read-only and will not reopen it, so for the agent's run the repository moves beside
+the space, reached by `GIT_DIR` and `GIT_WORK_TREE`, and comes back before any
+check; a `.git` the agent leaves in the space is reported, never overwritten. A
+second repository among the extra folders stays read-only.
 
 The Codex judge uses a separate empty workspace, `read-only`,
 `project_doc_max_bytes=0`, `features.shell_tool=false`, and
