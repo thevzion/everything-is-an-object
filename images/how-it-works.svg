@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1330" width="800" height="1330" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1396" width="800" height="1396" role="img" aria-labelledby="t d">
   <title id="t">How it works: four roles around your objects</title>
-  <desc id="d">How it works, from top to bottom. YOU: want, decide. A message goes down to the ASSISTANT, and an answer comes back at once. The ASSISTANT answers at once with what it understood and what waits for your yes, and it starts the others; tried: holds on Codex, slips on Claude Haiku. Below it, the REGISTRAR: triage, then register: which object, which type; it writes, links and commits; tried: filing still slips. Below it, OBJECTS + HISTORY, read again at every turn; tried: another session picks up from them. Below, dashed, as separate agents, not tested yet: the MAKER makes, for example the index; the CHECKER checks what another made, read-only. A dashed line takes their results back up to the assistant: their results come back as signals, tried, not held yet. One agent can hold all four roles: that is how the trials ran. Legend: solid, tried in the trials; dashed, not tested, or not held yet.</desc>
+  <desc id="d">How it works, from top to bottom. YOU: want, decide. A message goes down to the ASSISTANT, and an answer comes back at once. The ASSISTANT answers at once with what it understood and what waits for your yes; it starts the others, not tested yet. Answer before writing: holds on Codex, slips on Claude Haiku. Below it, the REGISTRAR: triage, then register: which object, which type; it writes, links and commits. Tried: filing still slips; keeping answers as objects: tried, not held yet. Below it, OBJECTS + HISTORY, read again at every turn; tried: another session picks up from them. Below, dashed, as separate agents, not tested yet: the MAKER makes, for example the index; the CHECKER checks what another made, read-only. A dashed line takes their results back up to the assistant: their results come back as signals, by design, not tested yet. One agent can hold all four roles: that is how the trials ran. Legend: solid, tried in the trials; dashed, not tested yet.</desc>
   <style>
     .bg{fill:#ffffff;stroke:#d1d9e0}
     .you{fill:#f6f8fa;stroke:#1f2328;stroke-width:2}
@@ -17,6 +17,7 @@
     .name-obj{fill:#0969da}
     .line{font-size:22px}
     .muted{fill:#59636e}
+    .untested{font-style:italic;fill:#59636e}
     .status{font-size:20px;font-weight:600;fill:#59636e}
     .kick{font-size:20px;font-weight:700;letter-spacing:1.5px;fill:#59636e}
     .flowtext{font-size:20px;font-style:italic;fill:#59636e}
@@ -33,7 +34,7 @@
       .head{fill:#9198a1}
       text{fill:#e6edf3}
       .name-obj{fill:#4493f8}
-      .muted,.status,.kick,.flowtext,.legend{fill:#9198a1}
+      .muted,.untested,.status,.kick,.flowtext,.legend{fill:#9198a1}
     }
     @media (max-width:560px){
       .who{font-size:36px}
@@ -52,7 +53,7 @@
     </marker>
   </defs>
 
-  <rect class="bg" x=".5" y=".5" width="799" height="1329" rx="16"/>
+  <rect class="bg" x=".5" y=".5" width="799" height="1395" rx="16"/>
 
   <!-- you: not a role; you want and decide -->
   <rect class="you" x="250" y="24" width="300" height="104" rx="14"/>
@@ -66,55 +67,58 @@
   <text class="flowtext" x="474" y="170">an answer, at once</text>
 
   <!-- the assistant -->
-  <rect class="role" x="40" y="196" width="660" height="196" rx="14"/>
+  <rect class="role" x="40" y="196" width="660" height="228" rx="14"/>
   <text class="name" x="64" y="238">ASSISTANT</text>
   <text class="line" x="64" y="274">answers at once: what it understood</text>
   <text class="line" x="64" y="306">and what waits for your yes;</text>
-  <text class="line" x="64" y="338">it starts the others</text>
-  <text class="status" x="64" y="374">tried: holds on Codex, slips on Claude Haiku</text>
+  <text class="line untested" x="64" y="338">it starts the others: not tested yet</text>
+  <text class="status" x="64" y="374">answer before writing: holds on Codex,</text>
+  <text class="status" x="64" y="404">slips on Claude Haiku</text>
 
-  <path class="flow" d="M370 396V442" marker-end="url(#arrow)"/>
+  <path class="flow" d="M370 428V474" marker-end="url(#arrow)"/>
 
   <!-- the registrar -->
-  <rect class="role" x="40" y="448" width="660" height="164" rx="14"/>
-  <text class="name" x="64" y="490">REGISTRAR</text>
-  <text class="line" x="64" y="526">triage, then register: which object,</text>
-  <text class="line" x="64" y="558">which type; it writes, links and commits</text>
-  <text class="status" x="64" y="594">tried: filing still slips</text>
+  <rect class="role" x="40" y="480" width="660" height="228" rx="14"/>
+  <text class="name" x="64" y="522">REGISTRAR</text>
+  <text class="line" x="64" y="558">triage, then register: which object,</text>
+  <text class="line" x="64" y="590">which type; it writes, links and commits</text>
+  <text class="status" x="64" y="626">tried: filing still slips</text>
+  <text class="status" x="64" y="658">keeping answers as objects:</text>
+  <text class="status" x="64" y="688">tried, not held yet</text>
 
-  <path class="flow" d="M370 616V662" marker-end="url(#arrow)"/>
+  <path class="flow" d="M370 712V758" marker-end="url(#arrow)"/>
 
   <!-- the objects and their history -->
-  <rect class="objects" x="40" y="668" width="660" height="128" rx="14"/>
-  <text class="name name-obj" x="64" y="710">OBJECTS + HISTORY</text>
-  <text class="line" x="64" y="746">read again at every turn</text>
-  <text class="status" x="64" y="780">tried: another session picks up from them</text>
+  <rect class="objects" x="40" y="764" width="660" height="128" rx="14"/>
+  <text class="name name-obj" x="64" y="806">OBJECTS + HISTORY</text>
+  <text class="line" x="64" y="842">read again at every turn</text>
+  <text class="status" x="64" y="876">tried: another session picks up from them</text>
 
   <!-- maker and checker, as separate agents -->
-  <text class="kick" x="40" y="850">AS SEPARATE AGENTS: NOT TESTED YET</text>
-  <rect class="open" x="40" y="870" width="318" height="140" rx="14"/>
-  <text class="name" x="64" y="912">MAKER</text>
-  <text class="line" x="64" y="948">makes, for example</text>
-  <text class="line" x="64" y="980">the index</text>
-  <rect class="open" x="382" y="870" width="318" height="140" rx="14"/>
-  <text class="name" x="406" y="912">CHECKER</text>
-  <text class="line" x="406" y="948">checks what another</text>
-  <text class="line" x="406" y="980">made, read-only</text>
+  <text class="kick" x="40" y="946">AS SEPARATE AGENTS: NOT TESTED YET</text>
+  <rect class="open" x="40" y="966" width="318" height="140" rx="14"/>
+  <text class="name" x="64" y="1008">MAKER</text>
+  <text class="line" x="64" y="1044">makes, for example</text>
+  <text class="line" x="64" y="1076">the index</text>
+  <rect class="open" x="382" y="966" width="318" height="140" rx="14"/>
+  <text class="name" x="406" y="1008">CHECKER</text>
+  <text class="line" x="406" y="1044">checks what another</text>
+  <text class="line" x="406" y="1076">made, read-only</text>
 
-  <!-- their results come back as signals -->
-  <path class="flow-open" d="M199 1012V1040H744V300H708" marker-end="url(#arrow)"/>
-  <path class="flow-open" d="M541 1012V1040"/>
-  <text class="flowtext" x="40" y="1084">their results come back as signals:</text>
-  <text class="flowtext" x="40" y="1116">tried, not held yet</text>
+  <!-- their results come back as signals: by design -->
+  <path class="flow-open" d="M199 1108V1136H744V300H708" marker-end="url(#arrow)"/>
+  <path class="flow-open" d="M541 1108V1136"/>
+  <text class="flowtext" x="40" y="1180">their results come back as signals:</text>
+  <text class="flowtext" x="40" y="1212">by design, not tested yet</text>
 
   <!-- one agent, every role -->
-  <line class="rule" x1="40" y1="1146" x2="760" y2="1146"/>
-  <text class="note" x="400" y="1190" text-anchor="middle">One agent can hold all four roles:</text>
-  <text class="note" x="400" y="1224" text-anchor="middle">that is how the trials ran.</text>
+  <line class="rule" x1="40" y1="1242" x2="760" y2="1242"/>
+  <text class="note" x="400" y="1286" text-anchor="middle">One agent can hold all four roles:</text>
+  <text class="note" x="400" y="1320" text-anchor="middle">that is how the trials ran.</text>
 
   <!-- legend -->
-  <line class="flow" x1="40" y1="1266" x2="84" y2="1266"/>
-  <text class="legend" x="96" y="1273">tried in the trials</text>
-  <line class="flow-open" x1="40" y1="1302" x2="84" y2="1302"/>
-  <text class="legend" x="96" y="1309">not tested, or not held yet</text>
+  <line class="flow" x1="40" y1="1362" x2="84" y2="1362"/>
+  <text class="legend" x="96" y="1369">tried in the trials</text>
+  <line class="flow-open" x1="420" y1="1362" x2="464" y2="1362"/>
+  <text class="legend" x="476" y="1369">not tested yet</text>
 </svg>
