@@ -6,6 +6,8 @@
 
 <p align="center"><b>People want and decide. AI agents make. A tested, plain-text convention keeps it all as objects in a folder you own.</b></p>
 
+<p align="center">For people who just talk to their agent, and want what they say to become data they own.</p>
+
 <p align="center">In practice: a setup prompt writes an <code>AGENTS.md</code> and a few plain files into a folder, and your AI agent, such as Claude Code or Codex, follows them. Nothing of ours to install, no account.</p>
 
 <p align="center"><img src="images/signals.svg" width="100%" alt="Signals in, objects out. On the left, signals as they come. First and largest, a long message as it comes, typed in the trials: My reading notes, all of them. I want my reading notes in here without moving, breaking or duplicating any. Tags or folders for the index? … I think backlinks matter more than tags. Decided: the notes stay in my vault, this space only points to them. … I opened the index: 11 of the 12 links worked. So one note has a bad file name; names matter more than folders. Below it, three smaller signals drawn dashed, because they plug in the same way but are not tested yet: an email, a meeting note, and another agent's result. In the middle, your agent replies. Its real reply, cut: The first index of your 12 reading notes is in the space, and nothing in the vault changed … Renaming it to quiet-rooms.md would move a note, so that's your call in the vault. … If you say nothing, the index stays a flat list of the 12 notes. … Written (6 commits, …). On the right, objects, filed and linked: seven of the fourteen it wrote, as a tree. The intent, reading notes in my space; under it a decision, notes stay in my vault, and a project, reading notes index; under the project a question, tags or folders for the index, a learning, names matter more than folders, and a task, first index; under the task a mandate, check index links. Plus 7 more, 14 in all. Footer: solid, tried in the trials; dashed, plugs in the same way, not tested yet."></p>
@@ -91,6 +93,8 @@ A mistake is corrected precisely, on the one wrong object, and the reason is kep
 - **Every change is kept.** By design, each change is a commit with its reason, and a later version is proposed as one `migrate` change, applied after your yes. In the trials the history stayed whole every time; Codex proposed the move and waited in 5 of 5 runs, Claude Haiku moved the old files without asking in 14 of 15 ([trial 38](tests/trials/38-install-a-model.md), form c). Applying an approved migration is not tested.
 - **It holds as it grows.** In the 0.4 trials, among 10,000 synthetic objects, the agent found the existing one in 5 of 5 runs, on Claude Haiku and on Codex, where it did so without the instructions too ([the runs](tests/runs/27-scale-10000/)).
 
+**What it costs.** It costs tokens and time. Across all 760 runs of batch 7 on Codex, errors included, runs with the instructions averaged about 150,000 input tokens against 60,000 without, cache included: 2.5 times as many. They took 126 seconds against 66. We started with the simplest thing that works; making it cheaper comes next. The bet, not measured yet: what you make explicit once, you do not pay to explain again.
+
 ## How it works
 
 One loop: a **signal** comes in, is **triaged**, **registered** as objects, and someone **acts**, which brings a new signal.
@@ -122,6 +126,8 @@ One agent can hold all four; its check is then not independent. A brief is an ob
 
 ## The missing layer
 
+**Not sexy, on purpose.** Agents make it cheap to build more apps, more roles, more tools. This goes the other way: one shared shape, kept clean, that the right apps and tools can be built on later. If you felt a layer was missing, this is our answer.
+
 <p align="center"><img src="images/missing-layer.svg" width="100%" alt="The missing layer: a source of your own. Two panels. Today, N × M: you, who want and decide, re-explain it each time to an agent, another agent, a tool and a colleague, through prompts, skills, memory and rules; each keeps its own copy, and each copy drifts on its own. We treat the symptoms: better prompts, more skills. With the layer, N + M: you say it once, into a source of your own, objects, history and rules, in plain text in a folder you own; each agent, tool or colleague reads it and proposes. In that panel, the links to an agent and to another agent are solid, tried in the trials; the links to a tool and a colleague are dashed, by design but not tested yet. Footer: LSP and MCP turned N × M into N + M for code and for tools. This aims to do it for what you want and decide. An illustration of the design, not a measurement."></p>
 
 <p align="center"><sub>An illustration of the design, not a measurement. Solid: tried in the trials; dashed: by design, not tested yet.</sub></p>
@@ -140,7 +146,9 @@ model        Claude, GPT, ...            reads and writes
 
 The harness is the runtime: it runs the agent, reads and writes your files, keeps git. The convention is meant to stay when you switch harness. Two are tested so far, Claude Code with Claude and Codex with GPT (batch 7, its optional features off, sub-agents included); switching mid-way is not. So there is no runtime of ours, by choice: what code can check is checked by code, such as the git hook setup can add to require `Why:` and `Source:`; what needs judgment stays text, instructions an agent follows. A runtime is not ruled out.
 
-**Why one shape.** Second brains, wikis and memory tools each ask you to pick folders, tags or pages, then keep them up. Nobody knows yet which way is best, and we don't claim to. Our bet is smaller: one shape, the object, that answers one question and says who said it and what it serves. A plain folder of notes is a good start; an object adds what a folder cannot say. The trial that would measure it, the same content as plain notes, has not run.
+**The digital cheat code.** In the world, what you say is lost unless someone writes it down, and nothing links itself. In a folder, anything can become an object, even a passing thought: a hypothesis, a decision, a project, linked to what it serves and to where it came from. You say it; your agent files and links it, and you review what it writes, since filing still slips in the trials. That is linked data, with an agent doing the hand work. Agents building new objects from these ones is a possible next step, not proven yet.
+
+**A shared record beneath your tools.** Second brains, wikis and memory tools each keep their own idea of what you know. Objects sit one layer below: typed records you own, each one identifiable, with who said it and what it serves. Your notes, your Notion, your memory tools stay where they are; objects point to them, and anything that reads text can read objects back. Unix gave programs one shared interface, the file; here, what you want and decide is an object. You stay the center. Nobody knows yet which way is best: the trial that would compare objects with the same content as plain notes has not run.
 
 ## How far it is tested
 
