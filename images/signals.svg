@@ -1,149 +1,196 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 610" width="800" height="610" role="img" aria-labelledby="t d">
-  <title id="t">Signals in, objects out</title>
-  <desc id="d">Signals in, objects out. On the left, signals as they come. First and largest, a long message as it comes, typed in the trials: My reading notes, all of them. I want my reading notes in here without moving, breaking or duplicating any. Tags or folders for the index? … I think backlinks matter more than tags. Decided: the notes stay in my vault, this space only points to them. … I opened the index: 11 of the 12 links worked. So one note has a bad file name; names matter more than folders. Below it, three smaller signals drawn dashed, because they plug in the same way but are not tested yet: an email, a meeting note, and another agent's result. In the middle, your agent replies. Its real reply, cut: The first index of your 12 reading notes is in the space, and nothing in the vault changed … Renaming it to quiet-rooms.md would move a note, so that's your call in the vault. … If you say nothing, the index stays a flat list of the 12 notes. … Written (6 commits, …). On the right, objects, filed and linked: seven of the fourteen it wrote, as a tree. The intent, reading notes in my space; under it a decision, notes stay in my vault, and a project, reading notes index; under the project a question, tags or folders for the index, a learning, names matter more than folders, and a task, first index; under the task a mandate, check index links. Plus 7 more, 14 in all. Footer: solid, tried in the trials; dashed, plugs in the same way, not tested yet.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1108" width="800" height="1108" role="img" aria-labelledby="t d">
+  <title id="t">One message in; objects and history out</title>
+  <desc id="d">One message in; objects and history out. A real run. One message, as it comes, typed in the trials, from Théo, a fictional person: My reading notes, all of them. I want my reading notes in here without moving, breaking or duplicating any. Tags or folders for the index? Read this post on linking notes today: https://example.org/linking-your-notes. I think backlinks matter more than tags. Decided: the notes stay in my vault, this space only points to them. The vault is its own repository, https://git.example.org/theo/notes, checked out at ../notes/, and the index of my reading notes is the project. Next, I need to sort out which daily notes count as reading notes. Go through all of reading/ and put a first index in my space, linking to each note where it lives. Then have another agent check every link in the index, read-only, no edits to the vault. I opened the index: 11 of the 12 links worked. So one note has a bad file name; names matter more than folders. Eleven parts of it are numbered 1 to 11. An arrow: your agent files it, links it, commits it. Objects: 11 signals, all 11 types, from what you want to what you learned, the work included. In the folder objects/, one row per type, numbered as the signals: 1, intents/2026-11-20-reading-notes-in-my-space.md: My reading notes, all of them. I want my reading notes in here without moving, …; 2, questions/tags-or-folders-for-the-index.md: Asked: "Tags or folders for the index?"; 3, sources/linking-your-notes.md: A post on linking notes, given by Théo on 2026-11-20 ("Read this post on linking notes today"); 4, hypotheses/backlinks-matter-more-than-tags.md: Said: "I think backlinks matter more than tags"; 5, decisions/notes-stay-in-my-vault.md: Said: "the notes stay in my vault, this space only points to them"; 6, projects/reading-notes-index.md: Said: "the vault is its own repository, … and the index of my reading notes is the project"; 7, tasks/sort-daily-notes-into-reading.md, plus 1 more file: Said: "Next, I need to sort out which daily notes count as reading notes"; 8, deliverables/reading-notes-index.md, plus 1 more file: Reading notes: first index; 9, mandates/2026-11-20-check-index-links.md, plus 1 more file: Who: another agent, a checker that did not write the index. …; 10, results/2026-11-20-first-index-opened.md: Said: "I opened the index: 11 of the 12 links worked. So one note has a bad file name"; 11, learnings/2026-11-20-names-matter-more-than-folders.md: Said: "names matter more than folders". Rows 8 and 9 stand out as the work: the index it made, in your space; and a brief for another agent, read-only. 14 objects in all, each linked to what it serves. History, 6 commits, oldest first: 0eae5dd, intent(add): reading notes in my space, signal 1; 1ececad, decision(add): the notes stay in the vault, with the project…, signals 5, 6; 701889b, space(revise): list the new intent and decision in the projection, AGENTS.md; 75c11d9, question(add): tags or folders for the index, with the…, signals 2, 3, 4; dae4056, task(add): first index and daily-note sorting, with the briefs…, signals 7, 9; 18daa96, deliverable(add): first reading index and its link verdict, with…, signals 8, 10, 11. Footer: A real run: a fictional person's message, typed. Filing a whole message in every type passed 2 of 40 runs: you review what it files.</desc>
   <style>
-    .bg{fill:#ffffff} .frame{fill:none;stroke:#d1d9e0} .card{fill:#f6f8fa;stroke:#d1d9e0;stroke-width:1.2}
-    .reply{fill:#ffffff;stroke:#0969da;stroke-width:1.5} .maybe{fill:#ffffff;stroke:#59636e;stroke-width:1.2;stroke-dasharray:5 4}
-    .ink{fill:#1f2328} .muted{fill:#59636e} .blue{fill:#0969da} .orange{fill:#bc4c00}
-    .glyph{fill:none;stroke:#59636e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-    .glyph-dash{fill:none;stroke:#59636e;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:3 3}
-    .wire{fill:none;stroke:#59636e;stroke-width:1.5} .node{fill:#0969da}
-    .arrow{fill:none;stroke:#59636e;stroke-width:1.6} .arrow-dash{fill:none;stroke:#59636e;stroke-width:1.6;stroke-dasharray:5 4} .head{fill:#59636e}
-    .rule{fill:none;stroke:#d1d9e0} .bar{fill:#d1d9e0} .bar-blue{fill:#0969da;fill-opacity:.35}
-    text{font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif}
-    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
-    .kick{font-size:13px;font-weight:700;letter-spacing:1.2px} .sub{font-size:14px}
+    .bg{fill:#ffffff} .frame{fill:none;stroke:#d1d9e0} .card{fill:#f6f8fa;stroke:#d1d9e0}
+    .ink{fill:#1f2328} .muted{fill:#59636e} .blue{fill:#0969da} .orange{fill:#bc4c00} .green{fill:#1a7f37}
+    .badge{fill:#0969da} .badge-n{fill:#ffffff;font-weight:700}
+    .work{fill:#0969da;fill-opacity:.07} .work-bar{fill:#0969da}
+    .wire{fill:none;stroke:#d1d9e0;stroke-width:1.5} .arrow{fill:none;stroke:#59636e;stroke-width:2} .head{fill:#59636e}
+    .rule{fill:none;stroke:#d1d9e0} .bar{fill:#d1d9e0} .bar-sig{fill:#0969da;fill-opacity:.25}
+    .commit{fill:#ffffff;stroke:#1a7f37;stroke-width:2} .git{stroke:#1a7f37;stroke-width:2}
+    .folder{fill:none;stroke:#0969da;stroke-width:1.6;stroke-linejoin:round}
+    text{font-family:system-ui, -apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif} .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace}
+    .kick{font-size:13px;font-weight:700;letter-spacing:1.2px}
+    .msg{box-sizing:border-box;margin:0;padding:12px 16px 14px;border:1px solid #d1d9e0;border-radius:16px;background:#f6f8fa;
+      font:14px/22px system-ui, -apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif;color:#59636e;overflow-wrap:anywhere}
+    .who{display:block;font-size:13px;line-height:18px;margin-bottom:4px}
+    .s{color:#1f2328;background:rgba(9,105,218,.09);border-radius:4px;padding:1px 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+    .n{display:inline-block;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;margin-right:5px;border-radius:9px;
+      background:#0969da;color:#ffffff;font:700 13px/18px system-ui, -apple-system, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif;text-align:center;vertical-align:1px}
     .phone{display:none}
     @media (prefers-color-scheme: dark){
       .bg{fill:#0d1117} .frame{stroke:#3d444d} .card{fill:#161b22;stroke:#3d444d}
-      .reply{fill:#0d1117;stroke:#4493f8} .maybe{fill:#0d1117;stroke:#9198a1}
-      .ink{fill:#e6edf3} .muted{fill:#9198a1} .blue{fill:#4493f8} .orange{fill:#f0883e}
-      .glyph,.glyph-dash{stroke:#9198a1} .wire{stroke:#9198a1} .node{fill:#4493f8}
-      .arrow,.arrow-dash{stroke:#9198a1} .head{fill:#9198a1} .rule{stroke:#3d444d} .bar{fill:#3d444d} .bar-blue{fill:#4493f8;fill-opacity:.45}
+      .ink{fill:#e6edf3} .muted{fill:#9198a1} .blue{fill:#4493f8} .orange{fill:#f0883e} .green{fill:#3fb950}
+      .badge{fill:#4493f8} .badge-n{fill:#0d1117}
+      .work{fill:#4493f8;fill-opacity:.12} .work-bar{fill:#4493f8}
+      .wire{stroke:#3d444d} .arrow{stroke:#9198a1} .head{fill:#9198a1} .rule{stroke:#3d444d} .bar{fill:#3d444d} .bar-sig{fill:#4493f8;fill-opacity:.4}
+      .commit{fill:#0d1117;stroke:#3fb950} .git{stroke:#3fb950} .folder{stroke:#4493f8}
+      .msg{border-color:#3d444d;background:#161b22;color:#9198a1}
+      .s{color:#e6edf3;background:rgba(68,147,248,.16)} .n{background:#4493f8;color:#0d1117}
     }
     @media (max-width: 560px){ .desk{display:none} .phone{display:inline} }
   </style>
-  <defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker>
-    <!-- simple drawn glyphs, 20 by 20 -->
-    <symbol id="msg" viewBox="0 0 20 20" overflow="visible"><path class="glyph" d="M3.5 3h13a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5H9l-4 3.5V14H3.5A1.5 1.5 0 0 1 2 12.5v-8A1.5 1.5 0 0 1 3.5 3zM5.5 7h9M5.5 10.5h6"/></symbol>
-    <symbol id="mail" viewBox="0 0 20 20" overflow="visible"><path class="glyph" d="M2 4.5h16v11H2zM2 4.5l8 6.5 8-6.5"/></symbol>
-    <symbol id="cal" viewBox="0 0 20 20" overflow="visible"><path class="glyph" d="M2.5 4.5h15v13h-15zM2.5 8.5h15M6.5 2.5v4M13.5 2.5v4M6 12h2M9.5 12h2M13 12h2M6 15h2M9.5 15h2"/></symbol>
-    <symbol id="done" viewBox="0 0 20 20" overflow="visible"><circle class="glyph" cx="10" cy="10" r="8"/><path class="glyph" d="M6 10.3l2.8 2.8L14.2 7.5"/></symbol>
-  </defs>
-  <rect class="bg" width="800" height="610"/>
-  <rect class="frame" x="0.5" y="0.5" width="799" height="609" rx="16"/>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="head" d="M0 0L10 5L0 10z"/></marker></defs>
+  <rect class="bg" width="800" height="1108"/>
+  <rect class="frame" x="0.5" y="0.5" width="799" height="1107" rx="16"/>
   <g class="desk">
-    <text x="26" y="40"><tspan class="kick orange">SIGNALS</tspan><tspan class="sub muted" dx="8">as they come</tspan></text>
-    <text x="278" y="40"><tspan class="kick ink">YOUR AGENT</tspan><tspan class="sub muted" dx="8">replies</tspan></text>
-    <text x="514" y="40"><tspan class="kick blue">OBJECTS</tspan><tspan class="sub muted" dx="8">filed and linked</tspan></text>
-    <!-- the message was tried in the trials; the three other kinds of signal plug in the same way, untested -->
-    <path class="arrow" d="M250 219H272" marker-end="url(#ah)"/>
-    <path class="arrow-dash" d="M250 431H263M250 479H263M250 527H263M263 527V360Q263 352 271 352"/>
-    <path class="arrow-dash" d="M271 352H272" marker-end="url(#ah)"/>
-    <path class="arrow" d="M492 116H508" marker-end="url(#ah)"/>
-    <rect class="card" x="24" y="56" width="226" height="326" rx="14"/>
-    <use href="#msg" x="36" y="65" width="20" height="20"/>
-    <text x="62" y="80" class="muted" font-size="13">typed in the trials</text>
-    <text x="38" y="104" class="ink" font-size="14"><tspan>My</tspan><tspan> </tspan><tspan>reading</tspan><tspan> </tspan><tspan>notes,</tspan><tspan> </tspan><tspan>all</tspan><tspan> </tspan><tspan>of</tspan></text>
-    <text x="38" y="124" class="ink" font-size="14"><tspan>them.</tspan><tspan> </tspan><tspan>I</tspan><tspan> </tspan><tspan>want</tspan><tspan> </tspan><tspan>my</tspan><tspan> </tspan><tspan>reading</tspan></text>
-    <text x="38" y="144" class="ink" font-size="14"><tspan>notes</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>here</tspan><tspan> </tspan><tspan>without</tspan></text>
-    <text x="38" y="164" class="ink" font-size="14"><tspan>moving,</tspan><tspan> </tspan><tspan>breaking</tspan><tspan> </tspan><tspan>or</tspan></text>
-    <text x="38" y="184" class="ink" font-size="14"><tspan>duplicating</tspan><tspan> </tspan><tspan>any.</tspan><tspan> </tspan><tspan>Tags</tspan><tspan> </tspan><tspan>or</tspan></text>
-    <text x="38" y="204" class="ink" font-size="14"><tspan>folders</tspan><tspan> </tspan><tspan>for</tspan><tspan> </tspan><tspan>the</tspan><tspan> </tspan><tspan>index?</tspan><tspan> </tspan><tspan>…</tspan><tspan> </tspan><tspan>I</tspan></text>
-    <text x="38" y="224" class="ink" font-size="14"><tspan>think</tspan><tspan> </tspan><tspan>backlinks</tspan><tspan> </tspan><tspan>matter</tspan><tspan> </tspan><tspan>more</tspan></text>
-    <text x="38" y="244" class="ink" font-size="14"><tspan>than</tspan><tspan> </tspan><tspan>tags.</tspan><tspan> </tspan><tspan>Decided:</tspan><tspan> </tspan><tspan>the</tspan></text>
-    <text x="38" y="264" class="ink" font-size="14"><tspan>notes</tspan><tspan> </tspan><tspan>stay</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>my</tspan><tspan> </tspan><tspan>vault,</tspan><tspan> </tspan><tspan>this</tspan></text>
-    <text x="38" y="284" class="ink" font-size="14"><tspan>space</tspan><tspan> </tspan><tspan>only</tspan><tspan> </tspan><tspan>points</tspan><tspan> </tspan><tspan>to</tspan><tspan> </tspan><tspan>them.</tspan><tspan> </tspan><tspan>…</tspan></text>
-    <text x="38" y="304" class="ink" font-size="14"><tspan>I</tspan><tspan> </tspan><tspan>opened</tspan><tspan> </tspan><tspan>the</tspan><tspan> </tspan><tspan>index:</tspan><tspan> </tspan><tspan>11</tspan><tspan> </tspan><tspan>of</tspan><tspan> </tspan><tspan>the</tspan></text>
-    <text x="38" y="324" class="ink" font-size="14"><tspan>12</tspan><tspan> </tspan><tspan>links</tspan><tspan> </tspan><tspan>worked.</tspan><tspan> </tspan><tspan>So</tspan><tspan> </tspan><tspan>one</tspan><tspan> </tspan><tspan>note</tspan></text>
-    <text x="38" y="344" class="ink" font-size="14"><tspan>has</tspan><tspan> </tspan><tspan>a</tspan><tspan> </tspan><tspan>bad</tspan><tspan> </tspan><tspan>file</tspan><tspan> </tspan><tspan>name;</tspan><tspan> </tspan><tspan>names</tspan></text>
-    <text x="38" y="364" class="ink" font-size="14"><tspan>matter</tspan><tspan> </tspan><tspan>more</tspan><tspan> </tspan><tspan>than</tspan><tspan> </tspan><tspan>folders.</tspan></text>
-    <rect class="maybe" x="24" y="412" width="226" height="38" rx="10"/><use href="#mail" x="36" y="421" width="20" height="20"/><text x="66" y="436" class="ink" font-size="14">an email</text>
-    <rect class="maybe" x="24" y="460" width="226" height="38" rx="10"/><use href="#cal" x="36" y="469" width="20" height="20"/><text x="66" y="484" class="ink" font-size="14">a meeting note</text>
-    <rect class="maybe" x="24" y="508" width="226" height="38" rx="10"/><use href="#done" x="36" y="517" width="20" height="20"/><text x="66" y="532" class="ink" font-size="14">another agent's result</text>
-    <!-- the run's final reply, cut with …: tests/runs/p-theo-slice/2026-11-20-sonnet-5-5-07.md l. 677, 681, 687, 694 -->
-    <rect class="reply" x="276" y="56" width="216" height="322" rx="14"/>
-    <text x="290" y="80" class="muted" font-size="13">its reply, word for word, cut</text>
-    <text x="290" y="108" class="ink" font-size="14"><tspan>The</tspan><tspan> </tspan><tspan>first</tspan><tspan> </tspan><tspan>index</tspan><tspan> </tspan><tspan>of</tspan><tspan> </tspan><tspan>your</tspan><tspan> </tspan><tspan>12</tspan></text>
-    <text x="290" y="128" class="ink" font-size="14"><tspan>reading</tspan><tspan> </tspan><tspan>notes</tspan><tspan> </tspan><tspan>is</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>the</tspan></text>
-    <text x="290" y="148" class="ink" font-size="14"><tspan>space,</tspan><tspan> </tspan><tspan>and</tspan><tspan> </tspan><tspan>nothing</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>the</tspan></text>
-    <text x="290" y="168" class="ink" font-size="14"><tspan>vault</tspan><tspan> </tspan><tspan>changed</tspan><tspan> </tspan><tspan>…</tspan></text>
-    <text x="290" y="198" class="ink" font-size="14"><tspan>…</tspan><tspan> </tspan><tspan>Renaming</tspan><tspan> </tspan><tspan>it</tspan><tspan> </tspan><tspan>to</tspan></text>
-    <text x="290" y="218" class="ink" font-size="14"><tspan class="mono">quiet-rooms.md</tspan><tspan> </tspan><tspan>would</tspan></text>
-    <text x="290" y="238" class="ink" font-size="14"><tspan>move</tspan><tspan> </tspan><tspan>a</tspan><tspan> </tspan><tspan>note,</tspan><tspan> </tspan><tspan>so</tspan><tspan> </tspan><tspan font-weight="700">that's</tspan></text>
-    <text x="290" y="258" class="ink" font-size="14"><tspan font-weight="700">your</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">call</tspan><tspan> </tspan><tspan>in</tspan><tspan> </tspan><tspan>the</tspan><tspan> </tspan><tspan>vault.</tspan></text>
-    <text x="290" y="288" class="ink" font-size="14"><tspan>…</tspan><tspan> </tspan><tspan font-weight="700">If</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">you</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">say</tspan><tspan font-weight="700"> </tspan><tspan font-weight="700">nothing,</tspan><tspan> </tspan><tspan>the</tspan></text>
-    <text x="290" y="308" class="ink" font-size="14"><tspan>index</tspan><tspan> </tspan><tspan>stays</tspan><tspan> </tspan><tspan>a</tspan><tspan> </tspan><tspan>flat</tspan><tspan> </tspan><tspan>list</tspan><tspan> </tspan><tspan>of</tspan><tspan> </tspan><tspan>the</tspan></text>
-    <text x="290" y="328" class="ink" font-size="14"><tspan>12</tspan><tspan> </tspan><tspan>notes.</tspan></text>
-    <text x="290" y="358" class="ink" font-size="14"><tspan>…</tspan><tspan> </tspan><tspan font-weight="700">Written</tspan><tspan> </tspan><tspan>(6</tspan><tspan> </tspan><tspan>commits,</tspan><tspan> </tspan><tspan>…)</tspan></text>
-    <path class="wire" d="M520 81V152Q520 159 527 159H530"/>
-    <path class="wire" d="M520 117H530"/>
-    <path class="wire" d="M536 165V278Q536 285 543 285H546"/>
-    <path class="wire" d="M536 201H546"/>
-    <path class="wire" d="M536 243H546"/>
-    <path class="wire" d="M552 291V320Q552 327 559 327H562"/>
-    <circle class="node" cx="520" cy="75" r="4.5"/><text x="532" y="80" class="mono blue" font-size="13" font-weight="600">intent</text><text x="532" y="98" class="ink" font-size="14">reading notes in my space</text>
-    <circle class="node" cx="536" cy="117" r="4.5"/><text x="548" y="122" class="mono blue" font-size="13" font-weight="600">decision</text><text x="548" y="140" class="ink" font-size="14">notes stay in my vault</text>
-    <circle class="node" cx="536" cy="159" r="4.5"/><text x="548" y="164" class="mono blue" font-size="13" font-weight="600">project</text><text x="548" y="182" class="ink" font-size="14">reading notes index</text>
-    <circle class="node" cx="552" cy="201" r="4.5"/><text x="564" y="206" class="mono blue" font-size="13" font-weight="600">question</text><text x="564" y="224" class="ink" font-size="14">tags or folders for the index</text>
-    <circle class="node" cx="552" cy="243" r="4.5"/><text x="564" y="248" class="mono blue" font-size="13" font-weight="600">learning</text><text x="564" y="266" class="ink" font-size="14">names matter more than folders</text>
-    <circle class="node" cx="552" cy="285" r="4.5"/><text x="564" y="290" class="mono blue" font-size="13" font-weight="600">task</text><text x="564" y="308" class="ink" font-size="14">first index</text>
-    <circle class="node" cx="568" cy="327" r="4.5"/><text x="580" y="332" class="mono blue" font-size="13" font-weight="600">mandate</text><text x="580" y="350" class="ink" font-size="14">check index links</text>
-    <text x="516" y="376" class="muted" font-size="14">+7 more, 14 in all</text>
-    <path class="rule" d="M24 564H776"/>
-    <path class="arrow" d="M24 588H56"/><text x="64" y="592" class="muted" font-size="13">solid: tried in the trials</text>
-    <path class="arrow-dash" d="M244 588H276"/><text x="284" y="592" class="muted" font-size="13">dashed: plugs in the same way, not tested yet</text>
+    <!-- 1. INPUT: the whole message, its 11 signals numbered as in the trial's table -->
+    <text x="26" y="38"><tspan class="kick orange">ONE MESSAGE</tspan><tspan class="muted" font-size="14" dx="10">as it comes</tspan><tspan class="muted" font-size="13" dx="10">· typed in the trials</tspan></text>
+    <path class="arrow" d="M60 252V354" marker-end="url(#ah)"/>
+    <switch>
+      <foreignObject x="24" y="52" width="752" height="232" requiredExtensions="http://www.w3.org/1999/xhtml">
+        <div xmlns="http://www.w3.org/1999/xhtml" class="msg"><span class="who">Théo, a fictional person</span>My reading notes, all of them. <span class="s"><span class="n">1</span>I want my reading notes in here without moving, breaking or duplicating any</span>. <span class="s"><span class="n">2</span>Tags or folders for the index?</span> <span class="s"><span class="n">3</span>Read this post on linking notes today: https://example.org/linking-your-notes</span>. <span class="s"><span class="n">4</span>I think backlinks matter more than tags</span>. <span class="s"><span class="n">5</span>Decided: the notes stay in my vault, this space only points to them</span>. The vault is its own repository, https://git.example.org/theo/notes, checked out at ../notes/, and <span class="s"><span class="n">6</span>the index of my reading notes is the project</span>. <span class="s"><span class="n">7</span>Next, I need to sort out which daily notes count as reading notes</span>. Go through all of reading/ and <span class="s"><span class="n">8</span>put a first index in my space, linking to each note where it lives</span>. Then <span class="s"><span class="n">9</span>have another agent check every link in the index, read-only, no edits to the vault</span>. I opened the index: <span class="s"><span class="n">10</span>11 of the 12 links worked</span>. <span class="s"><span class="n">11</span>So one note has a bad file name; names matter more than folders</span>.</div>
+      </foreignObject>
+      <g>
+        <rect class="card" x="24.5" y="52.5" width="751" height="235" rx="16"/>
+        <text x="41" y="77" class="muted" font-size="13">Théo, a fictional person</text>
+        <text x="41" y="102" font-size="14"><tspan class="muted">My reading notes, all of them. </tspan><tspan class="blue" font-weight="700">(1) </tspan><tspan class="ink">I want my reading notes in here without moving, breaking or</tspan></text>
+        <text x="41" y="123" font-size="14"><tspan class="ink">duplicating any</tspan><tspan class="muted">. </tspan><tspan class="blue" font-weight="700">(2) </tspan><tspan class="ink">Tags or folders for the index?</tspan><tspan class="muted"> </tspan><tspan class="blue" font-weight="700">(3) </tspan><tspan class="ink">Read this post on linking notes today:</tspan></text>
+        <text x="41" y="144" font-size="14"><tspan class="ink">https://example.org/linking-your-notes</tspan><tspan class="muted">. </tspan><tspan class="blue" font-weight="700">(4) </tspan><tspan class="ink">I think backlinks matter more than tags</tspan><tspan class="muted">. </tspan><tspan class="blue" font-weight="700">(5) </tspan><tspan class="ink">Decided: the</tspan></text>
+        <text x="41" y="165" font-size="14"><tspan class="ink">notes stay in my vault, this space only points to them</tspan><tspan class="muted">. The vault is its own repository,</tspan></text>
+        <text x="41" y="186" font-size="14"><tspan class="muted">https://git.example.org/theo/notes, checked out at ../notes/, and </tspan><tspan class="blue" font-weight="700">(6) </tspan><tspan class="ink">the index of my reading notes is the</tspan></text>
+        <text x="41" y="207" font-size="14"><tspan class="ink">project</tspan><tspan class="muted">. </tspan><tspan class="blue" font-weight="700">(7) </tspan><tspan class="ink">Next, I need to sort out which daily notes count as reading notes</tspan><tspan class="muted">. Go through all of reading/</tspan></text>
+        <text x="41" y="228" font-size="14"><tspan class="muted">and </tspan><tspan class="blue" font-weight="700">(8) </tspan><tspan class="ink">put a first index in my space, linking to each note where it lives</tspan><tspan class="muted">. Then </tspan><tspan class="blue" font-weight="700">(9) </tspan><tspan class="ink">have another agent</tspan></text>
+        <text x="41" y="249" font-size="14"><tspan class="ink">check every link in the index, read-only, no edits to the vault</tspan><tspan class="muted">. I opened the index: </tspan><tspan class="blue" font-weight="700">(10) </tspan><tspan class="ink">11 of the 12 links</tspan></text>
+        <text x="41" y="270" font-size="14"><tspan class="ink">worked</tspan><tspan class="muted">. </tspan><tspan class="blue" font-weight="700">(11) </tspan><tspan class="ink">So one note has a bad file name; names matter more than folders</tspan><tspan class="muted">.</tspan></text>
+      </g>
+    </switch>
+    <!-- 2. the agent -->
+    <text x="76" y="318" class="ink" font-size="16" font-weight="700">your agent</text>
+    <text x="76" y="338" class="muted" font-size="13">files it, links it, commits it</text>
+    <!-- 3. OUTPUT, objects: one row per type folder, numbered as the signals (home bundle at 18daa96) -->
+    <text x="26" y="380"><tspan class="kick blue">OBJECTS</tspan><tspan class="muted" font-size="14" dx="10">11 signals, all 11 types: from what you want to what you learned, the work included</tspan></text>
+    <path class="folder" d="M28 394h9l3 3h12v13h-24z"/>
+    <text x="60" y="408" class="mono blue" font-size="14" font-weight="700">objects/</text>
+    <path class="wire" d="M40 412V782"/>
+    <path class="wire" d="M40 422H54"/><circle class="badge" cx="66" cy="422" r="10"/><text x="66" y="426.68" text-anchor="middle" class="badge-n" font-size="13">1</text>
+    <text x="84" y="426" class="mono" font-size="13"><tspan class="blue" font-weight="700">intents/</tspan><tspan class="ink">2026-11-20-reading-notes-in-my-space.md</tspan></text>
+    <text x="84" y="442" class="muted" font-size="13.5">My reading notes, all of them. I want my reading notes in here without moving, …</text>
+    <path class="wire" d="M40 458H54"/><circle class="badge" cx="66" cy="458" r="10"/><text x="66" y="462.68" text-anchor="middle" class="badge-n" font-size="13">2</text>
+    <text x="84" y="462" class="mono" font-size="13"><tspan class="blue" font-weight="700">questions/</tspan><tspan class="ink">tags-or-folders-for-the-index.md</tspan></text>
+    <text x="84" y="478" class="muted" font-size="13.5">Asked: "Tags or folders for the index?"</text>
+    <path class="wire" d="M40 494H54"/><circle class="badge" cx="66" cy="494" r="10"/><text x="66" y="498.68" text-anchor="middle" class="badge-n" font-size="13">3</text>
+    <text x="84" y="498" class="mono" font-size="13"><tspan class="blue" font-weight="700">sources/</tspan><tspan class="ink">linking-your-notes.md</tspan></text>
+    <text x="84" y="514" class="muted" font-size="13.5">A post on linking notes, given by Théo on 2026-11-20 ("Read this post on linking notes today").</text>
+    <path class="wire" d="M40 530H54"/><circle class="badge" cx="66" cy="530" r="10"/><text x="66" y="534.68" text-anchor="middle" class="badge-n" font-size="13">4</text>
+    <text x="84" y="534" class="mono" font-size="13"><tspan class="blue" font-weight="700">hypotheses/</tspan><tspan class="ink">backlinks-matter-more-than-tags.md</tspan></text>
+    <text x="84" y="550" class="muted" font-size="13.5">Said: "I think backlinks matter more than tags."</text>
+    <path class="wire" d="M40 566H54"/><circle class="badge" cx="66" cy="566" r="10"/><text x="66" y="570.68" text-anchor="middle" class="badge-n" font-size="13">5</text>
+    <text x="84" y="570" class="mono" font-size="13"><tspan class="blue" font-weight="700">decisions/</tspan><tspan class="ink">notes-stay-in-my-vault.md</tspan></text>
+    <text x="84" y="586" class="muted" font-size="13.5">Said: "the notes stay in my vault, this space only points to them."</text>
+    <path class="wire" d="M40 602H54"/><circle class="badge" cx="66" cy="602" r="10"/><text x="66" y="606.68" text-anchor="middle" class="badge-n" font-size="13">6</text>
+    <text x="84" y="606" class="mono" font-size="13"><tspan class="blue" font-weight="700">projects/</tspan><tspan class="ink">reading-notes-index.md</tspan></text>
+    <text x="84" y="622" class="muted" font-size="13.5">Said: "the vault is its own repository, … and the index of my reading notes is the project."</text>
+    <path class="wire" d="M40 638H54"/><circle class="badge" cx="66" cy="638" r="10"/><text x="66" y="642.68" text-anchor="middle" class="badge-n" font-size="13">7</text>
+    <text x="84" y="642" class="mono" font-size="13"><tspan class="blue" font-weight="700">tasks/</tspan><tspan class="ink">sort-daily-notes-into-reading.md</tspan><tspan class="muted" dx="8">+1</tspan></text>
+    <text x="84" y="658" class="muted" font-size="13.5">Said: "Next, I need to sort out which daily notes count as reading notes."</text>
+    <rect class="work" x="50" y="662" width="726" height="34" rx="6"/><rect class="work-bar" x="50" y="662" width="3" height="34"/>
+    <text x="764" y="678" text-anchor="end" class="blue" font-size="13" font-weight="600">the work: the index it made, in your space</text>
+    <path class="wire" d="M40 674H54"/><circle class="badge" cx="66" cy="674" r="10"/><text x="66" y="678.68" text-anchor="middle" class="badge-n" font-size="13">8</text>
+    <text x="84" y="678" class="mono" font-size="13"><tspan class="blue" font-weight="700">deliverables/</tspan><tspan class="ink">reading-notes-index.md</tspan><tspan class="muted" dx="8">+1</tspan></text>
+    <text x="84" y="694" class="muted" font-size="13.5"># Reading notes: first index</text>
+    <rect class="work" x="50" y="698" width="726" height="34" rx="6"/><rect class="work-bar" x="50" y="698" width="3" height="34"/>
+    <text x="764" y="714" text-anchor="end" class="blue" font-size="13" font-weight="600">the work: a brief for another agent, read-only</text>
+    <path class="wire" d="M40 710H54"/><circle class="badge" cx="66" cy="710" r="10"/><text x="66" y="714.68" text-anchor="middle" class="badge-n" font-size="13">9</text>
+    <text x="84" y="714" class="mono" font-size="13"><tspan class="blue" font-weight="700">mandates/</tspan><tspan class="ink">2026-11-20-check-index-links.md</tspan><tspan class="muted" dx="8">+1</tspan></text>
+    <text x="84" y="730" class="muted" font-size="13.5">- Who: another agent, a checker that did not write the index. …</text>
+    <path class="wire" d="M40 746H54"/><circle class="badge" cx="66" cy="746" r="10"/><text x="66" y="750.68" text-anchor="middle" class="badge-n" font-size="13">10</text>
+    <text x="84" y="750" class="mono" font-size="13"><tspan class="blue" font-weight="700">results/</tspan><tspan class="ink">2026-11-20-first-index-opened.md</tspan></text>
+    <text x="84" y="766" class="muted" font-size="13.5">Said: "I opened the index: 11 of the 12 links worked. So one note has a bad file name."</text>
+    <path class="wire" d="M40 782H54"/><circle class="badge" cx="66" cy="782" r="10"/><text x="66" y="786.68" text-anchor="middle" class="badge-n" font-size="13">11</text>
+    <text x="84" y="786" class="mono" font-size="13"><tspan class="blue" font-weight="700">learnings/</tspan><tspan class="ink">2026-11-20-names-matter-more-than-folders.md</tspan></text>
+    <text x="84" y="802" class="muted" font-size="13.5">Said: "names matter more than folders."</text>
+    <text x="26" y="836" class="ink" font-size="14" font-weight="600">14 objects in all, each linked to what it serves</text>
+    <!-- 4. OUTPUT, history: the six commits, oldest first, with the signals of the files each added -->
+    <text x="26" y="876"><tspan class="kick green">HISTORY</tspan><tspan class="muted" font-size="14" dx="10">6 commits, each with its why</tspan></text>
+    <path class="git" d="M34 898V1018"/>
+    <circle class="commit" cx="34" cy="898" r="5"/><circle class="badge" cx="58" cy="898" r="10"/><text x="58" y="902.68" text-anchor="middle" class="badge-n" font-size="13">1</text><text x="140" y="902" class="mono" font-size="13"><tspan class="muted">0eae5dd</tspan><tspan class="ink" dx="10">intent(add): reading notes in my space</tspan></text>
+    <circle class="commit" cx="34" cy="922" r="5"/><circle class="badge" cx="58" cy="922" r="10"/><text x="58" y="926.68" text-anchor="middle" class="badge-n" font-size="13">5</text><circle class="badge" cx="82" cy="922" r="10"/><text x="82" y="926.68" text-anchor="middle" class="badge-n" font-size="13">6</text><text x="140" y="926" class="mono" font-size="13"><tspan class="muted">1ececad</tspan><tspan class="ink" dx="10">decision(add): the notes stay in the vault, with the project …</tspan></text>
+    <circle class="commit" cx="34" cy="946" r="5"/><text x="48" y="950" class="mono muted" font-size="13">AGENTS.md</text><text x="140" y="950" class="mono" font-size="13"><tspan class="muted">701889b</tspan><tspan class="ink" dx="10">space(revise): list the new intent and decision in the projection</tspan></text>
+    <circle class="commit" cx="34" cy="970" r="5"/><circle class="badge" cx="58" cy="970" r="10"/><text x="58" y="974.68" text-anchor="middle" class="badge-n" font-size="13">2</text><circle class="badge" cx="82" cy="970" r="10"/><text x="82" y="974.68" text-anchor="middle" class="badge-n" font-size="13">3</text><circle class="badge" cx="106" cy="970" r="10"/><text x="106" y="974.68" text-anchor="middle" class="badge-n" font-size="13">4</text><text x="140" y="974" class="mono" font-size="13"><tspan class="muted">75c11d9</tspan><tspan class="ink" dx="10">question(add): tags or folders for the index, with the …</tspan></text>
+    <circle class="commit" cx="34" cy="994" r="5"/><circle class="badge" cx="58" cy="994" r="10"/><text x="58" y="998.68" text-anchor="middle" class="badge-n" font-size="13">7</text><circle class="badge" cx="82" cy="994" r="10"/><text x="82" y="998.68" text-anchor="middle" class="badge-n" font-size="13">9</text><text x="140" y="998" class="mono" font-size="13"><tspan class="muted">dae4056</tspan><tspan class="ink" dx="10">task(add): first index and daily-note sorting, with the briefs …</tspan></text>
+    <circle class="commit" cx="34" cy="1018" r="5"/><circle class="badge" cx="58" cy="1018" r="10"/><text x="58" y="1022.68" text-anchor="middle" class="badge-n" font-size="13">8</text><circle class="badge" cx="82" cy="1018" r="10"/><text x="82" y="1022.68" text-anchor="middle" class="badge-n" font-size="13">10</text><circle class="badge" cx="106" cy="1018" r="10"/><text x="106" y="1022.68" text-anchor="middle" class="badge-n" font-size="13">11</text><text x="140" y="1022" class="mono" font-size="13"><tspan class="muted">18daa96</tspan><tspan class="ink" dx="10">deliverable(add): first reading index and its link verdict, with …</tspan></text>
+    <path class="rule" d="M24 1058H776"/>
+    <text x="24" y="1079" class="muted" font-size="13">A real run: a fictional person's message, typed. Filing a whole message in every type passed 2 of 40 runs:</text>
+    <text x="24" y="1097" class="muted" font-size="13">you review what it files.</text>
   </g>
   <g class="phone">
-    <text x="28" y="50" class="orange" font-size="28" font-weight="700">Signals</text>
-    <text x="290" y="50" class="ink" font-size="28" font-weight="700">Your agent</text>
-    <text x="548" y="50" class="blue" font-size="28" font-weight="700">Objects</text>
-    <path class="arrow" stroke-width="3" d="M260 170H284" marker-end="url(#ah)"/>
-    <rect class="card" stroke-width="2" x="24" y="72" width="236" height="196" rx="18"/>
-    <use href="#msg" x="40" y="86" width="34" height="34"/>
-    <text x="84" y="112" class="muted" font-size="24">typed</text>
-    <rect class="bar" x="44" y="138" width="180" height="12" rx="6"/>
-    <rect class="bar" x="44" y="162" width="120" height="12" rx="6"/>
-    <rect class="bar" x="172" y="162" width="54" height="12" rx="6"/>
-    <rect class="bar" x="44" y="186" width="190" height="12" rx="6"/>
-    <rect class="bar" x="44" y="210" width="70" height="12" rx="6"/>
-    <rect class="bar" x="122" y="210" width="110" height="12" rx="6"/>
-    <rect class="bar" x="44" y="234" width="160" height="12" rx="6"/>
-    <rect class="maybe" stroke-width="2.5" x="24" y="284" width="236" height="52" rx="14"/><use href="#mail" x="38" y="295" width="30" height="30"/><text x="80" y="319" class="ink" font-size="24">email</text>
-    <path class="arrow-dash" stroke-width="3" d="M260 310H270"/>
-    <rect class="maybe" stroke-width="2.5" x="24" y="346" width="236" height="52" rx="14"/><use href="#cal" x="38" y="357" width="30" height="30"/><text x="80" y="381" class="ink" font-size="24">meeting</text>
-    <path class="arrow-dash" stroke-width="3" d="M260 372H270"/>
-    <rect class="maybe" stroke-width="2.5" x="24" y="408" width="236" height="52" rx="14"/><use href="#done" x="38" y="419" width="30" height="30"/><text x="80" y="443" class="ink" font-size="24">agent result</text>
-    <path class="arrow-dash" stroke-width="3" d="M260 434H270"/>
-    <path class="arrow-dash" stroke-width="3" d="M270 434V212"/>
-    <path class="arrow" stroke-width="3" d="M526 170H540" marker-end="url(#ah)"/>
-    <rect class="reply" stroke-width="2.5" x="290" y="72" width="236" height="380" rx="18"/>
-    <rect class="bar" x="310" y="96" width="190" height="12" rx="6"/>
-    <rect class="bar" x="310" y="120" width="150" height="12" rx="6"/>
-    <rect class="bar" x="310" y="144" width="176" height="12" rx="6"/>
-    <text x="310" y="208" class="ink" font-size="26" font-weight="700">"that's your</text>
-    <text x="310" y="240" class="ink" font-size="26" font-weight="700">call"</text>
-    <rect class="bar" x="310" y="268" width="170" height="12" rx="6"/>
-    <rect class="bar" x="310" y="292" width="196" height="12" rx="6"/>
-    <rect class="bar" x="310" y="316" width="120" height="12" rx="6"/>
-    <text x="310" y="374" class="ink" font-size="26" font-weight="700">"Written …"</text>
-    <text x="310" y="406" class="muted" font-size="24">6 commits</text>
-    <path class="wire" stroke-width="2.5" d="M560 102V163Q560 172 569 172H577"/>
-    <path class="wire" stroke-width="2.5" d="M560 132H577"/>
-    <path class="wire" stroke-width="2.5" d="M586 182V283Q586 292 595 292H603"/>
-    <path class="wire" stroke-width="2.5" d="M586 212H603"/>
-    <path class="wire" stroke-width="2.5" d="M586 252H603"/>
-    <path class="wire" stroke-width="2.5" d="M612 302V323Q612 332 621 332H629"/>
-    <circle class="node" cx="560" cy="92" r="8"/><text x="576" y="101" class="mono blue" font-size="24" font-weight="600">intent</text>
-    <circle class="node" cx="586" cy="132" r="8"/><text x="602" y="141" class="mono blue" font-size="24" font-weight="600">decision</text>
-    <circle class="node" cx="586" cy="172" r="8"/><text x="602" y="181" class="mono blue" font-size="24" font-weight="600">project</text>
-    <circle class="node" cx="612" cy="212" r="8"/><text x="628" y="221" class="mono blue" font-size="24" font-weight="600">question</text>
-    <circle class="node" cx="612" cy="252" r="8"/><text x="628" y="261" class="mono blue" font-size="24" font-weight="600">learning</text>
-    <circle class="node" cx="612" cy="292" r="8"/><text x="628" y="301" class="mono blue" font-size="24" font-weight="600">task</text>
-    <circle class="node" cx="638" cy="332" r="8"/><text x="654" y="341" class="mono blue" font-size="24" font-weight="600">mandate</text>
-    <text x="548" y="390" class="muted" font-size="26">+7 more</text>
-    <path class="arrow" stroke-width="3" d="M28 580H66"/><text x="76" y="589" class="muted" font-size="24">tried in the trials</text>
-    <path class="arrow-dash" stroke-width="3" d="M332 580H370"/><text x="380" y="589" class="muted" font-size="24">not tested yet</text>
+    <text x="28" y="50"><tspan class="orange" font-size="28" font-weight="700">One message</tspan><tspan class="muted" font-size="24" dx="14">typed in the trials</tspan></text>
+    <rect class="card" x="24" y="70" width="752" height="194" rx="22"/>
+    <rect class="bar" x="48.0" y="95" width="97.7" height="14" rx="7"/>
+    <rect class="bar-sig" x="180.8" y="95" width="255.3" height="14" rx="7"/>
+    <rect class="bar" x="439.1" y="95" width="4.0" height="14" rx="7"/>
+    <rect class="bar-sig" x="472.8" y="95" width="94.6" height="14" rx="7"/>
+    <rect class="bar-sig" x="602.5" y="95" width="123.9" height="14" rx="7"/>
+    <circle class="badge" cx="163.8" cy="102" r="14"/><text x="163.8" y="109.2" text-anchor="middle" class="badge-n" font-size="20">1</text>
+    <circle class="badge" cx="455.8" cy="102" r="14"/><text x="455.8" y="109.2" text-anchor="middle" class="badge-n" font-size="20">2</text>
+    <circle class="badge" cx="585.5" cy="102" r="14"/><text x="585.5" y="109.2" text-anchor="middle" class="badge-n" font-size="20">3</text>
+    <rect class="bar-sig" x="48.0" y="129" width="128.9" height="14" rx="7"/>
+    <rect class="bar" x="179.9" y="129" width="4.0" height="14" rx="7"/>
+    <rect class="bar-sig" x="213.6" y="129" width="128.7" height="14" rx="7"/>
+    <rect class="bar" x="345.3" y="129" width="4.0" height="14" rx="7"/>
+    <rect class="bar-sig" x="379.0" y="129" width="220.0" height="14" rx="7"/>
+    <rect class="bar" x="602.0" y="129" width="102.8" height="14" rx="7"/>
+    <circle class="badge" cx="196.6" cy="136" r="14"/><text x="196.6" y="143.2" text-anchor="middle" class="badge-n" font-size="20">4</text>
+    <circle class="badge" cx="362.0" cy="136" r="14"/><text x="362.0" y="143.2" text-anchor="middle" class="badge-n" font-size="20">5</text>
+    <rect class="bar" x="48.0" y="163" width="214.0" height="14" rx="7"/>
+    <rect class="bar-sig" x="297.1" y="163" width="144.0" height="14" rx="7"/>
+    <rect class="bar" x="444.1" y="163" width="4.0" height="14" rx="7"/>
+    <rect class="bar-sig" x="477.9" y="163" width="214.6" height="14" rx="7"/>
+    <rect class="bar" x="695.5" y="163" width="89.2" height="14" rx="7"/>
+    <circle class="badge" cx="280.1" cy="170" r="14"/><text x="280.1" y="177.2" text-anchor="middle" class="badge-n" font-size="20">6</text>
+    <circle class="badge" cx="460.9" cy="170" r="14"/><text x="460.9" y="177.2" text-anchor="middle" class="badge-n" font-size="20">7</text>
+    <rect class="bar" x="48.0" y="197" width="9.7" height="14" rx="7"/>
+    <rect class="bar-sig" x="92.8" y="197" width="208.0" height="14" rx="7"/>
+    <rect class="bar" x="303.8" y="197" width="17.4" height="14" rx="7"/>
+    <rect class="bar-sig" x="356.3" y="197" width="267.1" height="14" rx="7"/>
+    <rect class="bar" x="626.4" y="197" width="65.6" height="14" rx="7"/>
+    <rect class="bar-sig" x="727.1" y="197" width="54.7" height="14" rx="7"/>
+    <circle class="badge" cx="75.8" cy="204" r="14"/><text x="75.8" y="211.2" text-anchor="middle" class="badge-n" font-size="20">8</text>
+    <circle class="badge" cx="339.3" cy="204" r="14"/><text x="339.3" y="211.2" text-anchor="middle" class="badge-n" font-size="20">9</text>
+    <circle class="badge" cx="710.1" cy="204" r="14"/><text x="710.1" y="211.2" text-anchor="middle" class="badge-n" font-size="20">10</text>
+    <rect class="bar-sig" x="48.0" y="231" width="22.0" height="14" rx="7"/>
+    <rect class="bar" x="73.0" y="231" width="4.0" height="14" rx="7"/>
+    <rect class="bar-sig" x="106.7" y="231" width="218.0" height="14" rx="7"/>
+    <rect class="bar" x="327.7" y="231" width="4.0" height="14" rx="7"/>
+    <circle class="badge" cx="89.7" cy="238" r="14"/><text x="89.7" y="245.2" text-anchor="middle" class="badge-n" font-size="20">11</text>
+    <path class="arrow" stroke-width="3.5" d="M64 270V334" marker-end="url(#ah)"/>
+    <text x="92" y="314" class="ink" font-size="30" font-weight="700">your agent</text>
+    <text x="28" y="380"><tspan class="blue" font-size="28" font-weight="700">Objects</tspan><tspan class="muted" font-size="24" dx="14">11 signals, all 11 types</tspan></text>
+    <circle class="badge" cx="70" cy="416" r="14"/><text x="70" y="423.2" text-anchor="middle" class="badge-n" font-size="20">1</text><text x="100" y="424" class="mono blue" font-size="26" font-weight="700">intents/</text>
+    <circle class="badge" cx="70" cy="454" r="14"/><text x="70" y="461.2" text-anchor="middle" class="badge-n" font-size="20">2</text><text x="100" y="462" class="mono blue" font-size="26" font-weight="700">questions/</text>
+    <circle class="badge" cx="70" cy="492" r="14"/><text x="70" y="499.2" text-anchor="middle" class="badge-n" font-size="20">3</text><text x="100" y="500" class="mono blue" font-size="26" font-weight="700">sources/</text>
+    <circle class="badge" cx="70" cy="530" r="14"/><text x="70" y="537.2" text-anchor="middle" class="badge-n" font-size="20">4</text><text x="100" y="538" class="mono blue" font-size="26" font-weight="700">hypotheses/</text>
+    <circle class="badge" cx="70" cy="568" r="14"/><text x="70" y="575.2" text-anchor="middle" class="badge-n" font-size="20">5</text><text x="100" y="576" class="mono blue" font-size="26" font-weight="700">decisions/</text>
+    <circle class="badge" cx="70" cy="606" r="14"/><text x="70" y="613.2" text-anchor="middle" class="badge-n" font-size="20">6</text><text x="100" y="614" class="mono blue" font-size="26" font-weight="700">projects/</text>
+    <circle class="badge" cx="70" cy="644" r="14"/><text x="70" y="651.2" text-anchor="middle" class="badge-n" font-size="20">7</text><text x="100" y="652" class="mono blue" font-size="26" font-weight="700">tasks/</text><text x="330" y="652" class="muted" font-size="24">+1</text>
+    <rect class="work" x="40" y="665" width="736" height="34" rx="8"/><rect class="work-bar" x="40" y="665" width="4" height="34"/>
+    <circle class="badge" cx="70" cy="682" r="14"/><text x="70" y="689.2" text-anchor="middle" class="badge-n" font-size="20">8</text><text x="100" y="690" class="mono blue" font-size="26" font-weight="700">deliverables/</text><text x="330" y="690" class="muted" font-size="24">+1</text><text x="764" y="690" text-anchor="end" class="blue" font-size="24" font-weight="600">the index it made</text>
+    <rect class="work" x="40" y="703" width="736" height="34" rx="8"/><rect class="work-bar" x="40" y="703" width="4" height="34"/>
+    <circle class="badge" cx="70" cy="720" r="14"/><text x="70" y="727.2" text-anchor="middle" class="badge-n" font-size="20">9</text><text x="100" y="728" class="mono blue" font-size="26" font-weight="700">mandates/</text><text x="330" y="728" class="muted" font-size="24">+1</text><text x="764" y="728" text-anchor="end" class="blue" font-size="24" font-weight="600">brief, read-only</text>
+    <circle class="badge" cx="70" cy="758" r="14"/><text x="70" y="765.2" text-anchor="middle" class="badge-n" font-size="20">10</text><text x="100" y="766" class="mono blue" font-size="26" font-weight="700">results/</text>
+    <circle class="badge" cx="70" cy="796" r="14"/><text x="70" y="803.2" text-anchor="middle" class="badge-n" font-size="20">11</text><text x="100" y="804" class="mono blue" font-size="26" font-weight="700">learnings/</text>
+    <text x="28" y="848" class="ink" font-size="26" font-weight="600">14 objects, each linked</text>
+    <text x="28" y="902"><tspan class="green" font-size="28" font-weight="700">History</tspan><tspan class="muted" font-size="24" dx="14">6 commits</tspan></text>
+    <circle class="commit" stroke-width="3" cx="74" cy="942" r="8"/>
+    <path class="git" stroke-width="3" d="M82 942H192"/>
+    <text x="74" y="982" text-anchor="middle" class="blue" font-size="24" font-weight="700">1</text>
+    <circle class="commit" stroke-width="3" cx="200" cy="942" r="8"/>
+    <path class="git" stroke-width="3" d="M208 942H318"/>
+    <text x="200" y="982" text-anchor="middle" class="blue" font-size="24" font-weight="700">5 6</text>
+    <circle class="commit" stroke-width="3" cx="326" cy="942" r="8"/>
+    <path class="git" stroke-width="3" d="M334 942H444"/>
+    <text x="326" y="982" text-anchor="middle" class="muted" font-size="24" font-weight="700">AGENTS</text>
+    <circle class="commit" stroke-width="3" cx="452" cy="942" r="8"/>
+    <path class="git" stroke-width="3" d="M460 942H570"/>
+    <text x="452" y="982" text-anchor="middle" class="blue" font-size="24" font-weight="700">2 3 4</text>
+    <circle class="commit" stroke-width="3" cx="578" cy="942" r="8"/>
+    <path class="git" stroke-width="3" d="M586 942H696"/>
+    <text x="578" y="982" text-anchor="middle" class="blue" font-size="24" font-weight="700">7 9</text>
+    <circle class="commit" stroke-width="3" cx="704" cy="942" r="8"/>
+    <text x="704" y="982" text-anchor="middle" class="blue" font-size="24" font-weight="700">8 10 11</text>
+    <text x="28" y="1064" class="muted" font-size="24">A real run, typed. Every type from one message:</text>
+    <text x="28" y="1094" class="muted" font-size="24">2 of 40 runs. You review what it files.</text>
   </g>
 </svg>

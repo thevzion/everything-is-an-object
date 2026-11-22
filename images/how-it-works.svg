@@ -1,57 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1120" width="800" height="1120" role="img" aria-labelledby="t d">
-  <title id="t">How it works: one loop around the objects</title>
-  <desc id="d">One loop of four moves around the objects, clockwise. SIGNAL, at the top: what you say, a result, a verdict. TRIAGE, on the right: what is it? REGISTER, below it: write the objects. OBJECTS, at the bottom, a small stack of file cards: open-on-saturdays.md, type: decision, source: from-me, serves: objects/intents/&lt;date&gt;-fifty.md; the serves link is inferred, proposed until you decide. From the objects the loop goes to ACT, on the left: answer, make, check. The return from ACT to SIGNAL is dashed, with a tag: an agent's answer, kept as an object: not yet held in the trials. Under the objects: read again at every turn, with their history; each change adds a commit; nothing is rewritten. Below, two columns: Only you: want, decide. Anyone or anything: triage, register, act. Legend: solid, tried in the trials; dashed, tried, not held yet. This illustrates the design, not a test result.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1330" width="800" height="1330" role="img" aria-labelledby="t d">
+  <title id="t">How it works: four roles around your objects</title>
+  <desc id="d">How it works, from top to bottom. YOU: want, decide. A message goes down to the ASSISTANT, and an answer comes back at once. The ASSISTANT answers at once with what it understood and what waits for your yes, and it starts the others; tried: holds on Codex, slips on Claude Haiku. Below it, the REGISTRAR: triage, then register: which object, which type; it writes, links and commits; tried: filing still slips. Below it, OBJECTS + HISTORY, read again at every turn; tried: another session picks up from them. Below, dashed, as separate agents, not tested yet: the MAKER makes, for example the index; the CHECKER checks what another made, read-only. A dashed line takes their results back up to the assistant: their results come back as signals, tried, not held yet. One agent can hold all four roles: that is how the trials ran. Legend: solid, tried in the trials; dashed, not tested, or not held yet.</desc>
   <style>
     .bg{fill:#ffffff;stroke:#d1d9e0}
-    .surface{fill:#f6f8fa}
-    .card{fill:#ffffff;stroke:#0969da;stroke-width:2}
-    .card-back{fill:#f6f8fa;stroke:#0969da;stroke-width:1.5;stroke-opacity:.55}
-    .tag{fill:#ffffff;stroke:#59636e;stroke-width:1.6;stroke-dasharray:7 6}
+    .you{fill:#f6f8fa;stroke:#1f2328;stroke-width:2}
+    .role{fill:#ffffff;stroke:#59636e;stroke-width:1.8}
+    .objects{fill:#f6f8fa;stroke:#0969da;stroke-width:2.5}
+    .open{fill:#ffffff;stroke:#59636e;stroke-width:1.8;stroke-dasharray:9 7}
     .rule{stroke:#d1d9e0;stroke-width:1.5}
     .flow{fill:none;stroke:#59636e;stroke-width:2.2}
     .flow-open{fill:none;stroke:#59636e;stroke-width:2.2;stroke-dasharray:9 8}
     .head{fill:#59636e}
     text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
-    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-    .verb{font-size:40px;font-weight:700;letter-spacing:2px}
-    .sub{font-size:22px;fill:#59636e}
-    .tagtext{font-size:22px;fill:#59636e}
-    .kick{font-size:22px;font-weight:700;letter-spacing:2px;fill:#0969da}
-    .file{font-size:24px;font-weight:600}
-    .field{font-size:22px}
-    .key{fill:#59636e}
-    .path{font-size:21px}
-    .inferred{font-size:22px;font-style:italic;fill:#59636e}
-    .note{font-size:22px;fill:#59636e}
-    .who{font-size:28px;font-weight:700}
-    .moves{font-size:24px}
+    .who{font-size:30px;font-weight:700;letter-spacing:2px}
+    .name{font-size:26px;font-weight:700;letter-spacing:1.5px}
+    .name-obj{fill:#0969da}
+    .line{font-size:22px}
+    .muted{fill:#59636e}
+    .status{font-size:20px;font-weight:600;fill:#59636e}
+    .kick{font-size:20px;font-weight:700;letter-spacing:1.5px;fill:#59636e}
+    .flowtext{font-size:20px;font-style:italic;fill:#59636e}
+    .note{font-size:23px}
     .legend{font-size:20px;fill:#59636e}
     @media (prefers-color-scheme: dark){
       .bg{fill:#0d1117;stroke:#3d444d}
-      .surface{fill:#161b22}
-      .card{fill:#0d1117;stroke:#4493f8}
-      .card-back{fill:#161b22;stroke:#4493f8}
-      .tag{fill:#0d1117;stroke:#9198a1}
+      .you{fill:#161b22;stroke:#e6edf3}
+      .role{fill:#0d1117;stroke:#9198a1}
+      .objects{fill:#161b22;stroke:#4493f8}
+      .open{fill:#0d1117;stroke:#9198a1}
       .rule{stroke:#3d444d}
       .flow,.flow-open{stroke:#9198a1}
       .head{fill:#9198a1}
       text{fill:#e6edf3}
-      .sub,.tagtext,.key,.inferred,.note,.legend{fill:#9198a1}
-      .kick{fill:#4493f8}
+      .name-obj{fill:#4493f8}
+      .muted,.status,.kick,.flowtext,.legend{fill:#9198a1}
     }
     @media (max-width:560px){
-      .verb{font-size:50px}
-      .sub{font-size:30px}
-      .tagtext{font-size:29px}
-      .kick{font-size:28px}
-      .file{font-size:30px}
-      .field{font-size:29px}
-      .path{font-size:27px}
-      .inferred{font-size:28px}
+      .who{font-size:36px}
+      .name{font-size:32px}
+      .line{font-size:28px}
+      .status{font-size:26px}
+      .kick{font-size:26px}
+      .flowtext{font-size:26px}
       .note{font-size:28px}
-      .who{font-size:34px}
-      .moves{font-size:30px}
-      .legend{font-size:27px}
+      .legend{font-size:26px}
     }
   </style>
   <defs>
@@ -60,68 +52,69 @@
     </marker>
   </defs>
 
-  <rect class="bg" x=".5" y=".5" width="799" height="1119" rx="16"/>
+  <rect class="bg" x=".5" y=".5" width="799" height="1329" rx="16"/>
 
-  <!-- the loop, clockwise; every arrow leads to the next move -->
-  <path class="flow" d="M520 66H650Q700 66 700 116V204" marker-end="url(#arrow)"/>
-  <path class="flow" d="M620 322V382" marker-end="url(#arrow)"/>
-  <path class="flow" d="M620 496V532" marker-end="url(#arrow)"/>
-  <path class="flow" d="M190 700Q165 700 165 670V504" marker-end="url(#arrow)"/>
-  <path class="flow-open" d="M165 356V110Q165 66 209 66H282" marker-end="url(#arrow)"/>
+  <!-- you: not a role; you want and decide -->
+  <rect class="you" x="250" y="24" width="300" height="104" rx="14"/>
+  <text class="who" x="400" y="68" text-anchor="middle">YOU</text>
+  <text class="line muted" x="400" y="106" text-anchor="middle">want, decide</text>
 
-  <!-- SIGNAL -->
-  <text class="verb" x="400" y="84" text-anchor="middle">SIGNAL</text>
-  <text class="sub" x="400" y="128" text-anchor="middle">what you say, a result, a verdict</text>
+  <!-- a message down, an answer back at once -->
+  <path class="flow" d="M340 134V188" marker-end="url(#arrow)"/>
+  <text class="flowtext" x="326" y="170" text-anchor="end">a message</text>
+  <path class="flow" d="M460 190V136" marker-end="url(#arrow)"/>
+  <text class="flowtext" x="474" y="170">an answer, at once</text>
 
-  <!-- TRIAGE -->
-  <text class="verb" x="620" y="264" text-anchor="middle">TRIAGE</text>
-  <text class="sub" x="620" y="304" text-anchor="middle">what is it?</text>
+  <!-- the assistant -->
+  <rect class="role" x="40" y="196" width="660" height="196" rx="14"/>
+  <text class="name" x="64" y="238">ASSISTANT</text>
+  <text class="line" x="64" y="274">answers at once: what it understood</text>
+  <text class="line" x="64" y="306">and what waits for your yes;</text>
+  <text class="line" x="64" y="338">it starts the others</text>
+  <text class="status" x="64" y="374">tried: holds on Codex, slips on Claude Haiku</text>
 
-  <!-- REGISTER -->
-  <text class="verb" x="620" y="440" text-anchor="middle">REGISTER</text>
-  <text class="sub" x="620" y="480" text-anchor="middle">write the objects</text>
+  <path class="flow" d="M370 396V442" marker-end="url(#arrow)"/>
 
-  <!-- ACT -->
-  <text class="verb" x="165" y="406" text-anchor="middle">ACT</text>
-  <text class="sub" x="165" y="446" text-anchor="middle">answer, make,</text>
-  <text class="sub" x="165" y="482" text-anchor="middle">check</text>
+  <!-- the registrar -->
+  <rect class="role" x="40" y="448" width="660" height="164" rx="14"/>
+  <text class="name" x="64" y="490">REGISTRAR</text>
+  <text class="line" x="64" y="526">triage, then register: which object,</text>
+  <text class="line" x="64" y="558">which type; it writes, links and commits</text>
+  <text class="status" x="64" y="594">tried: filing still slips</text>
 
-  <!-- the return that the trials do not hold yet -->
-  <rect class="tag" x="20" y="146" width="290" height="172" rx="12"/>
-  <g text-anchor="middle">
-    <text class="tagtext" x="165" y="184">an agent's answer,</text>
-    <text class="tagtext" x="165" y="220">kept as an object:</text>
-    <text class="tagtext" x="165" y="256">not yet held</text>
-    <text class="tagtext" x="165" y="292">in the trials</text>
-  </g>
+  <path class="flow" d="M370 616V662" marker-end="url(#arrow)"/>
 
-  <!-- OBJECTS: file cards, not a fifth move -->
-  <rect class="card-back" x="206" y="544" width="560" height="282" rx="14"/>
-  <rect class="card-back" x="198" y="552" width="560" height="282" rx="14"/>
-  <rect class="card" x="190" y="560" width="560" height="282" rx="14"/>
-  <text class="kick" x="216" y="600">OBJECTS</text>
-  <text class="mono file" x="216" y="642">open-on-saturdays.md</text>
-  <text class="mono field" x="216" y="680"><tspan class="key">type:</tspan> decision</text>
-  <text class="mono field" x="216" y="716"><tspan class="key">source:</tspan> from-me</text>
-  <text class="mono field" x="216" y="752"><tspan class="key">serves:</tspan></text>
-  <text class="inferred" x="730" y="752" text-anchor="end">this link is inferred</text>
-  <text class="mono path" x="216" y="786">objects/intents/&lt;date&gt;-fifty.md</text>
-  <text class="inferred" x="216" y="822">proposed until you decide</text>
+  <!-- the objects and their history -->
+  <rect class="objects" x="40" y="668" width="660" height="128" rx="14"/>
+  <text class="name name-obj" x="64" y="710">OBJECTS + HISTORY</text>
+  <text class="line" x="64" y="746">read again at every turn</text>
+  <text class="status" x="64" y="780">tried: another session picks up from them</text>
 
-  <text class="note" x="400" y="888" text-anchor="middle">read again at every turn, with their history</text>
-  <text class="note" x="400" y="924" text-anchor="middle">each change adds a commit; nothing is rewritten</text>
+  <!-- maker and checker, as separate agents -->
+  <text class="kick" x="40" y="850">AS SEPARATE AGENTS: NOT TESTED YET</text>
+  <rect class="open" x="40" y="870" width="318" height="140" rx="14"/>
+  <text class="name" x="64" y="912">MAKER</text>
+  <text class="line" x="64" y="948">makes, for example</text>
+  <text class="line" x="64" y="980">the index</text>
+  <rect class="open" x="382" y="870" width="318" height="140" rx="14"/>
+  <text class="name" x="406" y="912">CHECKER</text>
+  <text class="line" x="406" y="948">checks what another</text>
+  <text class="line" x="406" y="980">made, read-only</text>
 
-  <!-- who does what -->
-  <line class="rule" x1="32" y1="954" x2="768" y2="954"/>
-  <line class="rule" x1="400" y1="974" x2="400" y2="1046"/>
-  <text class="who" x="205" y="1000" text-anchor="middle">Only you</text>
-  <text class="moves" x="205" y="1040" text-anchor="middle">want, decide</text>
-  <text class="who" x="595" y="1000" text-anchor="middle">Anyone or anything</text>
-  <text class="moves" x="595" y="1040" text-anchor="middle">triage, register, act</text>
+  <!-- their results come back as signals -->
+  <path class="flow-open" d="M199 1012V1040H744V300H708" marker-end="url(#arrow)"/>
+  <path class="flow-open" d="M541 1012V1040"/>
+  <text class="flowtext" x="40" y="1084">their results come back as signals:</text>
+  <text class="flowtext" x="40" y="1116">tried, not held yet</text>
+
+  <!-- one agent, every role -->
+  <line class="rule" x1="40" y1="1146" x2="760" y2="1146"/>
+  <text class="note" x="400" y="1190" text-anchor="middle">One agent can hold all four roles:</text>
+  <text class="note" x="400" y="1224" text-anchor="middle">that is how the trials ran.</text>
 
   <!-- legend -->
-  <line class="flow" x1="96" y1="1088" x2="140" y2="1088"/>
-  <text class="legend" x="152" y="1096">tried in the trials</text>
-  <line class="flow-open" x1="456" y1="1088" x2="500" y2="1088"/>
-  <text class="legend" x="512" y="1096">tried, not held yet</text>
+  <line class="flow" x1="40" y1="1266" x2="84" y2="1266"/>
+  <text class="legend" x="96" y="1273">tried in the trials</text>
+  <line class="flow-open" x1="40" y1="1302" x2="84" y2="1302"/>
+  <text class="legend" x="96" y="1309">not tested, or not held yet</text>
 </svg>
