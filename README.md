@@ -2,7 +2,7 @@
 
 <p align="center"><b>Say it once. Your agent picks up from there.</b></p>
 
-<p align="center"><a href="tests/RESULTS.md"><img src="images/badge-trials.svg" height="28" alt="Convention 0.4: 12 of 24 sealed held-out trials pass in full; on Codex, 31 of 74 trials pass in full"></a></p>
+<p align="center"><a href="tests/RESULTS.md"><img src="images/badge-trials.svg" height="28" alt="Convention 0.4, a draft: 12 of 24 sealed held-out trials pass in full; on Codex, 31 of 74 trials pass in full"></a></p>
 
 <p align="center"><b>People want and decide. AI agents make. A tested, plain-text convention keeps it all as objects in a folder you own.</b></p>
 
