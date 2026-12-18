@@ -1,5 +1,7 @@
 <h1 align="center">Everything is an object.</h1>
 
+> First published on 18 November 2026, moved here on 18 December 2026, with the same files, messages and dates. Its author signs with a pen name. Links to `thevzion/source` no longer open: that repository is private.
+
 <p align="center"><b>Say it once. Your agent picks up from there.</b></p>
 
 <p align="center"><a href="tests/RESULTS.md"><img src="images/badge-trials.svg" height="28" alt="Convention 0.4, a draft: 12 of 24 sealed held-out trials pass in full; on Codex, 31 of 74 trials pass in full"></a></p>
